@@ -1,6 +1,6 @@
 # water-risk-quantitative-monitoring
 
-**Autore / Owner:** pietroscik — *Ricerca quantitativa, Dottore in Scienze Statistiche ed Attuariali* (quantitative & actuarial research, non-attuariale dealer profile: geospazio, CatNat, Solvency II)
+**Autore:** Pietro Maietta — Dottore in Scienze Statistiche ed Attuariali · ricerca quantitativa e attuariale (geospazio, CatNat, Solvency II)
 
 > **Filone di ricerca: water risk** — ponte tra il filone flood/DTM ([DTM-LIDAR](https://github.com/pietroscik/DTM-LIDAR)) e il filone CatNat spaziale ([cat-nat-analisi-spaziale](https://github.com/pietroscik/cat-nat-analisi-spaziale)). Vedi anche il [profilo pietroscik](https://github.com/pietroscik).
 

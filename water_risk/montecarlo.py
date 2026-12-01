@@ -1,0 +1,221 @@
+"""Motore Monte Carlo con copula Student-t gerarchica su bacini (guida, sez. 4-5)."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from scipy.stats import t as student_t
+
+from water_risk.config import (
+    AEP_GRID_ASC,
+    BATCH_SIZE,
+    DF_T,
+    N_SIM,
+    RHO_BASIN,
+    RHO_MACRO,
+    SEED,
+)
+
+
+def build_ep_losses_matrix(gdf_aal: pd.DataFrame, aep_grid_asc: np.ndarray = AEP_GRID_ASC) -> np.ndarray:
+    """Matrice EP (n_assets, len(aep_grid)) allineata ad AEP_GRID_ASC.
+
+    Ordine: [L(Tr=1000 coda), L(Tr=400), L(Tr=150), L(Tr=35), L(Tr=10)=0].
+    """
+    n_assets = len(gdf_aal)
+    loss400 = gdf_aal["loss_tr400_eur"].to_numpy(dtype=np.float64)
+    return np.column_stack(
+        [
+            loss400,
+            loss400,
+            gdf_aal["loss_tr150_eur"].to_numpy(dtype=np.float64),
+            gdf_aal["loss_tr35_eur"].to_numpy(dtype=np.float64),
+            np.zeros(n_assets, dtype=np.float64),
+        ]
+    )
+
+
+def factorize_basins(gdf_aal: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Mappa pfaf_id -> indici interi; ritorna (basin_codes, unique_basins)."""
+    basin_codes, unique_basins = pd.factorize(gdf_aal["pfaf_id"].fillna(-1))
+    return basin_codes.astype(int), unique_basins
+
+
+def _latent_weights(rho_macro: float, rho_basin: float) -> tuple[float, float, float]:
+    if not 0.0 <= rho_macro <= rho_basin <= 1.0:
+        raise ValueError("Deve valere 0 <= rho_macro <= rho_basin <= 1")
+    return (
+        np.sqrt(rho_macro),
+        np.sqrt(rho_basin - rho_macro),
+        np.sqrt(1.0 - rho_basin),
+    )
+
+
+def run_portfolio_mc(
+    ep_losses_matrix: np.ndarray,
+    basin_codes: np.ndarray,
+    n_basins: int,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+    rho_macro: float = RHO_MACRO,
+    rho_basin: float = RHO_BASIN,
+    df_t: int = DF_T,
+    n_sim: int = N_SIM,
+    batch_size: int = BATCH_SIZE,
+    seed: int = SEED,
+) -> np.ndarray:
+    """Simula la distribuzione aggregata delle perdite annue (Copula Student-t gerarchica).
+
+    Fattore macro-climatico + fattore di bacino (pfaf_id) + componente idiosincratica,
+    con scala Chi-quadro per la dipendenza di coda. Usa Common Random Numbers (seed fisso).
+    """
+    n_assets = ep_losses_matrix.shape[0]
+    active_idx = np.where(ep_losses_matrix[:, 0] > 0.0)[0]
+    w_macro, w_basin, w_idio = _latent_weights(rho_macro, rho_basin)
+
+    rng = np.random.default_rng(seed)
+    portfolio_losses = np.empty(n_sim, dtype=np.float64)
+
+    for start in range(0, n_sim, batch_size):
+        end = min(start + batch_size, n_sim)
+        b_size = end - start
+
+        z_macro = rng.standard_normal((b_size, 1))
+        z_basin = rng.standard_normal((b_size, n_basins))
+        z_idio = rng.standard_normal((b_size, n_assets))
+
+        latent_g = w_macro * z_macro + w_basin * z_basin[:, basin_codes] + w_idio * z_idio
+        chi2_scale = np.sqrt(df_t / rng.chisquare(df_t, size=(b_size, 1)))
+        u_aep = student_t.sf(latent_g * chi2_scale, df=df_t)
+
+        batch_loss = np.zeros(b_size, dtype=np.float64)
+        for i in active_idx:
+            batch_loss += np.interp(
+                u_aep[:, i],
+                aep_grid_asc,
+                ep_losses_matrix[i],
+                left=ep_losses_matrix[i, 0],
+                right=0.0,
+            )
+        portfolio_losses[start:end] = batch_loss
+
+    return portfolio_losses
+
+
+def portfolio_metrics(
+    portfolio_losses: np.ndarray,
+    ep_losses_matrix: np.ndarray,
+    aal_analytical: float,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+) -> pd.Series:
+    """Metriche Solvency II: AAL, VaR 99.0/99.5, TVaR 99.5, beneficio di diversificazione."""
+    aal_simulated = float(np.mean(portfolio_losses))
+    var_995 = float(np.percentile(portfolio_losses, 99.5))
+    var_990 = float(np.percentile(portfolio_losses, 99.0))
+    tvar_995 = float(np.mean(portfolio_losses[portfolio_losses >= var_995]))
+
+    standalone_var_995 = sum(
+        float(
+            np.interp(0.005, aep_grid_asc, ep_losses_matrix[i], left=ep_losses_matrix[i, 0], right=0.0)
+        )
+        for i in range(ep_losses_matrix.shape[0])
+    )
+    div_benefit_pct = (
+        (1.0 - var_995 / standalone_var_995) * 100.0 if standalone_var_995 > 0 else 0.0
+    )
+
+    return pd.Series(
+        {
+            "aal_analytical_eur": round(aal_analytical, 2),
+            "aal_simulated_mc_eur": round(aal_simulated, 2),
+            "mc_vs_analytical_pct": round((aal_simulated / aal_analytical - 1.0) * 100.0, 2)
+            if aal_analytical > 0
+            else 0.0,
+            "pml_var990_eur": round(var_990, 2),
+            "pml_var995_solvency2_eur": round(var_995, 2),
+            "tvar995_eur": round(tvar_995, 2),
+            "standalone_var995_sum_eur": round(standalone_var_995, 2),
+            "diversification_benefit_pct": round(div_benefit_pct, 1),
+        }
+    )
+
+
+def export_ep_curve(
+    portfolio_losses: np.ndarray,
+    return_periods: list[int] | None = None,
+) -> pd.DataFrame:
+    """Curva EP aggregata di portafoglio (PML e TVaR per tempo di ritorno)."""
+    if return_periods is None:
+        return_periods = [10, 20, 25, 50, 100, 150, 200, 250, 500]
+    records = []
+    for tr in return_periods:
+        aep = 1.0 / tr
+        pct_level = (1.0 - aep) * 100.0
+        pml_val = float(np.percentile(portfolio_losses, pct_level))
+        tail_vals = portfolio_losses[portfolio_losses >= pml_val]
+        tvar_val = float(np.mean(tail_vals)) if tail_vals.size > 0 else pml_val
+        records.append(
+            {
+                "return_period_years": tr,
+                "aep": round(aep, 5),
+                "confidence_level_pct": round(pct_level, 3),
+                "pml_eur": round(pml_val, 2),
+                "tvar_eur": round(tvar_val, 2),
+            }
+        )
+    return pd.DataFrame(records)
+
+
+def sensitivity_analysis(
+    ep_losses_matrix: np.ndarray,
+    basin_codes: np.ndarray,
+    n_basins: int,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+    rho_macro: float = RHO_MACRO,
+    rho_basin_grid: list[float] | None = None,
+    df_t_grid: list[int] | None = None,
+    n_sim: int = N_SIM,
+    batch_size: int = BATCH_SIZE,
+    seed: int = SEED,
+) -> pd.DataFrame:
+    """Sensitivita' del PML VaR 99.5% al variare di rho_basin e df_t (CRN)."""
+    if rho_basin_grid is None:
+        rho_basin_grid = [0.40, 0.60, 0.75, 0.85]
+    if df_t_grid is None:
+        df_t_grid = [3, 5, 10, 30]
+
+    standalone_var_995 = sum(
+        float(np.interp(0.005, aep_grid_asc, ep_losses_matrix[i], left=ep_losses_matrix[i, 0], right=0.0))
+        for i in range(ep_losses_matrix.shape[0])
+    )
+
+    records = []
+    for rho_b in rho_basin_grid:
+        for df_val in df_t_grid:
+            losses = run_portfolio_mc(
+                ep_losses_matrix=ep_losses_matrix,
+                basin_codes=basin_codes,
+                n_basins=n_basins,
+                aep_grid_asc=aep_grid_asc,
+                rho_macro=rho_macro,
+                rho_basin=rho_b,
+                df_t=df_val,
+                n_sim=n_sim,
+                batch_size=batch_size,
+                seed=seed,
+            )
+            var_995 = float(np.percentile(losses, 99.5))
+            tvar_995 = float(np.mean(losses[losses >= var_995]))
+            div_pct = (
+                (1.0 - var_995 / standalone_var_995) * 100.0 if standalone_var_995 > 0 else 0.0
+            )
+            records.append(
+                {
+                    "rho_basin": rho_b,
+                    "df_t": df_val,
+                    "aal_mc_eur": round(float(np.mean(losses)), 2),
+                    "pml_var995_eur": round(var_995, 2),
+                    "tvar995_eur": round(tvar_995, 2),
+                    "div_benefit_pct": round(div_pct, 1),
+                }
+            )
+    return pd.DataFrame(records)

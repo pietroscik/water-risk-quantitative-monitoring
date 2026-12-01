@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "water-risk-quantitative-monitoring"
+version = "0.1.0"
+description = "Quantitative water-risk monitoring: geospatial screening (WRI Aqueduct 4.0, ISPRA P1/P2/P3) + non-compensatory composite scoring + actuarial layer (JRC depth-damage, AAL, EP curves, Monte Carlo, Solvency II VaR 99.5%, Euler allocation, IPCC compound scenarios)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+geo = ["duckdb", "geopandas", "rasterio", "pysheds", "pyarrow"]
+test = ["pytest"]
+
+[project.scripts]
+water-risk = "water_risk.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["water_risk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,94 @@
+"""CLI: esegue la pipeline completa water-risk-quantitative-monitoring."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+from water_risk.aal import compute_portfolio_aal
+from water_risk.data import generate_sample_portfolio
+from water_risk.euler import allocation_report, compute_euler_allocation
+from water_risk.montecarlo import (
+    build_ep_losses_matrix,
+    export_ep_curve,
+    factorize_basins,
+    portfolio_metrics,
+    run_portfolio_mc,
+    sensitivity_analysis,
+)
+from water_risk.scenarios import run_climate_stress_test
+from water_risk.scoring import score_portfolio
+
+
+def run_pipeline(output_dir: str = "output", n_assets: int = 60, n_sim: int = 100_000, seed: int = 42) -> dict:
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    portfolio = generate_sample_portfolio(n_assets=n_assets, seed=seed)
+    scored = score_portfolio(portfolio)
+    scored.to_csv(out / "water_risk_scored.csv", index=False)
+
+    gdf_aal = compute_portfolio_aal(portfolio)
+    gdf_aal.to_csv(out / "portfolio_aal.csv", index=False)
+
+    basin_codes, unique_basins = factorize_basins(gdf_aal)
+    ep_matrix = build_ep_losses_matrix(gdf_aal)
+
+    losses = run_portfolio_mc(ep_matrix, basin_codes, len(unique_basins), n_sim=n_sim, seed=seed)
+    metrics = portfolio_metrics(losses, ep_matrix, aal_analytical=gdf_aal["aal_eur"].sum())
+    metrics.to_csv(out / "portfolio_metrics.csv")
+
+    ep_curve = export_ep_curve(losses)
+    ep_curve.to_csv(out / "curva_ep_aggregata.csv", index=False)
+
+    sens = sensitivity_analysis(ep_matrix, basin_codes, len(unique_basins), n_sim=n_sim, seed=seed)
+    sens.to_csv(out / "sensitivita_pml_var995.csv", index=False)
+
+    euler_asset, port_metrics = compute_euler_allocation(
+        ep_matrix, basin_codes, len(unique_basins), n_sim=n_sim, seed=seed
+    )
+    df_alloc_asset, df_alloc_basin = allocation_report(gdf_aal, euler_asset, port_metrics)
+    df_alloc_asset.to_csv(out / "euler_allocation_asset.csv", index=False)
+    df_alloc_basin.to_csv(out / "euler_allocation_bacini.csv", index=False)
+
+    stress = run_climate_stress_test(gdf_aal, basin_codes, len(unique_basins), n_sim=n_sim, seed=seed)
+    stress.to_csv(out / "stress_test_nonstaz_compound.csv", index=False)
+
+    return {
+        "scored": scored,
+        "aal": gdf_aal,
+        "metrics": metrics,
+        "ep_curve": ep_curve,
+        "sensitivity": sens,
+        "allocation_asset": df_alloc_asset,
+        "allocation_basin": df_alloc_basin,
+        "stress": stress,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Water-risk quantitative monitoring pipeline")
+    parser.add_argument("--output-dir", default="output", help="Cartella di output")
+    parser.add_argument("--n-assets", type=int, default=60, help="Numero di asset sintetici")
+    parser.add_argument("--n-sim", type=int, default=100_000, help="Numero di simulazioni Monte Carlo")
+    parser.add_argument("--seed", type=int, default=42, help="Seed per riproducibilita'")
+    args = parser.parse_args()
+
+    results = run_pipeline(
+        output_dir=args.output_dir, n_assets=args.n_assets, n_sim=args.n_sim, seed=args.seed
+    )
+    pd.set_option("display.width", 160)
+    print("=== Score composito (top 5) ===")
+    print(results["scored"][["asset_id", "classe_ispra", "c_wri", "water_risk_score"]].head())
+    print("\n=== Metriche di portafoglio (Solvency II) ===")
+    print(results["metrics"].to_string())
+    print("\n=== Curva EP aggregata ===")
+    print(results["ep_curve"].to_string(index=False))
+    print("\n=== Stress test climatico (non-stazionarieta' + compound) ===")
+    print(results["stress"].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

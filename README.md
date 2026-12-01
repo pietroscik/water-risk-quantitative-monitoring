@@ -70,7 +70,13 @@ water-risk --output-dir output --n-assets 60 --n-sim 100000
 
 Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke test CLI su ogni push/PR verso `main`.
 
-## 7. Perimetro e filoni collegati
+## 7. Documentazione scientifica
+
+- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (titolo: *Beyond Static Flood Maps: Non-Stationary Compound Water Risk, Bayesian Satellite Updating, and Solvency II Capital Allocation in Italian Corporate Portfolios*) con formule, tabelle dei risultati sul benchmark e appendici metodologiche
+- [`docs/executive-summary.md`](docs/executive-summary.md) — executive summary di 2 pagine per C-level, Risk Manager e Attuari
+- [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
+
+## 8. Perimetro e filoni collegati
 
 - **Scope**: Italia-first (layer ISPRA), estendibile a Europa/Mediterraneo via HydroBASINS/Aqueduct
 - **Filoni collegati**: [DTM-LIDAR](https://github.com/pietroscik/DTM-LIDAR) (rischio acuto/flood da DTM), [cat-nat-analisi-spaziale](https://github.com/pietroscik/cat-nat-analisi-spaziale) (CatNat L. 78/2025, SDM/ML), [campi-flegrei-quantitative-monitoring](https://github.com/pietroscik/campi-flegrei-quantitative-monitoring) (hazard sismico/vulcanico)

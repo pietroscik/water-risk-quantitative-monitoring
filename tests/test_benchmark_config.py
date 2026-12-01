@@ -23,8 +23,8 @@ def test_benchmark_portfolio_scope():
     assert 10 <= df["pfaf_id"].nunique() <= 15
     assert set(df["classe_ispra"].unique()) <= {"P3", "P2", "P1", "FUORI_FASCIA"}
     assert set(df["asset_class"].unique()) <= {"industrial", "commercial", "residential", "agriculture"}
-    # quote nette non superano il 100%
-    assert ((df["pct_p3"] + df["pct_p2"] + df["pct_p1"]) <= 100.01).all()
+    # quote nette non superano il 100% (100.2 = tolleranza arrotondamento a 0.1)
+    assert ((df["pct_p3"] + df["pct_p2"] + df["pct_p1"]) <= 100.2).all()
     # coordinate dentro l'Italia approssimativamente
     assert df["lat"].between(36.5, 47.2).all()
     assert df["lon"].between(6.5, 18.6).all()

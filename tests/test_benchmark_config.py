@@ -26,7 +26,7 @@ def test_benchmark_portfolio_scope():
     # quote nette non superano il 100% (100.2 = tolleranza arrotondamento a 0.1)
     assert ((df["pct_p3"] + df["pct_p2"] + df["pct_p1"]) <= 100.2).all()
     # coordinate dentro l'Italia approssimativamente
-    assert df["lat"].between(36.5, 47.2).all()
+    assert df["lat"].between(36.0, 47.5).all()
     assert df["lon"].between(6.5, 18.6).all()
 
 

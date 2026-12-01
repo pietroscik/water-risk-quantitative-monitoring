@@ -8,7 +8,9 @@ from pathlib import Path
 import pandas as pd
 
 from water_risk.aal import compute_portfolio_aal
+from water_risk.benchmark import generate_benchmark_portfolio
 from water_risk.data import generate_sample_portfolio
+from water_risk.settings import load_config
 from water_risk.euler import allocation_report, compute_euler_allocation
 from water_risk.montecarlo import (
     build_ep_losses_matrix,
@@ -22,11 +24,23 @@ from water_risk.scenarios import run_climate_stress_test
 from water_risk.scoring import score_portfolio
 
 
-def run_pipeline(output_dir: str = "output", n_assets: int = 60, n_sim: int = 100_000, seed: int = 42) -> dict:
+def run_pipeline(
+    output_dir: str = "output",
+    n_assets: int = 60,
+    n_sim: int = 100_000,
+    seed: int = 42,
+    benchmark: bool = False,
+) -> dict:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    portfolio = generate_sample_portfolio(n_assets=n_assets, seed=seed)
+    if benchmark:
+        cfg = load_config()
+        n_assets = cfg.get("benchmark_portfolio", {}).get("n_assets", 800)
+        seed = cfg.get("benchmark_portfolio", {}).get("seed", 42)
+        portfolio = generate_benchmark_portfolio(n_assets=n_assets, seed=seed)
+    else:
+        portfolio = generate_sample_portfolio(n_assets=n_assets, seed=seed)
     scored = score_portfolio(portfolio)
     scored.to_csv(out / "water_risk_scored.csv", index=False)
 
@@ -74,10 +88,12 @@ def main() -> None:
     parser.add_argument("--n-assets", type=int, default=60, help="Numero di asset sintetici")
     parser.add_argument("--n-sim", type=int, default=100_000, help="Numero di simulazioni Monte Carlo")
     parser.add_argument("--seed", type=int, default=42, help="Seed per riproducibilita'")
+    parser.add_argument("--benchmark", action="store_true", help="Usa il portafoglio benchmark italiano (config.yaml)")
     args = parser.parse_args()
 
     results = run_pipeline(
-        output_dir=args.output_dir, n_assets=args.n_assets, n_sim=args.n_sim, seed=args.seed
+        output_dir=args.output_dir, n_assets=args.n_assets, n_sim=args.n_sim, seed=args.seed,
+        benchmark=args.benchmark,
     )
     pd.set_option("display.width", 160)
     print("=== Score composito (top 5) ===")

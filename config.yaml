@@ -1,0 +1,57 @@
+# ============================================================
+# config.yaml — assunzioni della pipeline water-risk
+# Ogni parametro qui è un ASSUNZIONE DI SCENARIO (non empirico):
+# va sottoposto ad analisi di sensibilita' (vedi montecarlo.sensitivity_analysis
+# e scenarios.run_climate_stress_test).
+# I parametri empirici (curve JRC, mapping ISPRA) restano in water_risk/config.py.
+# ============================================================
+
+scoring:
+  w_acuto: 0.55            # peso del rischio acuto (ISPRA/TWI) nello score composito
+  w_cronico: 0.45          # peso del rischio cronico (Aqueduct) — w_acuto + w_cronico = 1
+  floor_alpha: 0.80        # floor non compensativo sul rischio acuto
+  pluvial_twi_weight: 0.80 # peso del TWI pluviale dentro il termine acuto
+  chronic_weights:         # pesi degli indicatori cronici Aqueduct
+    bws: 0.50              # Baseline Water Stress
+    drr: 0.30              # Drought Risk
+    gtd: 0.20              # Groundwater Table Decline
+
+ispra:
+  # mapping classe -> score normalizzato [0,5] e tempo di ritorno proxy (anni)
+  h_scores: { P3: 5.0, P2: 3.5, P1: 1.5, FUORI_FASCIA: 0.0 }
+  return_periods: { P3: 35.0, P2: 150.0, P1: 400.0 }
+  tr_innesco: 10.0         # soglia di innesco danno (perdita = 0)
+  tr_coda: 1000.0          # coda estrema della curva EP
+
+actuarial:
+  # matrice dei tiranti idrici proxy (metri): scenario -> quota allagata
+  depth_matrix_m:
+    P3: { p3: 0.60, p2: 0.00, p1: 0.00 }
+    P2: { p3: 1.40, p2: 0.60, p1: 0.00 }
+    P1: { p3: 2.20, p2: 1.30, p1: 0.50 }
+
+monte_carlo:
+  n_sim: 100000            # anni simulati (minimo 50k-100k per VaR 99.5%)
+  batch_size: 10000
+  seed: 42                 # Common Random Numbers su tutti gli scenari
+  rho_macro: 0.15          # correlazione tra bacini (evento meteo nazionale)
+  rho_basin: 0.75          # correlazione intra-bacino (stesso pfaf_id)
+  df_t: 5                  # gradi di liberta' Student-t (piu' basso = coda piu' pesante)
+  sensitivity:
+    rho_basin_grid: [0.40, 0.60, 0.75, 0.85]
+    df_t_grid: [3, 5, 10, 30]
+
+climate_scenarios:
+  # horizonte ~2040-2050: lambda comprime i Tr, spi_shift sposta l'SPI,
+  # compound_on attiva il moltiplicatore di tirante da suolo compattato
+  tau_spi: 1.50            # soglia siccita' severa (SPI < -tau attiva il compound)
+  default_soil_beta: 0.25  # sensibilita' pedologica (0.15 sabbie, 0.35 argille/urbano)
+  scenarios:
+    1_Baseline_Stazionario:      { lambda_freq: 1.00, spi_shift: 0.00, compound_on: false }
+    2_SSP245_Solo_NonStaz:       { lambda_freq: 1.60, spi_shift: -0.35, compound_on: false }
+    3_SSP245_NonStaz_Compound:   { lambda_freq: 1.60, spi_shift: -0.35, compound_on: true }
+    4_SSP585_NonStaz_Compound:   { lambda_freq: 2.40, spi_shift: -0.70, compound_on: true }
+
+benchmark_portfolio:
+  n_assets: 800            # stabilimenti/PMI italiane nel benchmark
+  seed: 42

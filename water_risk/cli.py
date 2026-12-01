@@ -9,7 +9,10 @@ import pandas as pd
 
 from water_risk.aal import compute_portfolio_aal
 from water_risk.benchmark import generate_benchmark_portfolio
+from water_risk.bayesian import bayesian_hazard_update
 from water_risk.data import generate_sample_portfolio
+from water_risk.loss_engine import total_loss_engine
+from water_risk.ppp import risk_layering
 from water_risk.settings import load_config
 from water_risk.euler import allocation_report, compute_euler_allocation
 from water_risk.montecarlo import (
@@ -41,8 +44,12 @@ def run_pipeline(
         portfolio = generate_benchmark_portfolio(n_assets=n_assets, seed=seed)
     else:
         portfolio = generate_sample_portfolio(n_assets=n_assets, seed=seed)
+    bayes = bayesian_hazard_update(portfolio)
+    bayes.to_csv(out / "bayesian_hazard_update.csv", index=False)
     scored = score_portfolio(portfolio)
     scored.to_csv(out / "water_risk_scored.csv", index=False)
+    losses_bi = total_loss_engine(portfolio)
+    losses_bi.to_csv(out / "loss_engine_stock_flow.csv", index=False)
 
     gdf_aal = compute_portfolio_aal(portfolio)
     gdf_aal.to_csv(out / "portfolio_aal.csv", index=False)
@@ -70,6 +77,9 @@ def run_pipeline(
     stress = run_climate_stress_test(gdf_aal, basin_codes, len(unique_basins), n_sim=n_sim, seed=seed)
     stress.to_csv(out / "stress_test_nonstaz_compound.csv", index=False)
 
+    layering = risk_layering(losses, retention=5e7, cat_xl_limit=2e8)
+    layering.to_csv(out / "risk_layering_ppp.csv", index=False)
+
     return {
         "scored": scored,
         "aal": gdf_aal,
@@ -79,6 +89,7 @@ def run_pipeline(
         "allocation_asset": df_alloc_asset,
         "allocation_basin": df_alloc_basin,
         "stress": stress,
+        "layering": layering,
     }
 
 

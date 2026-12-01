@@ -1,5 +1,7 @@
 # Guida all'identificazione dei water risk — nota di reference
 
+*Documento di riferimento del progetto — ricerca quantitative & attuariale, Dottore in Scienze Statistiche ed Attuariali (pietroscik).*
+
 Riepilogo della guida operativa (43 pagine) che questo repository implementa. Il PDF di origine è la *Guida all'identificazione dei water risk* (conversazione Gemini esportata).
 
 ## 1. Tassonomia

@@ -2,6 +2,8 @@
 
 **Autore:** Pietro Maietta — Dottore in Scienze Statistiche ed Attuariali (LM-83)
 
+**Data:** Dicembre 2026
+
 **Repository & Riproducibilità:** [github.com/pietroscik/water-risk-quantitative-monitoring](https://github.com/pietroscik/water-risk-quantitative-monitoring)
 
 > **Nota Deontologica e Perimetro Professionale:** Il presente documento costituisce un contributo di ricerca scientifica e modellazione quantitativa indipendente. Pur adottando il formalismo matematico della teoria del rischio e le metriche prudenziali di riferimento (Solvency II, allocazione di Euler), le stime qui riportate hanno finalità esclusivamente metodologiche ed esplorative. Esse **non costituiscono** attività riservate agli iscritti all'Albo Nazionale degli Attuari ai sensi della Legge 9 febbraio 1942, n. 194 (quali la funzione attuariale, la certificazione delle riserve tecniche o la validazione tariffaria regolamentare presso IVASS), né sostituiscono perizie ingegneristiche o valutazioni sottoscrittive vincolanti.
@@ -18,7 +20,7 @@ L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le i
 
 Per garantire trasparenza metodologica e rigore scientifico, il framework separa nettamente i dati osservati ufficiali, le proiezioni climatiche prodotte da enti terzi e le componenti di modellazione dinamica proprietaria:
 
-1. **Livello 1 — Baseline Statica Ufficiale (Benchmark di Mercato):** integra i limiti administratifs comunali ISTAT, gli indicatori comunali di pericolosità idraulica ISPRA IdroGEO (quote di unità locali delle imprese esposte nelle fasce P3, P2 e P1) e la perimetrazione idrografica WRI Aqueduct 4.0 (`pfaf_id`). Rappresenta la fotografia statica su cui si basano gli attuali standard di tariffazione del mercato CatNat.
+1. **Livello 1 — Baseline Statica Ufficiale (Benchmark di Mercato):** integra i limiti amministrativi comunali ISTAT (aggiornamento 2026), gli indicatori comunali di pericolosità idraulica ISPRA IdroGEO (quote di unità locali delle imprese esposte nelle fasce P3, P2 e P1) e la perimetrazione idrografica WRI Aqueduct 4.0 (`pfaf_id`). Rappresenta la fotografia statica su cui si basano gli attuali standard di tariffazione del mercato CatNat.
 2. **Livello 2 — Proiezioni Climatiche Esterne Dichiarate (Confronto Esogeno):** utilizza gli scenari futuri CMIP6 distribuiti da World Resources Institute (Aqueduct 4.0 Future Projections al 2030, 2050 e 2080). Tali serie sono dichiarate esplicitamente come previsioni di terzi e impiegate esclusivamente come termine di confronto esterno per verificare la coerenza direzionale degli stress test interni.
 3. **Livello 3 — Layer Dinamico Proprietario (Valore Aggiunto del Modello):** supera la staticità delle fasce amministrative combinando tre meccanismi: (i) integrazione morfologica da Modelli Digitali del Terreno (DTM/LiDAR e *Topographic Wetness Index* per il rischio pluviale nelle aree non mappate), (ii) aggiornamento bayesiano coniugato Beta-Binomiale della frequenza di accadimento ($AEP$) tramite impronte satellitari post-evento (Copernicus Emergency Management Service), e (iii) modellazione stocastica non stazionaria *compound*, in cui il deficit idrico antecedente ($\text{SPI}$) amplifica il coefficiente di deflusso superficiale.
 
@@ -146,6 +148,8 @@ I numeri evidenziano una netta asimmetria funzionale tra frequenza e coda:
 
 ## 7. Limiti Metodologici, Dati e Perimetro Professionale
 
+Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia i confini tecnici del modello sia il perimetro regolamentare e deontologico entro cui l'analisi si colloca.
+
 ### 7.1 Limiti dei Dati e Ipotesi Semplificatrici
 
 * **Omogeneità della proxy economica:** l'esposizione comunale è stimata applicando un valore medio uniforme di $450.000\text{ €}$ per unità locale censita. Nei portafogli reali, la distribuzione del valore tra grandi impianti industriali, PMI e micro-imprese presenta una forte asimmetria destra (coda paretiana) e una diversa vulnerabilità settoriale (ATECO) tra fabbricati, macchinari e merci.
@@ -157,6 +161,10 @@ I numeri evidenziano una netta asimmetria funzionale tra frequenza e coda:
 
 * **Distinzione tra ricerca quantitativa e atti riservati:** ai sensi della Legge n. 194/1942 e della normativa di vigilanza assicurativa (Codice delle Assicurazioni Private e regime Solvency II), l'assunzione della responsabilità della Funzione Attuariale, la certificazione delle riserve tecniche, il parere sulla politica di sottoscrizione e sugli accordi di riassicurazione, nonché la validazione dei modelli interni regolamentari sono **prerogative esclusive degli attuari iscritti all'Albo Professionale (Sezione A)**.
 * **Finalità del presente studio:** elaborato dall'autore in qualità di *Dottore in Scienze Statistiche ed Attuariali (LM-83)* e ricercatore indipendente di metodi quantitativi per la gestione del rischio, questo paper ha natura esclusivamente scientifica, metodologica e di *policy analysis*. Ogni impiego operativo dei modelli o del codice sorgente associato in ambito assicurativo, riassicurativo o finanziario richiede la preventiva validazione e sottoscrizione da parte di un attuario abilitato e degli organi di controllo competenti.
+
+---
+
+L'evidenza empirica raccolta sui 7.516 comuni italiani dimostra che l'integrazione tra dati istituzionali pubblici (ISPRA, ISTAT), modelli idrologici globali (WRI Aqueduct) e tecniche attuariali di allocazione del capitale (copule a code pesanti, scomposizione di Euler) consente di misurare con precisione sia l'esposizione aggregata del sistema produttivo sia le criticità strutturali delle mappe statiche. Il superamento del punto cieco rappresentato dai 2.342 comuni "Fuori fascia" e l'incorporazione della non-stazionarietà climatica costituiscono i due passaggi tecnici indispensabili per rendere sostenibile, nel lungo periodo, il partenariato pubblico-privato contro le catastrofi naturali in Italia.
 
 ---
 

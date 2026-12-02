@@ -80,7 +80,7 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 
 ## 8. Dati reali: distretti pilota (caso studio del paper)
 
-Il paper gira su **dati pubblici, open e verificabili** além che sul benchmark sintetico:
+Il paper gira su **dati pubblici, open e verificabili** oltre che sul benchmark sintetico:
 
 | Componente | Fonte reale | Licenza |
 | --- | --- | --- |

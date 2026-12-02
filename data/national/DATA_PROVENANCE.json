@@ -39,5 +39,27 @@
       "size_bytes": 176266,
       "sha256": "71910035f173b33e04a24f2c1c58e1b59110c6044a8d1e93cdcf5409637fa9f1"
     }
+  },
+  "output": {
+    "path": "data/national/italy_municipal_water_risk.parquet",
+    "sha256": "3340ce5ce8d6b9b568675d6252a8aeb00bb539d2f1a5d649f3ce43b9fd8bafe1"
+  },
+  "empirical_inputs": {
+    "omi": {
+      "path": "data/external/QI_20261_VALORI_slim.csv",
+      "sha256": "b656be00d89133cff29dd0691ce14f2795bc9112905ef7e8e7aab6209b2cdcd5"
+    },
+    "catasto": {
+      "path": "data/external/Tabelle2025.zip",
+      "sha256": "f10f9a14688bbab1ce9824bd3be04188031d4bf18309f4b9b4a94f7d047fe187"
+    },
+    "asia_ulp2": {
+      "path": "data/external/asia_istat_api_2024_183_285_DF_DICA_ASIAULP_2.csv",
+      "sha256": "1fa48993f99a2397b6db5589fda205f9d04d0a7bbc7944cbf5b67a8f59cf9531"
+    },
+    "asia_ulp1": {
+      "path": "data/external/asia_istat_api_2024_183_285_DF_DICA_ASIAULP_1.csv",
+      "sha256": "71910035f173b33e04a24f2c1c58e1b59110c6044a8d1e93cdcf5409637fa9f1"
+    }
   }
 }

@@ -185,6 +185,30 @@ Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia 
 
 ---
 
+
+---
+
+## 8. Benchmark Tariffario GLM (Legge 213/2023 e D.M. 18/2025)
+
+Per tradurre il rischio misurato in **premio puro atteso** a livello comunale, il repository include `water_risk/glm_pricing.py` con un benchmark attuariale GLM conforme al quadro CatNat obbligatoria (L. 213/2023, D.M. 18/2025):
+
+* **(a) GLM Tweedie** (var_power = 1.55, link log, offset = log exposure) sull'intero portafoglio nazionale: modello frequency-severity continuo per l'AAL attesa;
+* **(b) Two-Part Hurdle**: Logit per $\mathbb{P}(\text{AAL} > 0)$ + Gamma (link log, ponderata per esposizione) sui soli comuni con perdita attesa positiva;
+* diagnostiche: tabella delle relatività $\exp(\hat{\beta})$ con IC 95% e p-value, devianza spiegata $D^2$, dispersione $\hat{\phi}$, indice di Gini sulla curva di Lorenz ponderata per l'esposizione.
+
+Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comuni): $D^2 = 0{,}584$, $\hat{\phi} = 186{,}6$, Gini = 0,690 (forte concentrazione del premio nei comuni P3). Le relatività Tweedie ordinano i fattori di rischio come atteso: `pct_p3` relatività 1,067 (IC 95%: 1,066–1,068, p < 0,001), `pct_p2` 1,031, `pct_p1` 1,018, `gtd_score` 1,148, mentre `drr_score` 0,908 (p = 0,0002) — la componente cronica agisce da modulatore negativo sulla frequenza alluvionale. Output CSV in `output_national/glm_*.csv`.
+
+### 8.1 Confronto esposizione: proxy 450k €/UL vs empirica (dati reali)
+
+| Metrica | Baseline 450k €/UL | Empirica ISTAT/OMI/Catasto |
+|---|---:|---:|
+| AAL nazionale | 2,396 Mld € | 2,429 Mld € |
+| VaR 99,5% (100k MC, seed 42) | 36,60 Mld € | 37,50 Mld € |
+| TVaR 99,5% | 49,86 Mld € | 50,86 Mld € |
+| Convergenza AAL MC vs analitica | −0,87% | −0,88% |
+
+La calibrazione empirica alza il capitale di coda del +2,5% senza muovere l'AAL: l'eterogeneità settoriale (ATECO) e territoriale (OMI) pesa quasi solo sulla coda, non sulla media. Dettaglio in `output_national/confronto_esposizione.csv`.
+
 ## Appendice A — Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)
 
 Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un **portafoglio benchmark sintetico** deterministico ($800$ asset artificiali distribuiti su $15$ bacini, $100.000$ estrazioni Monte Carlo, `seed = 42`). Su tale fixture di controllo il motore verifica automaticamente in *Continuous Integration* (48 test unitari e di integrazione):

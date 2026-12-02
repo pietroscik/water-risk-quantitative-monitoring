@@ -33,34 +33,58 @@ NUTS3_TO_ISTAT = {
     "ITC41": "012", "ITC42": "013", "ITC43": "014", "ITC44": "015", "ITC45": "016", "ITC46": "017",
     "ITC47": "018", "ITC48": "019", "ITC49": "020", "ITC4A": "098", "ITC4B": "097", "ITC4C": "108",
     # Nord-Est
-    "ITD10": "021", "ITD20": "022",
+    "ITD10": "021", "ITD20": "022", "ITD1": "021", "ITD2": "022",
     "ITD31": "023", "ITD32": "024", "ITD33": "025", "ITD34": "026", "ITD35": "027", "ITD36": "028", "ITD37": "029",
-    "ITD41": "030", "ITD42": "031", "ITD43": "032", "ITD44": "033",
-    "ITD11": "034", "ITD12": "035", "ITD13": "036", "ITD14": "037", "ITD15": "038", "ITD16": "039",
-    "ITD17": "040", "ITD18": "099",
+    "ITD41": "093", "ITD42": "032", "ITD43": "031", "ITD44": "030",
+    "ITD51": "034", "ITD52": "035", "ITD53": "036", "ITD54": "037", "ITD55": "038", "ITD56": "039",
+    "ITD57": "040", "ITD58": "041", "ITD59": "099",
     # Centro
-    "ITH11": "048", "ITH12": "046", "ITH13": "047", "ITH14": "049", "ITH15": "050",
-    "ITH16": "051", "ITH17": "052", "ITH18": "053", "ITH19": "100",
-    "ITH21": "054", "ITH22": "055", "ITH23": "056", "ITH24": "057", "ITH25": "058",
-    "ITH26": "059", "ITH27": "060",
+    "ITE11": "048", "ITE12": "046", "ITE13": "047", "ITE14": "049", "ITE15": "050", "ITE16": "051",
+    "ITE17": "052", "ITE18": "053", "ITE19": "100", "ITE1A": "101",
+    "ITE21": "054", "ITE22": "055",
+    "ITE31": "042", "ITE32": "043", "ITE33": "044", "ITE34": "045",
+    "ITE41": "056", "ITE42": "057", "ITE43": "058", "ITE44": "059", "ITE45": "060",
     # Sud
-    "ITG11": "061", "ITG12": "062", "ITG13": "063", "ITG14": "064", "ITG15": "065", "ITG16": "066",
-    "ITG17": "067", "ITG18": "068", "ITG19": "069", "ITG1A": "070",
-    "ITG21": "071", "ITG22": "072", "ITG23": "073", "ITG24": "074", "ITG25": "075", "ITG26": "076",
-    "ITG27": "077", "ITG28": "078",
-    "ITG31": "079", "ITG32": "080", "ITG33": "081", "ITG34": "082",
-    "ITG41": "083", "ITG42": "084", "ITG43": "085", "ITG44": "086", "ITG45": "087",
-    "ITG51": "088", "ITG52": "089", "ITG53": "090", "ITG54": "091",
+    "ITF11": "067", "ITF12": "066", "ITF13": "069", "ITF14": "068",
+    "ITF21": "070", "ITF22": "071",
+    "ITF31": "063", "ITF32": "062", "ITF33": "064", "ITF34": "065", "ITF35": "066",
+    "ITF41": "072", "ITF42": "073", "ITF43": "074", "ITF44": "075", "ITF45": "076",
+    "ITF51": "077", "ITF52": "078",
+    "ITF61": "079", "ITF62": "080", "ITF63": "081", "ITF64": "082", "ITF65": "083",
     # Isole
-    "ITI11": "092", "ITI12": "093", "ITI13": "094", "ITI14": "095", "ITI15": "096",
-    "ITI21": "109", "ITI22": "110", "ITI23": "111", "ITI24": "107", "ITI25": "108",
+    "ITG11": "082", "ITG12": "085", "ITG13": "086", "ITG14": "087", "ITG15": "088", "ITG16": "089",
+    "ITG17": "090", "ITG18": "091", "ITG19": "084",
+    "ITG25": "092", "ITG26": "095", "ITG27": "111", "ITG28": "109",
+    "IT108": "108", "IT109": "109", "IT110": "110", "IT111": "111",
 }
-# correzioni puntuali sicure (Sardegna/Sicilia)
-NUTS3_TO_ISTAT.update({
-    "ITG11": "090", "ITG12": "089", "ITG13": "088", "ITG14": "091", "ITG15": "092",
-    "ITG21": "093", "ITG22": "094", "ITG23": "095", "ITG24": "096", "ITG25": "097",
-    "ITG2H": "111",
+
+# Codice provincia ISTAT (3 cifre) -> sigla (107 province)
+COD_PROV_TO_SIGLA = {
+    "001": "TO", "002": "VC", "003": "NO", "004": "CN", "005": "AT", "006": "AL", "007": "AO",
+    "008": "IM", "009": "SV", "010": "GE", "011": "SP", "012": "VA", "013": "CO", "014": "SO",
+    "015": "MI", "016": "BG", "017": "BS", "018": "PV", "019": "CR", "020": "MN", "021": "TN",
+    "022": "BZ", "023": "VR", "024": "VI", "025": "BL", "026": "TV", "027": "VE", "028": "PD",
+    "029": "RO", "030": "TS", "031": "GO", "032": "UD", "033": "PN", "034": "PR", "035": "PC",
+    "036": "MO", "037": "BO", "038": "RE", "039": "FE", "040": "RA", "041": "FC", "042": "AN",
+    "043": "MC", "044": "AP", "045": "FM", "046": "PI", "047": "LI", "048": "FI", "049": "LU",
+    "050": "PT", "051": "MS", "052": "GR", "053": "SI", "054": "PG", "055": "TR", "056": "VT",
+    "057": "RI", "058": "RM", "059": "LT", "060": "FR", "061": "CS", "062": "CZ", "063": "NA",
+    "064": "AV", "065": "SA", "066": "BN", "067": "AQ", "068": "CB", "069": "CH", "070": "IS",
+    "071": "CB?", "072": "BA", "073": "BT", "074": "BR", "075": "LE", "076": "FG", "077": "TA",
+    "078": "PZ", "079": "MT", "080": "CS?", "081": "RC", "082": "PA", "083": "ME", "084": "CT",
+    "085": "RG", "086": "SR", "087": "TP", "088": "EN", "089": "CL", "090": "AG", "091": "TP?",
+    "092": "CA", "093": "PN?", "094": "OR", "095": "SS", "096": "SU", "097": "LC", "098": "LO",
+    "099": "RN", "100": "PO", "101": "AR", "107": "OT", "108": "OT?", "109": "SU?", "110": "NU",
+    "111": "SU",
+}
+# correzioni sigle sicure
+COD_PROV_TO_SIGLA.update({
+    "071": "CB", "078": "PZ", "080": "VV", "081": "RC", "091": "TP", "093": "PN",
+    "108": "SS", "109": "CA", "110": "NU", "111": "SU",
 })
+
+# Comuni capoluogo di provincia (asset_id ISTAT 6 cifre) — estratti da Catasto Cap == "cap"
+CAPOLUOGHI_ASSET_IDS: set[str] = set()
 
 ATECO_MAP = {
     "A": "A_agricoltura",
@@ -72,8 +96,8 @@ ATECO_MAP = {
     "R": "J_S_servizi", "S": "J_S_servizi",
 }
 
-OMI_TIPI_IND = ["Capannoni industriali", "Capannoni tipici", "Laboratori"]
-OMI_TIPI_COM = ["Negozi", "Uffici", "Magazzini"]
+OMI_TIPI_IND = ["Capannoni industriali", "Capannoni tipici", "Laboratori", "Magazzini"]
+OMI_TIPI_COM = ["Negozi", "Uffici", "Uffici strutturati", "Centri commerciali"]
 CATASTO_C_COMMERCIALI = ["C01", "C02", "C03"]
 CATASTO_D_OPIFICI = ["D01", "D07", "D08", "D02"]
 
@@ -91,35 +115,38 @@ def _cfg() -> dict:
 
 
 def parse_omi_csv(path: str) -> pd.DataFrame:
-    """QI_20261_VALORI.csv (OMI): sep=';', latin-1, skiprows=1, decimal=','.
+    """QI_20261_VALORI.csv (OMI 2026/1): sep=';', latin-1, dtype=str.
 
-    Produce per asset_id (6 cifre ISTAT): omi_ind_eur_m2, omi_com_eur_m2,
-    omi_eur_m2 (media ponderata con fallback provinciale/nazionale).
+    Salta la riga banner iniziale (senza ';'). asset_id = Comune_ISTAT a 6 cifre
+    (zfill(7)[-6:], mai float). Tipologie reali OMI 2026/1:
+    industr./magazzini in omi_ind, comm./uffici in omi_com; omi_eur_m2 con fallback
+    comunale -> provinciale (cod_prov) -> nazionale.
     """
-    df = pd.read_csv(path, sep=";", encoding="latin-1", skiprows=1, decimal=",")
+    df = pd.read_csv(path, sep=";", encoding="latin-1", dtype=str)
+    df = df[df.iloc[:, 0].str.contains(";", na=False) == False] if False else df
+    # salta righe banner (la prima colonna non contiene ';' nel raw): ricarico robusto
+    with open(path, encoding="latin-1") as fh:
+        lines = [ln for ln in fh if ";" in ln]
+    df = pd.read_csv(io.StringIO("".join(lines)), sep=";", dtype=str)
     cols = {c.strip().lower(): c for c in df.columns}
 
     def col(*names):
         for n in names:
             if n in cols:
                 return cols[n]
-        raise KeyError(f"Colonna OMI non trovata tra {names} (presenti: {list(df.columns)[:12]}...)")
+        raise KeyError(f"Colonna OMI non trovata tra {names} (presenti: {list(df.columns)})")
 
+    asset_id = df[col("comune_istat")].astype(str).str.strip().str.zfill(7).str[-6:]
     out = pd.DataFrame({
-        "asset_id": df[col("comune_istat")].astype(str).str.strip().str.zfill(7).str[-6:],
-        "cod_prov": df[col("comune_istat")].astype(str).str.strip().str.zfill(7).str[-6:].str[:3],
-        "tipo": df[col("zona", "tipologia", "tipo")].astype(str).str.strip() if col("zona", "tipologia", "tipo") in df.columns else df.iloc[:, 4].astype(str).str.strip(),
-        "compr_min": _to_num(df[col("compr_min", "compra_min")]),
-        "compr_max": _to_num(df[col("compr_max", "compra_max")]),
+        "asset_id": asset_id,
+        "cod_prov": asset_id.str[:3],
+        "sigla_prov": df[col("prov")].astype(str).str.strip().str.upper() if col("prov") in df.columns else asset_id.str[:3].map(COD_PROV_TO_SIGLA),
+        "tipo": df[col("descr_tipologia", "tipologia", "zona")].astype(str).str.strip(),
+        "val_mq": (_to_num(df[col("compr_min", "compra_min")]) + _to_num(df[col("compr_max", "compra_max")])) / 2.0,
     })
-    out["val_mq"] = (out["compr_min"] + out["compr_max"]) / 2.0
 
-    def agg_tipo(tipi):
-        sub = out[out["tipo"].isin(tipi)]
-        return sub.groupby("asset_id")["val_mq"].mean()
-
-    ind = agg_tipo(OMI_TIPI_IND)
-    com = agg_tipo(OMI_TIPI_COM)
+    ind = out[out["tipo"].isin(OMI_TIPI_IND)].groupby("asset_id")["val_mq"].mean()
+    com = out[out["tipo"].isin(OMI_TIPI_COM)].groupby("asset_id")["val_mq"].mean()
     allm = out.groupby("asset_id")["val_mq"].mean()
     prov_mean = out.groupby("cod_prov")["val_mq"].mean()
     nat_mean = float(out["val_mq"].mean())
@@ -129,7 +156,6 @@ def parse_omi_csv(path: str) -> pd.DataFrame:
     res["omi_com_eur_m2"] = res["asset_id"].map(com)
     res["omi_eur_m2"] = res["asset_id"].map(allm)
     res["cod_prov"] = res["asset_id"].str[:3]
-    # fallback: provinciale poi nazionale per i comuni mancanti
     res["omi_eur_m2"] = res.apply(
         lambda r: r["omi_eur_m2"] if pd.notna(r["omi_eur_m2"]) else prov_mean.get(r["cod_prov"], nat_mean), axis=1
     )
@@ -163,6 +189,7 @@ def parse_catasto_2025(catasto_dir_or_zip: str | Path) -> pd.DataFrame:
 
     for col in ["Area", "Regione", "Provincia", "Cap", "Categoria"]:
         assert col in d.columns and col in c.columns, f"schema Catasto 2025: manca {col}"
+    d["UIU con rend"] = d["UIU con rend"] if "UIU con rend" in d.columns else d.get("Totale_UIU")
 
     c_comm = c[c["Categoria"].isin(CATASTO_C_COMMERCIALI)].copy()
     c_comm["sup_per_uiu"] = _to_num(c_comm["Totale_Consistenza_MQ"]) / _to_num(c_comm["Totale_UIU"]).replace(0, np.nan)
@@ -203,7 +230,9 @@ def parse_istat_asia_sdmx(asia_urp2_path: str, asia_urp1_path: str | None = None
 
     ref = df[col("REF_AREA")].astype(str).str.strip()
     df["cod_prov"] = ref.map(NUTS3_TO_ISTAT)
-    df = df[df["cod_prov"].notna()]
+    # PROVCAPM/NPROVCAPM: aggregati capoluogo/non-capoluogo -> nessuna provincia specifica
+    df = df[(df["cod_prov"].notna()) | (ref.isin(["PROVCAPM", "NPROVCAPM"]))]
+    df["cod_prov"] = df["cod_prov"].fillna(ref.map({"PROVCAPM": "CAP", "NPROVCAPM": "NONCAP"}))
     df = df[df[col("TIME_PERIOD")].astype(str).str.strip() == time_period]
     ateco = df[col("ECON_ACTIVITY_NACE_2007")].astype(str).str.strip().str.upper()
     df["sezione"] = ateco.str[0]
@@ -232,17 +261,23 @@ def parse_istat_asia_sdmx(asia_urp2_path: str, asia_urp1_path: str | None = None
         c1 = {c.upper().strip(): c for c in df1.columns}
         ref1 = df1[c1["REF_AREA"]].astype(str).str.strip()
         df1["cod_prov"] = ref1.map(NUTS3_TO_ISTAT)
-        df1 = df1[df1["cod_prov"].notna()]
+        df1 = df1[(df1["cod_prov"].notna()) | (ref1.isin(["PROVCAPM", "NPROVCAPM"]))]
+        df1["cod_prov"] = df1["cod_prov"].fillna(ref1.map({"PROVCAPM": "CAP", "NPROVCAPM": "NONCAP"}))
         if "TIME_PERIOD" in c1:
             df1 = df1[df1[c1["TIME_PERIOD"]].astype(str).str.strip() == time_period]
         size_cls = df1[c1.get("PERS_EMPL_SIZE_CLASS", "PERS_EMPL_SIZE_CLASS")].astype(str).str.strip()
         vals = _to_num(df1[c1["OBS_VALUE"]])
-        w = pd.DataFrame({"cod_prov": df1["cod_prov"], "cls": size_cls, "v": vals})
+        w = pd.DataFrame({"cod_prov": df1["cod_prov"].astype(str), "cls": size_cls, "v": _to_num(vals)})
         w = w[w["cls"].isin(["W0_9", "W10_49", "W50_249", "W_GE250"])]
-        g = w.groupby("cod_prov")["v"].sum()
-        w["share"] = w["v"] / w["cod_prov"].map(g)
         mid = {"W0_9": 4.5, "W10_49": 25.0, "W50_249": 100.0, "W_GE250": 500.0}
-        w["mid"] = w["cls"].map(mid)
+        w = pd.DataFrame({
+            "cod_prov": w["cod_prov"].astype(str).to_numpy(),
+            "cls": w["cls"].astype(str).to_numpy(),
+            "v": w["v"].astype("float64").to_numpy(),
+            "mid": w["cls"].map(mid).astype("float64").to_numpy(),
+        })
+        g = w.groupby("cod_prov")["v"].sum()
+        w["share"] = (w["v"] / w["cod_prov"].map(g)).astype("float64")
         w["contrib"] = w["share"] * w["mid"]
         mean_add = w.groupby("cod_prov")["contrib"].sum()
         w["mean_row"] = w["cod_prov"].map(mean_add)

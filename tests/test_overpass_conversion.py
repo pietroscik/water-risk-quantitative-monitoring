@@ -55,4 +55,4 @@ def test_converted_geojson_readable_by_duckdb(tmp_path):
     kinds = duckdb.sql(
         f"SELECT DISTINCT ST_GeometryType(geom) FROM ST_Read('{path}')"
     ).fetchall()
-    assert {k[0] for k in kinds} == {"ST_Polygon", "ST_Point"}
+    assert {k[0] for k in kinds} == {"POLYGON", "POINT"}

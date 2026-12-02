@@ -33,11 +33,14 @@ def run_pipeline(
     n_sim: int = 100_000,
     seed: int = 42,
     benchmark: bool = False,
+    portfolio: "pd.DataFrame | None" = None,
 ) -> dict:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    if benchmark:
+    if portfolio is not None:
+        pass
+    elif benchmark:
         cfg = load_config()
         n_assets = cfg.get("benchmark_portfolio", {}).get("n_assets", 800)
         seed = cfg.get("benchmark_portfolio", {}).get("seed", 42)
@@ -100,12 +103,20 @@ def main() -> None:
     parser.add_argument("--n-sim", type=int, default=100_000, help="Numero di simulazioni Monte Carlo")
     parser.add_argument("--seed", type=int, default=42, help="Seed per riproducibilita'")
     parser.add_argument("--benchmark", action="store_true", help="Usa il portafoglio benchmark italiano (config.yaml)")
+    parser.add_argument("--real-pilot", type=str, default=None, metavar="PATH_PARQUET",
+                        help="Usa il dataset reale del distretto pilota (data/pilot/pilot_assets.parquet)")
     args = parser.parse_args()
 
-    results = run_pipeline(
-        output_dir=args.output_dir, n_assets=args.n_assets, n_sim=args.n_sim, seed=args.seed,
-        benchmark=args.benchmark,
-    )
+    if args.real_pilot:
+        portfolio = pd.read_parquet(args.real_pilot)
+        print(f"Pilota reale: {len(portfolio)} asset da {args.real_pilot}")
+        results = run_pipeline(output_dir=args.output_dir, n_sim=args.n_sim, seed=args.seed,
+                               portfolio=portfolio)
+    else:
+        results = run_pipeline(
+            output_dir=args.output_dir, n_assets=args.n_assets, n_sim=args.n_sim, seed=args.seed,
+            benchmark=args.benchmark,
+        )
     pd.set_option("display.width", 160)
     print("=== Score composito (top 5) ===")
     print(results["scored"][["asset_id", "classe_ispra", "c_wri", "water_risk_score"]].head())

@@ -78,7 +78,32 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 - [`docs/executive-summary.md`](docs/executive-summary.md) — executive summary di 2 pagine per C-level, Risk Manager e Attuari
 - [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
 
-## 8. Perimetro e filoni collegati
+## 8. Dati reali: distretti pilota (caso studio del paper)
+
+Il paper gira su **dati pubblici, open e verificabili** além che sul benchmark sintetico:
+
+| Componente | Fonte reale | Licenza |
+| --- | --- | --- |
+| Pericolosità P1/P2/P3 | ISPRA IdroGEO (D.Lgs. 49/2010, WFS) | CC-BY 4.0 |
+| Stress cronico + scenari IPCC | WRI Aqueduct 4.0 (HydroBASINS liv. 6) | CC-BY 4.0 |
+| Allagamenti osservati (SAR) | Copernicus EMS Rapid Mapping (es. **EMSR664**, Emilia-Romagna 2023) | Copernicus open |
+| Asset reali | OpenStreetMap via Overpass (building=industrial/warehouse/commercial) + proxy valore ISTAT €/m² | ODbL |
+| TWI pluviale | TINITALY 10 m (INGV) / Copernicus DEM GLO-30 | CC-BY 4.0 |
+
+**Distretti pilota** (`water_risk/pilots.py`): `emilia_romagna` (primario, EMSR664) e `campania` (confronto Volturno/Sarno).
+
+```bash
+# 1) download fonti reali sul pilota + provenance (richiede rete; non in CI)
+python -m water_risk.fetch_real_data emilia_romagna data/pilot
+#    -> data/pilot/pilot_assets.parquet + DATA_PROVENANCE.json (URL, licenza, SHA-256)
+
+# 2) pipeline attuariale completa sui dati reali
+water-risk --real-pilot data/pilot/pilot_assets.parquet --output-dir output_pilot --n-sim 100000
+```
+
+I file grezzi restano fuori da GitHub (`.gitignore`: `data/pilot/`); la riproducibilità è garantita da `DATA_PROVENANCE.json` con checksum SHA-256.
+
+## 9. Perimetro e filoni collegati
 
 - **Scope**: Italia-first (layer ISPRA), estendibile a Europa/Mediterraneo via HydroBASINS/Aqueduct
 - **Filoni collegati**: [DTM-LIDAR](https://github.com/pietroscik/DTM-LIDAR) (rischio acuto/flood da DTM), [cat-nat-analisi-spaziale](https://github.com/pietroscik/cat-nat-analisi-spaziale) (CatNat L. 78/2025, SDM/ML), [campi-flegrei-quantitative-monitoring](https://github.com/pietroscik/campi-flegrei-quantitative-monitoring) (hazard sismico/vulcanico)

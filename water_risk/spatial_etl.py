@@ -47,7 +47,7 @@ def spatial_join_pilot(
             COALESCE(tags->>'name', 'asset_' || ROW_NUMBER() OVER ()) AS nome,
             COALESCE(NULLIF(tags->>'building', ''), 'industrial') AS asset_class,
             ST_MakeValid(ST_Transform(geom, 'EPSG:4326', '{crs_metric}', always_xy := true)) AS geom,
-            ST_Area(ST_MakeValid(ST_Transform(geom, 'EPSG:4326', '{crs_metric}', always_xy := true))) AS area_m2
+            GREATEST(ST_Area(ST_MakeValid(ST_Transform(geom, 'EPSG:4326', '{crs_metric}', always_xy := true))), 1.0) AS area_m2
         FROM ST_Read('{assets_path}');
         """
     )

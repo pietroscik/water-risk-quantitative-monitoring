@@ -23,9 +23,11 @@ from water_risk.pilots import DATA_SOURCES, PILOT_DISTRICTS
 
 OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",  # mirror di fallback su 429/504
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.nchc.org.tw/api/interpreter",
 ]
-HTTP_TIMEOUT_S = 120
+HTTP_TIMEOUT_S = 60
 
 
 def sha256_of(path: str | Path) -> str:
@@ -69,12 +71,13 @@ def overpass_query_industrial(bbox_wgs84: tuple[float, float, float, float]) -> 
     """Query Overpass (out geom) per poligoni industriali/commerciali nel bbox."""
     min_lon, min_lat, max_lon, max_lat = bbox_wgs84
     bbox = f"{min_lat},{min_lon},{max_lat},{max_lon}"
+    # out center (non out geom): risposta molto piu' leggera, evita timeout su bbox ampi
     return (
-        "[out:json][timeout:90];"
+        "[out:json][timeout:45];"
         f"(nw[building=industrial]({bbox});way[building=industrial]({bbox});"
         f"relation[building=industrial]({bbox});"
         f"nw[building=warehouse]({bbox});way[building=warehouse]({bbox});"
-        f"nw[building=commercial]({bbox});way[building=commercial]({bbox}););out geom;"
+        f"nw[building=commercial]({bbox});way[building=commercial]({bbox}););out center;"
     )
 
 

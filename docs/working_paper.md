@@ -10,7 +10,7 @@
 
 ## Abstract
 
-L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, $2.247,4\text{ Mld €}$ di valore esposto stimato) con una copula $t$ di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo *compound* (siccità antecedente $\to$ riduzione della capacità di infiltrazione $\to$ piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a $2,40\text{ Mld €}$, mentre il capitale economico al 99,5% ($\text{VaR}_{99,5\%}$) raggiunge $37,52\text{ Mld €}$ ($\text{TVaR}_{99,5\%} = 51,26\text{ Mld €}$), con un beneficio di diversificazione spaziale del $63,3\%$. L'analisi evidenzia che $2.342$ comuni ($31,2\%$ del tessuto produttivo censito) ricadono integralmente "Fuori fascia" secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto *compound* (SSP5-8.5), il fabbisogno di capitale al 99,5% cresce del $+45,9\%$ fino a $54,99\text{ Mld €}$.
+L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, $2.247,4\text{ Mld €}$ di valore esposto stimato) con una copula $t$ di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo *compound* (siccità antecedente $\to$ riduzione della capacità di infiltrazione $\to$ piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a $2,40\text{ Mld €}$, mentre il VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) raggiunge $37,52\text{ Mld €}$ ($\text{TVaR}_{99,5\%} = 51,26\text{ Mld €}$), con un beneficio di diversificazione spaziale del $63,3\%$. L'analisi evidenzia che $2.342$ comuni ($31,2\%$ del tessuto produttivo censito) ricadono integralmente "Fuori fascia" secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto *compound* (SSP5-8.5), il fabbisogno di capitale al 99,5% cresce del $+45,9\%$ fino a $54,99\text{ Mld €}$.
 
 ---
 
@@ -75,7 +75,7 @@ Il dato più rilevante sul piano regolamentare e assuntivo risiede nei **2.342 c
 
 ## 3. Motore Stocastico e Metriche di Capitale Solvency II
 
-La perdita aggregata annua del portafoglio nazionale $L = \sum_{i=1}^{7516} L_i$ è modellata combinando curve profondità-danno non lineari differenziate per classe di esposizione con una struttura di dipendenza spaziale. Mentre l'AAL marginale di ciascun comune è ottenuta per via **analitica** (integrazione deterministica sui tempi di ritorno idraulici), la distribuzione congiunta delle perdite di portafoglio è generata tramite $100.000$ estrazioni **simulative Monte Carlo** governate da una copula $t$ di Student ($\nu = 5$ gradi di libertà) calibrata sui 44 bacini idrografici (`pfaf_id`), così da catturare la co-occorrenza spaziale nelle code estremali.
+La perdita aggregata annua del portafoglio nazionale $L = \sum_{i=1}^{7516} L_i$ è modellata combinando curve profondità-danno non lineari differenziate per classe di esposizione con una struttura di dipendenza spaziale. Mentre l'AAL marginale di ciascun comune è ottenuta per via **analitica** (integrazione deterministica sui tempi di ritorno idraulici), la distribuzione congiunta delle perdite di portafoglio è generata tramite $100.000$ estrazioni **simulative Monte Carlo** governate da una copula $t$ di Student ($\nu = 5$ gradi di libertà) parametrizzata a priori con coefficienti di dipendenza spaziale specificati nel modello (rho_macro=0,15, rho_bacino=0,75, nu=5) sui 44 bacini idrografici (`pfaf_id`) — non stimati empiricamente — così da catturare la co-occorrenza spaziale nelle code estremali.
 
 ### 3.1 Convergenza Numerica e Beneficio di Diversificazione
 
@@ -86,7 +86,7 @@ Il confronto tra l'AAL analitica (esatta) e la media campionaria delle 100.000 s
 | **AAL Analitica (Integrale deterministico)** | **2,396 Mld €** | Valore atteso esatto da integrazione sulle curve EP comunali |
 | **AAL Simulata Monte Carlo ($N = 100.000$)** | **2,416 Mld €** | Stima campionaria con scarto relativo vs. analitica dello **0,84%** |
 | **PML $\text{VaR}_{99,0\%}$ ($T_r = 100$ anni)** | **28,26 Mld €** | Perdita massima probabile centennale (riferimento riassicurativo) |
-| **PML $\text{VaR}_{99,5\%}$ Solvency II ($T_r = 200$ anni)** | **37,52 Mld €** | Requisito di capitale SCR al 99,5° percentile |
+| **VaR$_{99,5\%}$ model-implied (livello di confidenza di riferimento Solvency II, $T_r = 200$ anni)** | **37,52 Mld €** | Quantile del modello al 99,5° percentile — **non** lo SCR regolamentare |
 | **$\text{TVaR}_{99,5\%}$ (Expected Shortfall)** | **51,26 Mld €** | Perdita media condizionata negli scenari oltre il $\text{VaR}_{99,5\%}$ |
 | **Somma $\text{VaR}_{99,5\%}$ Standalone** | **102,16 Mld €** | Fabbisogno teorico in ipotesi di perfetta correlazione positiva |
 | **Beneficio di Diversificazione Spaziale** | **63,3%** | Riduzione di capitale indotta dalla decorrelazione tra i 44 bacini |
@@ -125,7 +125,7 @@ Per misurare l'asimmetria tra rischio medio e rischio estremo definiamo il **Tai
 
 $$\text{TCI}_b = \frac{\text{Share}_{\text{TVaR}_{99,5\%}}(b)}{\text{Share}_{\text{AAL}}(b)}$$
 
-Un valore $\text{TCI}_b > 1$ segnala che il bacino contribuisce alle catastrofi sistemiche in misura più che proporzionale rispetto alla sua sinistralità media annua; di conseguenza, una tariffazione basata esclusivamente sull'AAL sottostima sistematicamente il costo del capitale assorbito.
+Un valore $\text{TCI}_b > 1$ segnala che il bacino contribuisce alle catastrofi sistemiche in misura più che proporzionale rispetto alla sua sinistralità media annua; di conseguenza, una tariffazione basata esclusivamente sull'AAL sottostima sistematicamente il costo del capitale assorbito. Si noti che l'eventuale quota allocata al VaR ($\text{AllocatedVaR}_i = C_i / \text{TVaR} \times \text{VaR}$) è una **trasformazione proporzionale di reporting** dell'allocazione Euler sul TVaR, non una derivata analitica del VaR.
 
 | Rank | Bacino (`pfaf_id`) | Area Geografica Principale | Comuni | Esposto (Mld €) | AAL (Mln €) | Quota AAL | Euler $\text{TVaR}$ (Mld €) | Quota $\text{TVaR}$ | $\text{TCI}$ |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -156,6 +156,15 @@ Dalla scomposizione emergono tre evidenze strutturali:
 
 I modelli attuariali standard assumono che la distribuzione storica delle portate fluviali rimanga invariata nel tempo (*stazionarietà*). Il modulo climatico rimuove questa ipotesi agendo su due canali fisici: l'incremento della frequenza di accadimento degli eventi estremi ($\lambda_{\text{freq}}$) e l'amplificazione della severità idraulica tramite uno shock composto (*compound*). In particolare, un'anomalia negativa dell'indice di precipitazione standardizzato ($\Delta \text{SPI} < 0$, corrispondente a periodi di siccità antecedente) riduce la capacità di infiltrazione del suolo ($\beta_{\text{suolo}}$), incrementando il coefficiente di deflusso superficiale quando sopraggiungono precipitazioni intense.
 
+Tutti i parametri climatici sono classificati per natura epistemica (cfr. `docs/model-risk-provenance.md`): non sono valori osservati, ma **scenario assumptions** imposti dal framework CMIP6/IPCC o assunzioni di calibrazione:
+
+| Parametro | Valore | Natura epistemica | Origine |
+| --- | --- | --- | --- |
+| $\lambda_{\text{freq}}$ SSP2-4.5 / SSP5-8.5 | 1,60 / 2,40 | scenario imposto | CMIP6/IPCC via WRI Aqueduct 4.0 (rielaborato) |
+| $\Delta\text{SPI}$ SSP2-4.5 / SSP5-8.5 | −0,35 / −0,70 | scenario imposto | CMIP6/IPCC via Aqueduct 4.0 |
+| $\tau_{\text{SPI}}$ (soglia compound) | 1,50 | assunto di modello | soglia siccità severa |
+| $\beta_{\text{suolo}}$ | 0,25 (0,15 sabbie – 0,35 argille/urbano) | calibrato su letteratura idrologica + assunto | elasticità deflusso–umidità suolo |
+
 | Scenario Climatico | AAL Nazionale (Mld €) | $\Delta$ AAL vs. Baseline | PML $\text{VaR}_{99,5\%}$ (Mld €) | $\Delta \text{VaR}_{99,5\%}$ | $\text{TVaR}_{99,5\%}$ (Mld €) | $\Delta \text{TVaR}_{99,5\%}$ |
 |---|---:|---:|---:|---:|---:|---:|
 | **1. Baseline Stazionario** | 2,43 | — | 37,69 | — | 52,33 | — |
@@ -163,7 +172,7 @@ I modelli attuariali standard assumono che la distribuzione storica delle portat
 | **3. SSP2-4.5 Non-Stazionario + Compound** | 3,94 | +62,0% | 46,72 | +24,0% | 61,37 | +17,3% |
 | **4. SSP5-8.5 Non-Stazionario + Compound** | **5,97** | **+145,5%** | **54,99** | **+45,9%** | **69,62** | **+33,0%** |
 
-L'interazione *compound* tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario **SSP5-8.5 + Compound**, la perdita attesa annua aumenta di quasi due volte e mezza ($+145,5\%$, da $2,43\text{ Mld €}$ a $5,97\text{ Mld €}$) e il requisito di capitale Solvency II ($\text{VaR}_{99,5\%}$) sale di **$17,30\text{ Mld €}$** ($+45,9\%$).
+L'interazione *compound* tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario **SSP5-8.5 + Compound**, la perdita attesa annua aumenta di quasi due volte e mezza ($+145,5\%$, da $2,43\text{ Mld €}$ a $5,97\text{ Mld €}$) e il VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) sale di **$17,30\text{ Mld €}$** ($+45,9\%$).
 
 ![Figura 4 — Tornado sensitività del VaR 99,5%](figures/fig4_tornado_sensitivity.png)
 
@@ -207,6 +216,17 @@ Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia 
 
 ---
 
+
+---
+
+### 7.3 Model Risk e Provenance dei Parametri
+
+In linea con la distinzione epistemica della Sezione 1, ogni parametro del modello è tracciato in [`docs/model-risk-provenance.md`](model-risk-provenance.md) (CSV: `output_national/parameter_provenance_matrix.csv`) con fonte, natura epistemica (osservato / stimato / calibrato / assunto / scenario imposto), metodo di stima e sensitivity di riferimento. Le principali sensitività quantitative committate sono:
+
+* **coda EP** (`sensitivity_coda_ep.csv`, 20.000 sims, portafoglio empirico): scalando la perdita della regione $T_r > 400$ di un fattore 0,5–2,0, il VaR 99,5% varia da **31,8 a 51,0 Mld €** — la coda è la principale fonte di model risk del percentile 99,5%;
+* **convergenza Monte Carlo** (`sensitivity_mc_convergence.csv`, benchmark 800 asset): VaR 99,5% stabile entro ±1% da 20.000 a 200.000 simulazioni (a 100k: 500 scenari in coda);
+* **copula** (`sensitivity_copula_t_vs_gaussiana.csv`, CRN): nel framework specificato il confronto $t_5$ vs Gaussiana quantifica la sensitivity del capitale alla dipendenza di coda (−45% sul VaR 99,5%);
+* **esposizione** (`exposure_sensitivity`, `sensitivity_eterogeneita_cv.csv`, `confronto_esposizione.csv`): griglia 250k–650k €/UL e CV 0–2 quantificano l'impatto del valore unitario assunto (450k €/UL) e dell'eterogeneità intra-comunale.
 
 ---
 

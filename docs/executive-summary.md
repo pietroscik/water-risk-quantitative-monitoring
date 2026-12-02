@@ -7,14 +7,14 @@
 
 ## Il problema
 
-I modelli CatNat attuali trattano le mappe ISPRA come stazionarie e ignorano l'effetto compound siccita'→alluvione. Risultato: **sottostima sistematica del capitale Solvency II (VaR 99.5%) e dei premi CatNat**, proprio nella coda catastrofale. Su scala nazionale il punto cieco è misurabile: **2.342 comuni (31,2%) sono "Fuori fascia"** nelle mappe ufficiali e generano AAL = 0 € nei modelli tradizionali.
+I modelli CatNat attuali trattano le mappe ISPRA come stazionarie e ignorano l'effetto compound siccita'→alluvione. Risultato: **sottostima sistematica del VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) e dei premi CatNat**, proprio nella coda catastrofale. Su scala nazionale il punto cieco è misurabile: **2.342 comuni (31,2%) sono "Fuori fascia"** nelle mappe ufficiali e generano AAL = 0 € nei modelli tradizionali.
 
 ## I numeri (Italia reale: 7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ di valore esposto)
 
 | | Baseline | SSP5-8.5 + compound |
 | --- | --- | --- |
 | AAL | 2,40 B€ (MC vs analitica: 0,84%) | 5,97 B€ (+145,5%) |
-| PML VaR 99.5% Solvency II | 37,52 B€ | 54,99 B€ (+45,9%) |
+| PML VaR 99,5% model-implied (rif. Solvency II) | 37,52 B€ | 54,99 B€ (+45,9%) |
 | TVaR 99.5% | 51,26 B€ | 69,62 B€ (+33,0%) |
 
 Beneficio di diversificazione spaziale: **63,3%** (vs 102,16 B€ di somma VaR standalone).

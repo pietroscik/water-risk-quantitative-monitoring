@@ -4,7 +4,7 @@
 [![pytest](https://img.shields.io/badge/pytest-72%20passed-brightgreen)](#6-ci)
 [![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.12-blue)](pyproject.toml)
 [![Municipalities](https://img.shields.io/badge/dati%20reali-7.516%20comuni%20italiani-blueviolet)](data/national/italy_municipal_water_risk.parquet)
-[![Solvency II](https://img.shields.io/badge/Solvency%20II-VaR%2099.5%25%20%2B%20TVaR%2099.5%25-orange)](#kpi-nazionali-dati-reali)
+[![VaR 99.5%](https://img.shields.io/badge/VaR%2099.5%25%20model--implied%20(rif.%20Solvency%20II)-orange)](#kpi-nazionali-dati-reali)
 [![GLM](https://img.shields.io/badge/pricing-GLM%20Tweedie%2FGamma%20(hurdle)-teal)](#kpi-nazionali-dati-reali)
 [![Provenance](https://img.shields.io/badge/provenance-SHA--256%20verificata-lightgrey)](data/national/DATA_PROVENANCE.json)
 
@@ -12,13 +12,13 @@
 
 > **Filone di ricerca: water risk** — ponte tra il filone flood/DTM ([DTM-LIDAR](https://github.com/pietroscik/DTM-LIDAR)) e il filone CatNat spaziale ([cat-nat-analisi-spaziale](https://github.com/pietroscik/cat-nat-analisi-spaziale)). Vedi anche il [profilo pietroscik](https://github.com/pietroscik).
 
-**Quantitative water-risk monitoring**: geospatial screening (WRI Aqueduct 4.0, ISPRA P1/P2/P3) + non-compensatory composite scoring + actuarial layer (JRC depth-damage, AAL, EP curves, Monte Carlo, Solvency II VaR 99.5%, Euler allocation, IPCC compound scenarios)
+**Quantitative water-risk monitoring**: geospatial screening (WRI Aqueduct 4.0, ISPRA P1/P2/P3) + non-compensatory composite scoring + actuarial layer (JRC depth-damage, AAL, EP curves, Monte Carlo, model-implied VaR 99.5% at the Solvency II reference confidence level, Euler allocation on TVaR, IPCC compound scenarios)
 
 ## Abstract
 
-Questo repository implementa la guida operativa *"Guida all'identificazione dei water risk"* (vedi [`docs/guida-water-risk.md`](docs/guida-water-risk.md)) come pipeline riproducibile in Python. L'obiettivo è trasformare la pericolosità idrica da dato qualitativo (mappe ISPRA, score Aqueduct) in **perdita economica attesa (AAL)** e **capitale di rischio (PML VaR 99.5% Solvency II)**, con allocazione del capitale per asset e per bacino e stress test climatici non stazionari.
+Questo repository implementa la guida operativa *"Guida all'identificazione dei water risk"* (vedi [`docs/guida-water-risk.md`](docs/guida-water-risk.md)) come pipeline riproducibile in Python. L'obiettivo è trasformare la pericolosità idrica da dato qualitativo (mappe ISPRA, score Aqueduct) in **perdita economica attesa model-implied (AAL)** e **capitale di rischio (PML VaR 99,5% model-implied, livello di confidenza di riferimento Solvency II — non lo SCR regolamentare)**, con allocazione del capitale per asset e per bacino e stress test climatici non stazionari.
 
-**Keywords**: water risk, flood risk, drought, WRI Aqueduct 4.0, ISPRA P1/P2/P3, HydroBASINS, DuckDB Spatial, TWI, JRC depth-damage, AAL, EP curve, Monte Carlo, Student-t copula, Solvency II VaR 99.5%, Euler allocation, IPCC SSP2-4.5 / SSP5-8.5, compound risk, CatNat, Python
+**Keywords**: water risk, flood risk, drought, WRI Aqueduct 4.0, ISPRA P1/P2/P3, HydroBASINS, DuckDB Spatial, TWI, JRC depth-damage, AAL, EP curve, Monte Carlo, Student-t copula, model-implied VaR 99.5% (Solvency II reference level), Euler allocation on TVaR, IPCC SSP2-4.5 / SSP5-8.5, compound risk, CatNat, Python
 
 ## KPI nazionali (dati reali)
 
@@ -28,7 +28,7 @@ Risultati su **7.516 comuni italiani** (44 bacini HydroBASINS, dati ISPRA/ISTAT/
 | --- | ---:| --- |
 | Esposizione empirica (ISTAT+OMI+Catasto) | **2.248,3 Mld €** | vs 2.247,4 Mld € proxy 450k €/UL |
 | AAL nazionale (analitica / MC) | **2,429 Mld €** | MC 100k sims |
-| VaR 99,5% (Solvency II, $T_r$=200) | **37,50 Mld €** | TVaR 99,5% = 50,86 Mld € |
+| VaR 99,5% model-implied (rif. Solvency II, $T_r$=200) | **37,50 Mld €** | TVaR 99,5% = 50,86 Mld €; non è lo SCR regolamentare |
 | Copula Gaussiana (CRN) — model risk | **−45% sul VaR 99,5%** | 20,27 Mld € a 20k sims |
 | Gini GLM (Lorenz premio puro) / $D^2$ | **0,690** / 0,584 | Tweedie var_power=1.55 |
 | Backstop Stato PPP (soglie 2/15 Mld €) | **54,67% del VaR 99,5%** | 20,50 Mld € su 37,50 |
@@ -105,7 +105,7 @@ con $w_a=0.55$, $w_c=0.45$, $\alpha=0.80$ (floor sul rischio acuto), $V_{asset}\
 
 ### 4.2 Strato attuariale
 
-Curve JRC → perdita GUL per scenario → **AAL** come area sotto la curva EP (regola dei trapezi) → **Monte Carlo** con copula Student-t gerarchica (fattore macro + bacino + idiosincratico, df=5) → **PML VaR 99.5%** (Solvency II) e TVaR → **allocazione Euler** $C_i = \mathbb{E}[X_i \mid S \ge VaR_{99.5}(S)]$ → scenari **compound** (compressione non stazionaria $AEP_{proj}=\min(1,\lambda/T_r)$ + moltiplicatore di tirante da suolo siccitoso $d_{eff}=d_{base}[1+\beta\max(0,-SPI-\tau)]$).
+Curve JRC → perdita GUL per scenario → **AAL** come area sotto la curva EP (regola dei trapezi) → **Monte Carlo** con copula Student-t gerarchica (fattore macro + bacino + idiosincratico, df=5) → **PML VaR 99,5% model-implied** (livello di confidenza di riferimento Solvency II) e TVaR → **allocazione Euler sul TVaR** $C_i = \mathbb{E}[X_i \mid S \ge VaR_{99.5}(S)]$ → scenari **compound** (compressione non stazionaria $AEP_{proj}=\min(1,\lambda/T_r)$ + moltiplicatore di tirante da suolo siccitoso $d_{eff}=d_{base}[1+\beta\max(0,-SPI-\tau)]$).
 
 ## 5. Installazione e utilizzo
 
@@ -133,6 +133,7 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 - [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (*Beyond Static Flood Maps...*) con i **risultati empirici nazionali reali** (7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ esposti; AAL 2,40 B€, VaR 99.5% 37,52 B€, TVaR 51,26 B€, +45,9% VaR in SSP5-8.5+compound, PPP con backstop al 54,7% della coda) e architettura a 3 livelli (baseline ufficiale / proiezioni CMIP6 esterne / layer dinamico proprietario)
 - [`docs/executive-summary.md`](docs/executive-summary.md) — executive summary di 2 pagine per C-level, Risk Manager e Attuari
 - [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
+- [`docs/model-risk-provenance.md`](docs/model-risk-provenance.md) — **Model Risk & Parameter Provenance Matrix**: ogni parametro collegato a fonte → natura epistemica (osservato/stimato/calibrato/assunto/scenario imposto) → metodo → sensitivity → impatto; CSV in `output_national/parameter_provenance_matrix.csv`
 
 ## 8. Dati reali: distretti pilota (caso studio del paper)
 

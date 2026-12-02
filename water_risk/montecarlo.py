@@ -319,3 +319,76 @@ def sensitivity_analysis(
                 }
             )
     return pd.DataFrame(records)
+
+
+def tail_sensitivity(
+    ep_losses_matrix: np.ndarray,
+    basin_codes: np.ndarray,
+    n_basins: int,
+    factors: list[float] | None = None,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+    n_sim: int = 20_000,
+    batch_size: int = 500,
+    seed: int = SEED,
+) -> pd.DataFrame:
+    """Sensitivity sulla rappresentazione della coda EP (T > 400 anni).
+
+    La prima colonna della matrice EP e' la perdita di coda (L a Tr=1000,
+    posta uguale a L(Tr=400)). Qui la si scala di un fattore f: f<1 / f>1
+    rappresenta l'incertezza sulla regione T>400, dove vive il percentile 99,5%.
+    """
+    if factors is None:
+        factors = [0.5, 0.75, 1.0, 1.5, 2.0]
+    records = []
+    for f in factors:
+        ep = ep_losses_matrix.copy()
+        ep[:, 0] = ep[:, 0] * f
+        losses = run_portfolio_mc(
+            ep, basin_codes, n_basins,
+            aep_grid_asc=aep_grid_asc, n_sim=n_sim, batch_size=batch_size, seed=seed,
+        )
+        var_995 = float(np.percentile(losses, 99.5))
+        records.append(
+            {
+                "fattore_coda": f,
+                "aal_mc_eur": round(float(np.mean(losses)), 2),
+                "pml_var995_eur": round(var_995, 2),
+                "tvar995_eur": round(float(np.mean(losses[losses >= var_995])), 2),
+            }
+        )
+    return pd.DataFrame(records)
+
+
+def mc_convergence(
+    ep_losses_matrix: np.ndarray,
+    basin_codes: np.ndarray,
+    n_basins: int,
+    n_sims_list: list[int] | None = None,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+    batch_size: int = 500,
+    seed: int = SEED,
+) -> pd.DataFrame:
+    """Stabilita' del VaR/TVaR 99,5% al crescere del numero di simulazioni N.
+
+    A N=100.000 ci sono 0,5% x 100.000 = 500 scenari in coda: la convergenza
+    quantifica l'errore campionario del quantile estremo.
+    """
+    if n_sims_list is None:
+        n_sims_list = [20_000, 50_000, 100_000, 200_000]
+    records = []
+    for n in n_sims_list:
+        losses = run_portfolio_mc(
+            ep_losses_matrix, basin_codes, n_basins,
+            aep_grid_asc=aep_grid_asc, n_sim=n, batch_size=batch_size, seed=seed,
+        )
+        var_995 = float(np.percentile(losses, 99.5))
+        records.append(
+            {
+                "n_sim": n,
+                "aal_mc_eur": round(float(np.mean(losses)), 2),
+                "pml_var995_eur": round(var_995, 2),
+                "tvar995_eur": round(float(np.mean(losses[losses >= var_995])), 2),
+                "n_oss_in_coda": int(0.005 * n),
+            }
+        )
+    return pd.DataFrame(records)

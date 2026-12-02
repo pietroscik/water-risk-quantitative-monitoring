@@ -77,6 +77,7 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 - [`notebooks/00_reproduce_paper.ipynb`](notebooks/00_reproduce_paper.ipynb) — riproduce il paper end-to-end (badge Open in Colab sopra)
 - [`notebooks/01_exposure_sensitivity.ipynb`](notebooks/01_exposure_sensitivity.ipynb) — **sensitivity sull'esposizione**: valore unitario medio (450.000 €/unità locale) + eterogeneità log-normale (CV 0–2, ISTAT ATECO/AIDA, `cat-nat-analisi-spaziale`) a parità di esposizione totale; soglie PPP auto-calibrate. Logica in `water_risk/exposure_sensitivity.py`
 - [`notebooks/02_copula_model_comparison.ipynb`](notebooks/02_copula_model_comparison.ipynb) — **model risk di coda**: copula t (ν=5) vs Gaussiana con CRN rigoroso; la gaussiana sottostima il VaR 99.5% (λ_U=0). Logica in `water_risk/montecarlo.compare_copulas`
+- [`notebooks/03_empirical_exposure_calibration.ipynb`](notebooks/03_empirical_exposure_calibration.ipynb) — **calibrazione empirica dell'esposizione**: proxy 450k €/UL vs ISTAT ASIA + Conti Nazionali + OMI + Catasto D (ATECO, differenziazione comunale) + coda intra-classe via `heterogeneity_sensitivity`. Logica in `water_risk/exposure_calibration.py`, coefficienti in `config.yaml` (`exposure_calibration`)
 
 ## 8. Documentazione scientifica
 

@@ -70,8 +70,17 @@ def build_national_dataset(
     out_parquet: str,
     value_per_local_unit_eur: float = DEFAULT_VALUE_PER_LOCAL_UNIT_EUR,
     aqueduct_layer: str = "baseline_annual",
+    asia_csv: str | None = None,
+    omi_csv: str | None = None,
+    catasto_d_csv: str | None = None,
 ) -> pd.DataFrame:
-    """Fonde i 3 dataset ufficiali nel formato standard del motore water_risk."""
+    """Fonde i 3 dataset ufficiali nel formato standard del motore water_risk.
+
+    Parametri opzionali (arricchimento empirico): asia_csv (ISTAT ASIA),
+    omi_csv (Agenzia delle Entrate), catasto_d_csv (Gruppo D). Se presenti,
+    il Parquet include asset_value_empirical_eur, quota_manifattura_pct e
+    vulnerabilita_settoriale calibrata (water_risk.exposure_calibration).
+    """
     import duckdb
 
     con = duckdb.connect()
@@ -183,6 +192,20 @@ def build_national_dataset(
     """
 
     df = con.execute(query).df()
+
+    if asia_csv or omi_csv or catasto_d_csv:
+        from water_risk.exposure_calibration import (
+            compute_empirical_exposure,
+            parse_asia_csv,
+            parse_catasto_d_csv,
+            parse_omi_csv,
+        )
+
+        asia_df = parse_asia_csv(asia_csv) if asia_csv else None
+        omi_df = parse_omi_csv(omi_csv) if omi_csv else None
+        cat_df = parse_catasto_d_csv(catasto_d_csv) if catasto_d_csv else None
+        df = compute_empirical_exposure(df, asia_df=asia_df, omi_df=omi_df, catasto_d_df=cat_df)
+
     out = Path(out_parquet)
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out, index=False)

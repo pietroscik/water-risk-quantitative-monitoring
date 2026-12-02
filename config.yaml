@@ -55,3 +55,28 @@ climate_scenarios:
 benchmark_portfolio:
   n_assets: 800            # stabilimenti/PMI italiane nel benchmark
   seed: 42
+
+exposure_calibration:
+  # Fonte: ISTAT Conti Nazionali (stock di capitale fisso netto per addetto,
+  # rielaborato per unita' locale) + ISTAT ASIA (unita' locali/addetti per
+  # comune e macro-branca ATECO) + OMI Agenzia delle Entrate (EUR/m2).
+  # Valori = assunzioni di scenario documentate, da ricalibrare sui dati ufficiali.
+  fallback_value_per_unit_eur: 450000.0
+  # stock di capitale netto per unita' locale (EUR), per macro-branca ATECO:
+  # [fabbricati_non_residenziali, impianti_macchinari_scorte]
+  ateco_capital_stock_eur:
+    A_agricoltura:        { fabbricati: 120000, impianti: 180000 }
+    B_E_industria:        { fabbricati: 380000, impianti: 520000 }
+    F_costruzioni:        { fabbricati: 150000, impianti: 250000 }
+    G_I_commercio_trasporti: { fabbricati: 220000, impianti: 160000 }
+    J_S_servizi:          { fabbricati: 260000, impianti: 240000 }
+  # moltiplicatori di vulnerabilita' fisica profondita'-danno (JRC) per branca
+  vulnerability_multiplier:
+    A_agricoltura: 1.10
+    B_E_industria: 1.25
+    F_costruzioni: 1.00
+    G_I_commercio_trasporti: 0.90
+    J_S_servizi: 0.85
+  # soglie concentrazione industriale (coda intra-classe, cat-nat-analisi-spaziale)
+  large_firm_addetti_threshold: 250
+  omi_italia_mean_eur_m2: 1500.0

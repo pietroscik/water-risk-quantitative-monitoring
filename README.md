@@ -74,7 +74,7 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 
 ## 7. Documentazione scientifica
 
-- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (titolo: *Beyond Static Flood Maps: Non-Stationary Compound Water Risk, Bayesian Satellite Updating, and Solvency II Capital Allocation in Italian Corporate Portfolios*) con formule, tabelle dei risultati sul benchmark e appendici metodologiche
+- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (*Beyond Static Flood Maps...*) con i **risultati empirici nazionali reali** (7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ esposti; AAL 2,40 B€, VaR 99.5% 37,52 B€, TVaR 51,26 B€, +45,9% VaR in SSP5-8.5+compound, PPP con backstop al 54,7% della coda) e architettura a 3 livelli (baseline ufficiale / proiezioni CMIP6 esterne / layer dinamico proprietario)
 - [`docs/executive-summary.md`](docs/executive-summary.md) — executive summary di 2 pagine per C-level, Risk Manager e Attuari
 - [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
 

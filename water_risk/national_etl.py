@@ -71,15 +71,18 @@ def build_national_dataset(
     value_per_local_unit_eur: float = DEFAULT_VALUE_PER_LOCAL_UNIT_EUR,
     aqueduct_layer: str = "baseline_annual",
     asia_csv: str | None = None,
+    asia_size_csv: str | None = None,
     omi_csv: str | None = None,
-    catasto_d_csv: str | None = None,
+    catasto_path: str | None = None,
 ) -> pd.DataFrame:
     """Fonde i 3 dataset ufficiali nel formato standard del motore water_risk.
 
-    Parametri opzionali (arricchimento empirico): asia_csv (ISTAT ASIA),
-    omi_csv (Agenzia delle Entrate), catasto_d_csv (Gruppo D). Se presenti,
-    il Parquet include asset_value_empirical_eur, quota_manifattura_pct e
-    vulnerabilita_settoriale calibrata (water_risk.exposure_calibration).
+    Arricchimento empirico opzionale (schemi reali ufficiali):
+    asia_csv / asia_size_csv (ISTAT ASIA SDMX ASIAULP_2 / ASIAULP_1),
+    omi_csv (QI_20261_VALORI.csv), catasto_path (Tabelle2025.zip o cartella).
+    Il Parquet mantiene asset_value_eur (baseline 450k €/UL) e aggiunge
+    asset_value_empirical_eur, omi_eur_m2, vulnerabilita_settoriale,
+    catasto_d_intensity, cv_empirical.
     """
     import duckdb
 
@@ -193,18 +196,18 @@ def build_national_dataset(
 
     df = con.execute(query).df()
 
-    if asia_csv or omi_csv or catasto_d_csv:
+    if asia_csv or omi_csv or catasto_path:
         from water_risk.exposure_calibration import (
             compute_empirical_exposure,
-            parse_asia_csv,
-            parse_catasto_d_csv,
+            parse_catasto_2025,
+            parse_istat_asia_sdmx,
             parse_omi_csv,
         )
 
-        asia_df = parse_asia_csv(asia_csv) if asia_csv else None
+        asia_df = parse_istat_asia_sdmx(asia_csv, asia_size_csv) if asia_csv else None
         omi_df = parse_omi_csv(omi_csv) if omi_csv else None
-        cat_df = parse_catasto_d_csv(catasto_d_csv) if catasto_d_csv else None
-        df = compute_empirical_exposure(df, asia_df=asia_df, omi_df=omi_df, catasto_d_df=cat_df)
+        cat_df = parse_catasto_2025(catasto_path) if catasto_path else None
+        df = compute_empirical_exposure(df, omi_df=omi_df, catasto_df=cat_df, asia_df=asia_df)
 
     out = Path(out_parquet)
     out.parent.mkdir(parents=True, exist_ok=True)

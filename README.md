@@ -1,6 +1,12 @@
 # water-risk-quantitative-monitoring
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pietroscik/water-risk-quantitative-monitoring/blob/main/notebooks/00_reproduce_paper.ipynb)
+[![pytest](https://img.shields.io/badge/pytest-72%20passed-brightgreen)](#6-ci)
+[![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.12-blue)](pyproject.toml)
+[![Municipalities](https://img.shields.io/badge/dati%20reali-7.516%20comuni%20italiani-blueviolet)](data/national/italy_municipal_water_risk.parquet)
+[![Solvency II](https://img.shields.io/badge/Solvency%20II-VaR%2099.5%25%20%2B%20TVaR%2099.5%25-orange)](#kpi-nazionali-dati-reali)
+[![GLM](https://img.shields.io/badge/pricing-GLM%20Tweedie%2FGamma%20(hurdle)-teal)](#kpi-nazionali-dati-reali)
+[![Provenance](https://img.shields.io/badge/provenance-SHA--256%20verificata-lightgrey)](data/national/DATA_PROVENANCE.json)
 
 **Autore:** Pietro Maietta — Dottore in Scienze Statistiche ed Attuariali · ricerca quantitativa e attuariale (geospazio, CatNat, Solvency II)
 
@@ -13,6 +19,48 @@
 Questo repository implementa la guida operativa *"Guida all'identificazione dei water risk"* (vedi [`docs/guida-water-risk.md`](docs/guida-water-risk.md)) come pipeline riproducibile in Python. L'obiettivo è trasformare la pericolosità idrica da dato qualitativo (mappe ISPRA, score Aqueduct) in **perdita economica attesa (AAL)** e **capitale di rischio (PML VaR 99.5% Solvency II)**, con allocazione del capitale per asset e per bacino e stress test climatici non stazionari.
 
 **Keywords**: water risk, flood risk, drought, WRI Aqueduct 4.0, ISPRA P1/P2/P3, HydroBASINS, DuckDB Spatial, TWI, JRC depth-damage, AAL, EP curve, Monte Carlo, Student-t copula, Solvency II VaR 99.5%, Euler allocation, IPCC SSP2-4.5 / SSP5-8.5, compound risk, CatNat, Python
+
+## KPI nazionali (dati reali)
+
+Risultati su **7.516 comuni italiani** (44 bacini HydroBASINS, dati ISPRA/ISTAT/WRI + calibrazione empirica ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025), 100.000 simulazioni Monte Carlo `seed=42`, copula t₅ gerarchica. CSV definitivi in [`output_national/`](output_national/), figure in [`docs/figures/`](docs/figures/).
+
+| KPI | Valore | Note |
+| --- | ---:| --- |
+| Esposizione empirica (ISTAT+OMI+Catasto) | **2.248,3 Mld €** | vs 2.247,4 Mld € proxy 450k €/UL |
+| AAL nazionale (analitica / MC) | **2,429 Mld €** | MC 100k sims |
+| VaR 99,5% (Solvency II, $T_r$=200) | **37,50 Mld €** | TVaR 99,5% = 50,86 Mld € |
+| Copula Gaussiana (CRN) — model risk | **−45% sul VaR 99,5%** | 20,27 Mld € a 20k sims |
+| Gini GLM (Lorenz premio puro) / $D^2$ | **0,690** / 0,584 | Tweedie var_power=1.55 |
+| Backstop Stato PPP (soglie 2/15 Mld €) | **54,67% del VaR 99,5%** | 20,50 Mld € su 37,50 |
+| SSP5-8.5 + compound | **+41% VaR 99,5%** | 52,92 Mld € (stress 30k sims) |
+
+### Architettura a doppio motore
+
+```mermaid
+flowchart LR
+    A["Dati pubblici ufficiali<br/>ISTAT × ISPRA IdroGEO × WRI Aqueduct 4.0<br/>+ calibrazione empirica<br/>ASIA 2024 / OMI 2026-1 / Catasto 2025"] --> B["Scoring non compensativo<br/>+ curve danno JRC"]
+    B --> C["AAL analitica<br/>(curva EP per comune)"]
+    C --> RamoA["Ramo A — Tariffazione<br/>GLM Tweedie + Hurdle<br/>relatività exp(β), Gini, D²"]
+    C --> RamoB["Ramo B — Tail risk<br/>Copula t₅ gerarchica (100k MC, CRN)<br/>VaR/TVaR 99,5% → Euler per bacino<br/>→ PPP 2/15 Mld € → stress SSP"]
+    RamoA --> WP["Working paper<br/>docs/working_paper.md"]
+    RamoB --> WP
+```
+
+### Tavole grafiche (300 DPI, in `docs/figures/`)
+
+| Figura | Contenuto |
+| --- | --- |
+| [`fig1_glm_relativities_lorenz.png`](docs/figures/fig1_glm_relativities_lorenz.png) | Forest plot relatività GLM + curva di Lorenz (Gini 0,690) |
+| [`fig2_tail_ep_and_ppp_layering.png`](docs/figures/fig2_tail_ep_and_ppp_layering.png) | Curve EP $T_r$=10–500 + risk layering PPP sul VaR 99,5% |
+| [`fig3_basin_euler_concentration.png`](docs/figures/fig3_basin_euler_concentration.png) | Top-12 bacini Euler TVaR + scatter TCI |
+| [`fig4_tornado_sensitivity.png`](docs/figures/fig4_tornado_sensitivity.png) | Tornado sensitività del VaR 99,5% |
+
+![Fig. 1 — Relatività GLM e curva di Lorenz](docs/figures/fig1_glm_relativities_lorenz.png)
+![Fig. 2 — Curve EP e risk layering PPP](docs/figures/fig2_tail_ep_and_ppp_layering.png)
+![Fig. 3 — Concentrazione di coda per bacino (Euler/TCI)](docs/figures/fig3_basin_euler_concentration.png)
+![Fig. 4 — Tornado sensitività VaR 99,5%](docs/figures/fig4_tornado_sensitivity.png)
+
+Rigenerazione: `python -m water_risk.figures` (legge `output_national/` + Parquet nazionale).
 
 ## 1. Tassonomia del water risk
 
@@ -64,7 +112,7 @@ Curve JRC → perdita GUL per scenario → **AAL** come area sotto la curva EP (
 ```bash
 pip install -e .          # core (numpy, pandas, scipy)
 pip install -e .[geo]     # layer geospaziale opzionale (duckdb, geopandas, rasterio, pysheds)
-python -m pytest          # 24 test
+python -m pytest          # 72 test
 water-risk --output-dir output --n-assets 60 --n-sim 100000
 ```
 

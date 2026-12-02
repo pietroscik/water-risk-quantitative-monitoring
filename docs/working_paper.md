@@ -37,6 +37,16 @@ Il framework separa nettamente i dati osservati ufficiali, le proiezioni climati
 2. **Livello 2 — Proiezioni Climatiche Esterne Dichiarate (Confronto Esogeno):** utilizza gli scenari futuri CMIP6 distribuiti da World Resources Institute (Aqueduct 4.0 Future Projections al 2030, 2050 e 2080). Tali serie sono dichiarate esplicitamente come previsioni di terzi e impiegate esclusivamente come termine di confronto esterno per verificare la coerenza direzionale degli stress test interni.
 3. **Livello 3 — Layer Dinamico Proprietario (Valore Aggiunto del Modello):** supera la staticità delle fasce amministrative combinando tre meccanismi: (i) integrazione morfologica da Modelli Digitali del Terreno (DTM/LiDAR e *Topographic Wetness Index* per il rischio pluviale nelle aree non mappate), (ii) aggiornamento bayesiano coniugato Beta-Binomiale della frequenza di accadimento ($AEP$) tramite impronte satellitari post-evento (Copernicus Emergency Management Service), e (iii) modellazione stocastica non stazionaria *compound*, in cui il deficit idrico antecedente ($\text{SPI}$) amplifica il coefficiente di deflusso superficiale.
 
+L'architettura computazionale distingue due rami che condividono la stessa base hazard→damage→AAL: il **Ramo A** di tariffazione (GLM Tweedie/Hurdle, Sezione 8) e il **Ramo B** di tail risk (copula $t_5$ + allocazione Euler + risk layering PPP + stress climatici, Sezioni 3–6):
+
+```mermaid
+flowchart LR
+    A["Dati pubblici ufficiali<br/>ISTAT × ISPRA IdroGEO × WRI Aqueduct 4.0<br/>+ calibrazione empirica<br/>ASIA 2024 / OMI 2026-1 / Catasto 2025"] --> B["Scoring non compensativo<br/>+ curve danno JRC"]
+    B --> C["AAL analitica<br/>(curva EP per comune)"]
+    C --> RA["Ramo A — Tariffazione<br/>GLM Tweedie + Hurdle<br/>relatività exp(β), Gini, D²"]
+    C --> RB["Ramo B — Tail risk<br/>copula t₅ gerarchica (100k MC, CRN)<br/>VaR/TVaR 99,5% → Euler per bacino<br/>→ PPP 2/15 Mld € → stress SSP"]
+```
+
 ---
 
 ## 2. Dati Empirici Nazionali e Calibrazione dell'Esposizione
@@ -99,6 +109,10 @@ La curva di eccedenza aggregata sintetizza il profilo di severità dell'intero s
 | 250 | 0,40% | 99,60% | 40,72 | 54,28 |
 | 500 | 0,20% | 99,80% | 50,63 | 63,66 |
 
+![Figura 2 — Curve EP aggregate e risk layering PPP](figures/fig2_tail_ep_and_ppp_layering.png)
+
+**Figura 2.** *(a)* Curve di eccedenza aggregate per $T_r = 10\dots500$ anni: baseline proxy 450k €/UL (grigio) vs calibrazione empirica ISTAT+OMI+Catasto (blu); il marker rosso indica la soglia Solvency II $\text{VaR}_{99,5\%} = 37{,}50\text{ Mld €}$ a $T_r = 200$, mentre la croce viola quantifica il *model risk* della copula Gaussiana (CRN, 20.000 simulazioni): $\approx 20{,}3\text{ Mld €}$, uno **sconto del −45% sulla coda** che resterebbe invisibile usando la sola AAL (invariata). *(b)* Scomposizione del $\text{VaR}_{99,5\%}$ sui tre layer PPP a soglie fisse (2/15 Mld €) per i tre portafogli/scenari: il Backstop Stato passa dal 53,6% (proxy) al 54,7% (empirico) fino al 67,9% nello scenario SSP5-8.5 + compound. Fonte: `output_national/curva_ep_aggregata_*.csv`, `output_national/stress_test_compound.csv`, `output_national/sensitivity_copula_t_vs_gaussiana.csv`; rigenerazione con `python -m water_risk.figures`.
+
 ---
 
 ## 4. Allocazione di Euler e Concentrazione Spaziale di Coda
@@ -132,6 +146,10 @@ Dalla scomposizione emergono tre evidenze strutturali:
 * **Penalità di concentrazione ($\text{TCI} = 1,32$):** nei bacini dell'Arno (`215008`) e dell'Alto Po (`214061`), la co-occorrenza spaziale degli asset ad alto valore amplifica la coda del $+32\%$ rispetto alla perdita attesa. A livello comunale, i primi cinque centri per contributo al $\text{TVaR}_{99,5\%}$ risultano **Firenze** ($1,89\text{ Mld €}$), **Genova** ($1,41\text{ Mld €}$), **Roma** ($1,08\text{ Mld €}$), **Rimini** ($1,04\text{ Mld €}$) e **Venezia** ($0,97\text{ Mld €}$).
 * **Effetto di dispersione spaziale ($\text{TCI} = 0,77$):** il macro-bacino padano `215001` (785 comuni, $221,8\text{ Mld €}$ di esposizione) presenta la quarta AAL nazionale, ma scende al settimo posto per capitale di coda perché la vasta estensione territoriale attenua la sincronia delle piene simultanee.
 
+![Figura 3 — Concentrazione di coda per bacino (Euler/TCI)](figures/fig3_basin_euler_concentration.png)
+
+**Figura 3.** *(a)* Top 12 bacini HydroBASINS per contributo marginale di Euler al $\text{TVaR}_{99,5\%}$ (barre blu, Mld €) confrontato con la quota di esposizione (rombi arancioni, asse superiore, %): l'Arno `215008` e l'Alto Po `214061` sovrastano la propria quota di esposizione, il Padano `215001` la sottosta. *(b)* Scatter quota AAL% vs quota $\text{TVaR}_{99,5\%}$% con bisettrice $\text{TCI}=1$: i bacini sopra la diagonale (TCI > 1, etichettati) sono penalizzati da una tariffazione basata sulla sola AAL. Fonte: `output_national/euler_allocation_bacini_empirica.csv`.
+
 ---
 
 ## 5. Stress Test Non-Stazionario e Rischio Compound
@@ -146,6 +164,10 @@ I modelli attuariali standard assumono che la distribuzione storica delle portat
 | **4. SSP5-8.5 Non-Stazionario + Compound** | **5,97** | **+145,5%** | **54,99** | **+45,9%** | **69,62** | **+33,0%** |
 
 L'interazione *compound* tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario **SSP5-8.5 + Compound**, la perdita attesa annua aumenta di quasi due volte e mezza ($+145,5\%$, da $2,43\text{ Mld €}$ a $5,97\text{ Mld €}$) e il requisito di capitale Solvency II ($\text{VaR}_{99,5\%}$) sale di **$17,30\text{ Mld €}$** ($+45,9\%$).
+
+![Figura 4 — Tornado sensitività del VaR 99,5%](figures/fig4_tornado_sensitivity.png)
+
+**Figura 4.** Tornado degli scostamenti del $\text{VaR}_{99,5\%}$ nazionale rispetto alla baseline empirica ($37{,}50\text{ Mld \u20ac}$, linea verticale allo 0%): in positivo gli scenari climatici (SSP5-8.5 + compound +41,1%, pari a $+15{,}4\text{ Mld \u20ac}$, secondo `stress_test_compound.csv` a 30.000 simulazioni) e l'eterogeneità intra-comunale log-normale CV = 2,0 (+6,5%, da `sensitivity_eterogeneita_cv.csv`); in negativo il *model risk* della copula Gaussiana ($\lambda_U = 0$, −46,0%, da `sensitivity_copula_t_vs_gaussiana.csv` a 20.000 simulazioni CRN) e la proxy uniforme 450k €/UL (−2,4% vs calibrazione empirica ISTAT+OMI+Catasto, da `confronto_esposizione.csv`). La coda è governata dalla struttura di dipendenza e dal clima, non dalla media dell'esposizione.
 
 ---
 
@@ -198,6 +220,10 @@ Per tradurre il rischio misurato in **premio puro atteso** a livello comunale, i
 
 Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comuni): $D^2 = 0{,}584$, $\hat{\phi} = 186{,}6$, Gini = 0,690 (forte concentrazione del premio nei comuni P3). Le relatività Tweedie ordinano i fattori di rischio come atteso: `pct_p3` relatività 1,067 (IC 95%: 1,066–1,068, p < 0,001), `pct_p2` 1,031, `pct_p1` 1,018, `gtd_score` 1,148, mentre `drr_score` 0,908 (p = 0,0002) — la componente cronica agisce da modulatore negativo sulla frequenza alluvionale. Output CSV in `output_national/glm_*.csv`.
 
+![Figura 1 — Relatività GLM e curva di Lorenz](figures/fig1_glm_relativities_lorenz.png)
+
+**Figura 1.** *(a)* Forest plot delle relatività tariffarie $\exp(\hat{\beta})$ del GLM Tweedie con intervalli di confidenza al 95% e linea di parità a 1,00: le quote ISPRA P3/P2/P1 e il GTD di Aqueduct hanno relatività > 1 (rischio acuto), il DRR < 1 (modulatore cronico). *(b)* Curva di Lorenz del premio puro previsto, ponderata per l'esposizione empirica: l'area tra la curva e la diagonale dà Gini = 0,690, con $D^2 = 0{,}584$ — la disuguaglianza del premio puro è concentrata in una coda ristretta di comuni ad alta pericolosità. Fonte: `output_national/glm_tweedie_relativita.csv`, `output_national/glm_diagnostiche.csv`, Parquet nazionale.
+
 ### 8.1 Confronto esposizione: proxy 450k €/UL vs empirica (dati reali)
 
 | Metrica | Baseline 450k €/UL | Empirica ISTAT/OMI/Catasto |
@@ -211,7 +237,7 @@ La calibrazione empirica alza il capitale di coda del +2,5% senza muovere l'AAL:
 
 ## Appendice A — Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)
 
-Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un **portafoglio benchmark sintetico** deterministico ($800$ asset artificiali distribuiti su $15$ bacini, $100.000$ estrazioni Monte Carlo, `seed = 42`). Su tale fixture di controllo il motore verifica automaticamente in *Continuous Integration* (48 test unitari e di integrazione):
+Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un **portafoglio benchmark sintetico** deterministico ($800$ asset artificiali distribuiti su $15$ bacini, $100.000$ estrazioni Monte Carlo, `seed = 42`). Su tale fixture di controllo il motore verifica automaticamente in *Continuous Integration* (72 test unitari e di integrazione):
 
 * la convergenza tra AAL analitica ($90,45\text{ Mln €}$) e AAL simulata Monte Carlo ($90,86\text{ Mln €}$, scarto relativo pari allo **$0,46\%$**);
 * la chiusura esatta dell'allocazione di Euler sul $\text{TVaR}_{99,5\%}$ ($1,839\text{ Mld €}$, residuo numerico inferiore a $10^{-7}\text{ €}$);

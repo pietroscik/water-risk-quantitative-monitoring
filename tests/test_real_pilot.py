@@ -29,7 +29,7 @@ def test_overpass_query_contains_bbox_and_tags():
     assert "building=industrial" in q
     assert "building=warehouse" in q
     assert "building=commercial" in q
-    assert "out geom" in q
+    assert "out center;" in q
 
 
 def test_provenance_sha256(tmp_path):

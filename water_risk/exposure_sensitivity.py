@@ -61,7 +61,11 @@ def _run_once(df: pd.DataFrame, n_sim: int, seed: int,
     m = portfolio_metrics(losses, ep, aal_analytical=gdf["aal_eur"].sum())
     lay = risk_layering(losses, retention=retention, cat_xl_limit=cat_xl_limit)
     state = lay[lay["layer"] == "3_Backstop_Stato"].iloc[0]
+    firm = lay[lay["layer"] == "1_Ritenzione_Impresa"].iloc[0]
+    cat = lay[lay["layer"] == "2_CatXL_Assicuratore"].iloc[0]
     return {
+        "share_var995_firm_pct": firm["share_var995_pct"],
+        "share_var995_catxl_pct": cat["share_var995_pct"],
         "total_exposure_eur": float(df["asset_value_eur"].sum()),
         "aal_eur": m["aal_analytical_eur"],
         "pml_var995_eur": m["pml_var995_solvency2_eur"],

@@ -3,6 +3,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+pytest.importorskip("matplotlib")
+
 from water_risk.figures import (
     DEFAULT_FIGDIR,
     OUT_NATIONAL,

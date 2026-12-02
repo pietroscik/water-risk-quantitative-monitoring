@@ -110,8 +110,9 @@ Curve JRC → perdita GUL per scenario → **AAL** come area sotto la curva EP (
 ## 5. Installazione e utilizzo
 
 ```bash
-pip install -e .          # core (numpy, pandas, scipy)
+pip install -e .          # core (numpy, pandas, scipy, statsmodels)
 pip install -e .[geo]     # layer geospaziale opzionale (duckdb, geopandas, rasterio, pysheds)
+pip install -e .[figures] # tavole grafiche (matplotlib) — python -m water_risk.figures
 python -m pytest          # 72 test
 water-risk --output-dir output --n-assets 60 --n-sim 100000
 ```

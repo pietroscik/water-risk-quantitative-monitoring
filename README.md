@@ -103,7 +103,30 @@ water-risk --real-pilot data/pilot/pilot_assets.parquet --output-dir output_pilo
 
 I file grezzi restano fuori da GitHub (`.gitignore`: `data/pilot/`); la riproducibilità è garantita da `DATA_PROVENANCE.json` con checksum SHA-256.
 
-## 9. Perimetro e filoni collegati
+## 9. Livello 1 Nazionale: tutti i comuni italiani (dati statici ufficiali)
+
+Per girare il motore su **tutta l'Italia reale** (~7.900 comuni) senza API live fragili, carica 3 file statici ufficiali e lancia l'ETL nazionale:
+
+| File | Fonte ufficiale | Licenza |
+| --- | --- | --- |
+| CSV indicatori comunali mosaicatura idraulica (PRO_COM_T, imprese/superficie in P1/P2/P3) | [ISPRA IdroGEO](https://idrogeo.isprambiente.it/) | CC-BY 4.0 |
+| GPKG limiti amministrativi comunali (PRO_COM_T, geometria) | [ISTAT Limiti Comunali](https://www.istat.it/it/archivio/222527) | CC-BY 4.0 |
+| GPKG HydroBASINS liv. 6 (pfaf_id, bws/drr/gtd_score) | [WRI Aqueduct 4.0](https://www.wri.org/aqueduct) | CC-BY 4.0 |
+
+```python
+from water_risk.national_etl import build_national_dataset
+df = build_national_dataset("ispra_comuni.csv", "comuni.gpkg", "aqueduct_40_italia.gpkg",
+                            "data/national/italy_municipal_water_risk.parquet")
+# -> scrive anche data/national/DATA_PROVENANCE.json con SHA-256 dei 3 input
+```
+
+```bash
+water-risk --national-real data/national/italy_municipal_water_risk.parquet --output-dir output_national --n-sim 100000
+```
+
+`national_etl.py` normalizza `PRO_COM_T` a 6 cifre, fa join ISTAT×ISPRA su codice comunale e spatial join centroide×Aqueduct su `pfaf_id`, calcola le quote nette P3/P2/P1 mutualmente esclusive e ancora `asset_value_eur` al tessuto produttivo reale (`n_imprese × 450.000 €`, parametro esplicito). Il motore attuariale (AAL, Monte Carlo, Euler, stress test, PPP) resta identico.
+
+## 10. Perimetro e filoni collegati
 
 - **Scope**: Italia-first (layer ISPRA), estendibile a Europa/Mediterraneo via HydroBASINS/Aqueduct
 - **Filoni collegati**: [DTM-LIDAR](https://github.com/pietroscik/DTM-LIDAR) (rischio acuto/flood da DTM), [cat-nat-analisi-spaziale](https://github.com/pietroscik/cat-nat-analisi-spaziale) (CatNat L. 78/2025, SDM/ML), [campi-flegrei-quantitative-monitoring](https://github.com/pietroscik/campi-flegrei-quantitative-monitoring) (hazard sismico/vulcanico)

@@ -105,11 +105,14 @@ def main() -> None:
     parser.add_argument("--benchmark", action="store_true", help="Usa il portafoglio benchmark italiano (config.yaml)")
     parser.add_argument("--real-pilot", type=str, default=None, metavar="PATH_PARQUET",
                         help="Usa il dataset reale del distretto pilota (data/pilot/pilot_assets.parquet)")
+    parser.add_argument("--national-real", type=str, default=None, metavar="PATH_PARQUET",
+                        help="Usa il dataset nazionale L1 (comuni italiani, italy_municipal_water_risk.parquet)")
     args = parser.parse_args()
 
-    if args.real_pilot:
-        portfolio = pd.read_parquet(args.real_pilot)
-        print(f"Pilota reale: {len(portfolio)} asset da {args.real_pilot}")
+    real_path = args.real_pilot or args.national_real
+    if real_path:
+        portfolio = pd.read_parquet(real_path)
+        print(f"Dati reali: {len(portfolio)} unita' da {real_path}")
         results = run_pipeline(output_dir=args.output_dir, n_sim=args.n_sim, seed=args.seed,
                                portfolio=portfolio)
     else:

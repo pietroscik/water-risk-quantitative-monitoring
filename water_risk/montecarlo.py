@@ -123,6 +123,84 @@ def run_portfolio_mc(
     return portfolio_losses
 
 
+def run_portfolio_mc_gaussian(
+    ep_losses_matrix: np.ndarray,
+    basin_codes: np.ndarray,
+    n_basins: int,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+    rho_macro: float = RHO_MACRO,
+    rho_basin: float = RHO_BASIN,
+    n_sim: int = N_SIM,
+    batch_size: int = BATCH_SIZE,
+    seed: int = SEED,
+) -> np.ndarray:
+    """Copula Gaussiana (controfattuale): stessi draw normali della t (CRN rigoroso).
+
+    Stesso seed e stesso ordine di estrazione di run_portfolio_mc: le z sono
+    identiche, si salta solo la scala Chi-quadro. Lambda_U = 0: sottostima
+    sistematicamente la coda (model risk Solvency II).
+    """
+    from scipy.stats import norm
+
+    n_assets = ep_losses_matrix.shape[0]
+    active_idx = np.where(ep_losses_matrix[:, 0] > 0.0)[0]
+    w_macro, w_basin, w_idio = _latent_weights(rho_macro, rho_basin)
+
+    rng = np.random.default_rng(seed)
+    portfolio_losses = np.empty(n_sim, dtype=np.float64)
+    for start in range(0, n_sim, batch_size):
+        end = min(start + batch_size, n_sim)
+        b_size = end - start
+        z_macro = rng.standard_normal((b_size, 1))
+        z_basin = rng.standard_normal((b_size, n_basins))
+        z_idio = rng.standard_normal((b_size, n_assets))
+        rng.chisquare(5, size=(b_size, 1))  # stesso consumo del generatore -> CRN
+        latent_g = w_macro * z_macro + w_basin * z_basin[:, basin_codes] + w_idio * z_idio
+        u_aep = norm.sf(latent_g)
+        batch_loss = interp_ep_2d(
+            u_aep[:, active_idx], aep_grid_asc, ep_losses_matrix[active_idx]
+        ).sum(axis=1)
+        portfolio_losses[start:end] = batch_loss
+    return portfolio_losses
+
+
+def compare_copulas(
+    ep_losses_matrix: np.ndarray,
+    basin_codes: np.ndarray,
+    n_basins: int,
+    aep_grid_asc: np.ndarray = AEP_GRID_ASC,
+    df_t: int = DF_T,
+    n_sim: int = N_SIM,
+    seed: int = SEED,
+) -> pd.DataFrame:
+    """Confronto t-copula vs Gaussiana con CRN: quantifica il model risk di coda."""
+    losses_t = run_portfolio_mc(
+        ep_losses_matrix, basin_codes, n_basins, aep_grid_asc=aep_grid_asc,
+        df_t=df_t, n_sim=n_sim, seed=seed,
+    )
+    losses_g = run_portfolio_mc_gaussian(
+        ep_losses_matrix, basin_codes, n_basins, aep_grid_asc=aep_grid_asc,
+        n_sim=n_sim, seed=seed,
+    )
+    records = []
+    for name, losses in (("t_copula_df%d" % df_t, losses_t), ("gaussian", losses_g)):
+        records.append(
+            {
+                "copula": name,
+                "aal_mc_eur": round(float(np.mean(losses)), 2),
+                "pml_var990_eur": round(float(np.percentile(losses, 99.0)), 2),
+                "pml_var995_eur": round(float(np.percentile(losses, 99.5)), 2),
+                "tvar995_eur": round(float(np.mean(losses[losses >= np.percentile(losses, 99.5)])), 2),
+            }
+        )
+    df = pd.DataFrame(records)
+    t_row, g_row = df.iloc[0], df.iloc[1]
+    df.attrs["var995_underestimate_pct"] = round(
+        (1.0 - g_row["pml_var995_eur"] / t_row["pml_var995_eur"]) * 100.0, 2
+    )
+    return df
+
+
 def portfolio_metrics(
     portfolio_losses: np.ndarray,
     ep_losses_matrix: np.ndarray,

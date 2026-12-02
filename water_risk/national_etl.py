@@ -161,6 +161,7 @@ def build_national_dataset(
         comune_nome,
         cod_reg,
         pfaf_id,
+        n_imprese_tot,
         CASE
             WHEN r_p3 > 0 THEN 'P3'
             WHEN r_p2 > r_p3 THEN 'P2'

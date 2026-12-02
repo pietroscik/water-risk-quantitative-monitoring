@@ -1,19 +1,31 @@
 """Download delle fonti pubbliche ufficiali sul bounding box pilota + provenance.
 
-NOTA: questo script richiede accesso di rete (WFS ISPRA, Overpass, Copernicus).
-In CI/sandbox non viene eseguito: i test usano fixture sintetiche.
-Genera data/pilot/pilot_assets.parquet (GeoParquet) e
-DATA_PROVENANCE.json con URL sorgente, licenza, data di estrazione e SHA-256.
+NOTA: richiede accesso di rete (Overpass, WFS ISPRA, Copernicus). In CI/sandbox
+non viene eseguito: i test usano fixture locali. Genera data/pilot/pilot_assets.parquet
+e DATA_PROVENANCE.json con URL sorgente, licenza, data di estrazione e SHA-256.
+
+FIX: la risposta Overpass e' JSON proprietario ({"version": 0.6, "elements": [...]}),
+NON GeoJSON: viene convertita esplicitamente in FeatureCollection prima di ST_Read.
+Ogni download verifica lo status HTTP (raise_for_status) e non salva mai pagine di
+errore HTML su file .geojson/.gpkg.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
 from water_risk.pilots import DATA_SOURCES, PILOT_DISTRICTS
+
+OVERPASS_ENDPOINTS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",  # mirror di fallback su 429/504
+]
+HTTP_TIMEOUT_S = 120
 
 
 def sha256_of(path: str | Path) -> str:
@@ -25,7 +37,7 @@ def sha256_of(path: str | Path) -> str:
 
 
 def build_provenance(pilot: str, extracted_files: dict[str, str]) -> dict:
-    """Costruisce il record DATA_PROVENANCE.json con hash SHA-256 per file."""
+    """Record DATA_PROVENANCE.json con hash SHA-256 per file estratto."""
     if pilot not in PILOT_DISTRICTS:
         raise KeyError(f"Pilota '{pilot}' non definito in PILOT_DISTRICTS")
     p = PILOT_DISTRICTS[pilot]
@@ -54,11 +66,11 @@ def write_provenance(out_dir: str | Path, provenance: dict) -> Path:
 
 
 def overpass_query_industrial(bbox_wgs84: tuple[float, float, float, float]) -> str:
-    """Query Overpass per poligoni industriali/commerciali nel bounding box."""
+    """Query Overpass (out geom) per poligoni industriali/commerciali nel bbox."""
     min_lon, min_lat, max_lon, max_lat = bbox_wgs84
     bbox = f"{min_lat},{min_lon},{max_lat},{max_lon}"
     return (
-        "[out:json][timeout:120];"
+        "[out:json][timeout:90];"
         f"(nw[building=industrial]({bbox});way[building=industrial]({bbox});"
         f"relation[building=industrial]({bbox});"
         f"nw[building=warehouse]({bbox});way[building=warehouse]({bbox});"
@@ -66,41 +78,102 @@ def overpass_query_industrial(bbox_wgs84: tuple[float, float, float, float]) -> 
     )
 
 
-def fetch_pilot(pilot: str, out_dir: str | Path) -> Path:
-    """Scarica i layer reali sul pilota e scrive pilot_assets.parquet + provenance.
+def overpass_json_to_geojson(payload: dict) -> dict:
+    """Converte il JSON proprietario Overpass in una FeatureCollection GeoJSON valida.
 
-    Richiede rete e il pacchetto extra `geo`. Flusso:
-    OSM (Overpass) -> asset reali; ISPRA WFS -> P1/P2/P3; Aqueduct 4.0 ->
-    scores cronici; Copernicus EMS -> flag alluvione osservato.
+    Supporta elementi con `geometry` (out geom: lista di {lat, lon}) e con `center`.
     """
-    import geopandas as gpd  # noqa: F401  (dipende dal pacchetto extra geo)
-    import duckdb
+    if not isinstance(payload, dict) or "elements" not in payload:
+        raise ValueError("Payload Overpass non valido: manca la chiave 'elements'")
+    features = []
+    for el in payload["elements"]:
+        tags = el.get("tags", {})
+        geom = None
+        if el.get("type") == "node" and "lat" in el and "lon" in el:
+            geom = {"type": "Point", "coordinates": [el["lon"], el["lat"]]}
+        elif "geometry" in el:  # way con out geom
+            coords = [[pt["lon"], pt["lat"]] for pt in el["geometry"]]
+            if el["type"] == "way" and coords[0] == coords[-1]:
+                geom = {"type": "Polygon", "coordinates": [coords]}
+            else:
+                geom = {"type": "LineString", "coordinates": coords}
+        elif "center" in el:
+            geom = {"type": "Point", "coordinates": [el["center"]["lon"], el["center"]["lat"]]}
+        if geom is not None:
+            features.append({"type": "Feature", "properties": tags, "geometry": geom})
+    return {"type": "FeatureCollection", "features": features}
 
+
+def _post_checked(url: str, data: str, timeout: int = HTTP_TIMEOUT_S) -> dict:
+    """POST con verifica status: alza sempre su 4xx/5xx, mai salva risposte di errore."""
+    req = urllib.request.Request(
+        url, data=data.encode("utf-8"), headers={"Content-Type": "application/x-www-form-urlencoded"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if resp.status != 200:
+            raise ConnectionError(f"HTTP {resp.status} da {url}")
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_overpass_assets(bbox_wgs84, out_path: str | Path) -> Path:
+    """Scarica gli asset industriali OSM e salva un GeoJSON standard valido."""
+    query = overpass_query_industrial(bbox_wgs84)
+    last_err: Exception | None = None
+    for endpoint in OVERPASS_ENDPOINTS:
+        try:
+            payload = _post_checked(endpoint, f"data={query}")
+            geojson = overpass_json_to_geojson(payload)
+            if not geojson["features"]:
+                raise ValueError(f"Nessun elemento Overpass dal bbox {bbox_wgs84}")
+            out = Path(out_path)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with open(out, "w", encoding="utf-8") as fh:
+                json.dump(geojson, fh, ensure_ascii=False)
+            return out
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as err:
+            last_err = err
+    raise ConnectionError(f"Overpass non raggiungibile su tutti gli endpoint: {last_err}")
+
+
+def download_checked(url: str, dest: str | Path, timeout: int = HTTP_TIMEOUT_S) -> Path:
+    """GET con verifica status per WFS/GeoPackage/Copernicus: mai HTML di errore su disco."""
+    req = urllib.request.Request(url, headers={"User-Agent": "water-risk-pilot/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if resp.status != 200:
+            raise ConnectionError(f"HTTP {resp.status} da {url}")
+        payload = resp.read()
+    if payload[:15].lstrip().startswith(b"<") and b"<html" in payload[:200].lower():
+        raise ConnectionError(f"Risposta HTML di errore invece del dato: {url}")
+    out = Path(dest)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(payload)
+    return out
+
+
+def fetch_pilot(pilot: str, out_dir: str | Path, ispra_gpkg: str | None = None,
+                aqueduct_gpkg: str | None = None, ems_geojson: str | None = None) -> Path:
+    """Scarica i layer reali sul pilota e scrive pilot_assets.parquet + provenance."""
     from water_risk.spatial_etl import spatial_join_pilot
 
     p = PILOT_DISTRICTS[pilot]
-    bbox = p["bbox_wgs84"]
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    assets_path = out / "osm_assets_raw.geojson"
-    assets_path.write_text("{}")  # placeholder: popolato dal fetch reale
+    assets_path = fetch_overpass_assets(p["bbox_wgs84"], out / "osm_assets_raw.geojson")
 
     joined = spatial_join_pilot(
         assets_path=str(assets_path),
-        ispra_gpkg=None,
-        aqueduct_gpkg=None,
-        ems_geojson=None,
-        bbox_wgs84=bbox,
+        ispra_gpkg=ispra_gpkg,
+        aqueduct_gpkg=aqueduct_gpkg,
+        ems_geojson=ems_geojson,
+        bbox_wgs84=p["bbox_wgs84"],
         crs_metric=p["crs_metric"],
     )
     parquet_path = out / "pilot_assets.parquet"
     joined.to_parquet(parquet_path, index=False)
 
-    provenance = build_provenance(pilot, {"pilot_assets": str(parquet_path)})
-    prov_path = write_provenance(out, provenance)
-    duckdb.sql("SELECT 1")  # sanity check duckdb
-    return prov_path
+    provenance = build_provenance(pilot, {"pilot_assets": str(parquet_path), "osm_assets": str(assets_path)})
+    return write_provenance(out, provenance)
 
 
 if __name__ == "__main__":

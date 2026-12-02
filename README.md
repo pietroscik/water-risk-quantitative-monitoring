@@ -1,5 +1,7 @@
 # water-risk-quantitative-monitoring
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pietroscik/water-risk-quantitative-monitoring/blob/main/notebooks/00_reproduce_paper.ipynb)
+
 **Autore:** Pietro Maietta — Dottore in Scienze Statistiche ed Attuariali · ricerca quantitativa e attuariale (geospazio, CatNat, Solvency II)
 
 > **Filone di ricerca: water risk** — ponte tra il filone flood/DTM ([DTM-LIDAR](https://github.com/pietroscik/DTM-LIDAR)) e il filone CatNat spaziale ([cat-nat-analisi-spaziale](https://github.com/pietroscik/cat-nat-analisi-spaziale)). Vedi anche il [profilo pietroscik](https://github.com/pietroscik).

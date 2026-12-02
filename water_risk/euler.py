@@ -15,7 +15,7 @@ from water_risk.config import (
     RHO_MACRO,
     SEED,
 )
-from water_risk.montecarlo import _latent_weights
+from water_risk.montecarlo import _latent_weights, interp_ep_2d
 
 
 def compute_euler_allocation(
@@ -51,12 +51,9 @@ def compute_euler_allocation(
         chi2_draws = rng_p1.chisquare(df_t, size=(b_size, 1))
         latent_g = w_macro * z_macro + w_basin * z_basin[:, basin_codes] + w_idio * z_idio
         u_aep = student_t.sf(latent_g * np.sqrt(df_t / chi2_draws), df=df_t)
-        batch_loss = np.zeros(b_size, dtype=np.float64)
-        for i in active_idx:
-            batch_loss += np.interp(
-                u_aep[:, i], aep_grid_asc, ep_losses_matrix[i],
-                left=ep_losses_matrix[i, 0], right=0.0,
-            )
+        batch_loss = interp_ep_2d(
+            u_aep[:, active_idx], aep_grid_asc, ep_losses_matrix[active_idx]
+        ).sum(axis=1)
         portfolio_losses[start:end] = batch_loss
 
     var_alpha = float(np.percentile(portfolio_losses, alpha * 100.0))
@@ -82,12 +79,10 @@ def compute_euler_allocation(
         scale_t = np.sqrt(df_t / chi2_draws[batch_mask])
         latent_g_t = w_macro * z_m_t + w_basin * z_b_t[:, basin_codes] + w_idio * z_i_t
         u_aep_t = student_t.sf(latent_g_t * scale_t, df=df_t)
-        for i in active_idx:
-            losses_i_tail = np.interp(
-                u_aep_t[:, i], aep_grid_asc, ep_losses_matrix[i],
-                left=ep_losses_matrix[i, 0], right=0.0,
-            )
-            tail_asset_sum[i] += float(np.sum(losses_i_tail))
+        tail_losses = interp_ep_2d(
+            u_aep_t[:, active_idx], aep_grid_asc, ep_losses_matrix[active_idx]
+        )
+        tail_asset_sum[active_idx] += tail_losses.sum(axis=0)
 
     euler_tvar_asset = tail_asset_sum / n_tail
     metrics = {

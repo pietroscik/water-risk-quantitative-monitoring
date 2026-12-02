@@ -35,11 +35,11 @@ def test_ep_matrix_shape_and_order(portfolio):
 
 def test_mc_converges_to_analytical_aal(portfolio):
     gdf_aal, basin_codes, n_basins, ep_matrix = portfolio
-    losses = run_portfolio_mc(ep_matrix, basin_codes, n_basins, n_sim=N_SIM_SMALL, seed=42)
+    losses = run_portfolio_mc(ep_matrix, basin_codes, n_basins, n_sim=100_000, seed=42)
     aal_mc = float(np.mean(losses))
     aal_an = float(gdf_aal["aal_eur"].sum())
-    # Coda Student-t pesante (df=5): la media campionaria converge lentamente
-    assert abs(aal_mc / aal_an - 1.0) < 0.15
+    # Con 100k simulazioni e termine di coda allineato, scarto atteso < 2%
+    assert abs(aal_mc / aal_an - 1.0) < 0.02
 
 
 def test_mc_reproducible_with_seed(portfolio):

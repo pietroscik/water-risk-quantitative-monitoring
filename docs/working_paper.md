@@ -8,7 +8,7 @@
 
 ## Abstract
 
-I modelli CatNat standard trattano le mappe ufficiali di pericolosita' (ISPRA P1/P2/P3) come stazionarie e usano copule gaussiane: superano i test di convergenza sulla perdita media (AAL) ma **sottostimano la coda catastrofale (TVaR 99.5%)**. Su un portafoglio benchmark di 800 asset industriali/commerciali/residenziali/agricoli distribuiti su 15 bacini italiani, il framework proposto — aggiornamento Bayesiano con osservazioni SAR, compressione non stazionaria dei tempi di ritorno e effetto compound siccita'→alluvione — mostra uno **shift del PML VaR 99.5% da 1.33 a 1.96 B€ (+46.5%)** nello scenario SSP5-8.5, a fronte di un AAL che sale del +146%. Il beneficio di diversificazione del portafoglio e' del 62.8% rispetto alla somma dei VaR standalone; il layer di backstop pubblico assorbe l'82% del VaR 99.5% residuo.
+I modelli CatNat standard trattano le mappe ufficiali di pericolosita' (ISPRA P1/P2/P3) come stazionarie e usano copule gaussiane: superano i test di convergenza sulla perdita media (AAL) ma **sottostimano la coda catastrofale (TVaR 99.5%)**. Su un portafoglio benchmark di 800 asset industriali/commerciali/residenziali/agricoli distribuiti su 15 bacini italiani, il framework proposto — aggiornamento Bayesiano con osservazioni SAR, compressione non stazionaria dei tempi di ritorno e effetto compound siccita'→alluvione — mostra uno **shift del PML VaR 99.5% da 1.33 a 1.94 B€ (+46.2%)** nello scenario SSP5-8.5, a fronte di un AAL che sale del +146.6%. Il beneficio di diversificazione del portafoglio e' del 63.5% rispetto alla somma dei VaR standalone; il layer di backstop pubblico assorbe l'81.6% del VaR 99.5% residuo.
 
 **Keywords:** water risk, compound risk, non-stationary return periods, Bayesian updating, SAR, Student-t copula, Solvency II VaR 99.5%, Euler allocation, risk layering, CatNat, Italy
 
@@ -44,53 +44,53 @@ $$L_{tot} = L_{stock}(\text{tirante}, V_{asset}) + L_{flusso}(\text{deficit idri
 - **Compressione non stazionaria dei $T_r$:** $\text{AEP}_{proj}(T_r) = \min(1, \lambda / T_r)$, con $\lambda = 1.6$ (SSP2-4.5) e $2.4$ (SSP5-8.5) all'orizzonte 2040–2050.
 - **Effetto compound** (suolo compattato dalla siccita'): $d_{eff} = d_{base} \cdot [1 + \beta \cdot \max(0, -SPI - \tau)]$, $\tau = 1.5$, $\beta = 0.25$ (0.15 sabbie – 0.35 argille/urbano), con regime-switching macro-regionale su SPI annuo.
 
-## 5. Risultati (portafoglio benchmark: 800 asset, 15 bacini, 30k simulazioni MC)
+## 5. Risultati (portafoglio benchmark: 800 asset, 15 bacini, 100.000 simulazioni MC, seed 42)
 
 ### 5.1 Metriche di portafoglio (baseline stazionaria)
 
 | Metrica | Valore |
 | --- | --- |
-| AAL analitica | 85.0 M€ |
-| AAL simulata MC | 92.0 M€ (+8.2%, rumore di coda df=5) |
-| PML VaR 99.0% (1-in-100) | 1.041 B€ |
-| **PML VaR 99.5% Solvency II (1-in-200)** | **1.389 B€** |
-| TVaR 99.5% | 1.877 B€ |
+| AAL analitica | 90.4 M€ |
+| AAL simulata MC | 90.9 M€ (**+0.46%**, convergenza entro il 2% richiesta) |
+| PML VaR 99.0% (1-in-100) | 1.039 B€ |
+| **PML VaR 99.5% Solvency II (1-in-200)** | **1.362 B€** |
+| TVaR 99.5% | 1.839 B€ |
 | Somma VaR 99.5% standalone | 3.734 B€ |
-| **Beneficio di diversificazione** | **62.8%** |
+| **Beneficio di diversificazione** | **63.5%** |
 
 ### 5.2 Curva EP aggregata (selezione)
 
 | Tr (anni) | PML (€) | TVaR (€) |
 | --- | --- | --- |
-| 10 | 241.9 M | 567.8 M |
-| 50 | 762.4 M | 1.209 B |
-| 100 | 1.041 B | 1.533 B |
-| 200 | 1.389 B | 1.877 B |
-| 500 | 1.794 B | 2.348 B |
+| 10 | 240.1 M | 559.2 M |
+| 50 | 740.8 M | 1.189 B |
+| 100 | 1.039 B | 1.509 B |
+| 200 | 1.362 B | 1.839 B |
+| 500 | 1.781 B | 2.276 B |
 
 ### 5.3 Stress test climatico (delta vs baseline)
 
 | Scenario | Δ AAL | Δ VaR 99.5% | Δ TVaR 99.5% |
 | --- | --- | --- | --- |
 | 1 Baseline stazionario | 0% | 0% | 0% |
-| 2 SSP2-4.5 solo non-staz. | +59.8% | +23.5% | +15.5% |
-| 3 SSP2-4.5 + compound | +62.3% | +25.4% | +17.4% |
-| **4 SSP5-8.5 + compound** | **+146.1%** | **+46.5%** | **+33.6%** |
+| 2 SSP2-4.5 solo non-staz. | +60.0% | +22.1% | +15.4% |
+| 3 SSP2-4.5 + compound | +62.5% | +23.4% | +17.3% |
+| **4 SSP5-8.5 + compound** | **+146.6%** | **+46.2%** | **+33.1%** |
 
 Il confronto 2 vs 3 isola il premio di rischio puro del compound; la coda (VaR/TVaR) si muove molto piu' della media — e' il *hidden tail risk* che i modelli stazionari non vedono.
 
 ### 5.4 Allocazione Euler e concentrazione di coda (top bacini)
 
-Check di piena allocazione: $\sum_i C_i = \text{TVaR}_{99.5}$ con scarto **0.00 €**.
+Check di piena allocazione: $\sum_i C_i = \text{TVaR}_{99.5}$ con scarto **2.4e-07 €**.
 
 | Bacino | Asset | AAL (M€) | Euler TVaR 99.5% (M€) | share TVaR | Tail Concentration Idx |
 | --- | --- | --- | --- | --- | --- |
-| po_est (Emilia-Romagna) | 65 | 8.55 | 177.1 | 9.43% | 0.94 |
-| arno (Toscana) | 63 | 8.48 | 173.8 | 9.26% | 0.93 |
-| volturno (Campania) | 59 | 7.49 | 163.2 | 8.69% | 0.99 |
-| simeto (Sicilia) | 67 | 7.40 | 161.0 | 8.58% | 0.99 |
-| sele_sarno (Campania) | 53 | 6.89 | 158.6 | 8.45% | 1.04 |
-| adige (Veneto) | 60 | 4.81 | 126.0 | 6.71% | **1.19** |
+| arno (Toscana) | 63 | 8.97 | 176.9 | 9.62% | 0.97 |
+| po_est (Emilia-Romagna) | 65 | 9.05 | 175.9 | 9.57% | 0.96 |
+| volturno (Campania) | 59 | 7.98 | 169.5 | 9.22% | 1.05 |
+| simeto (Sicilia) | 67 | 7.84 | 152.7 | 8.30% | 0.96 |
+| sele_sarno (Campania) | 53 | 7.30 | 144.5 | 7.86% | 0.97 |
+| brenta (Veneto) | 60 | 5.75 | 127.5 | 6.94% | **1.09** |
 
 TCI > 1 = bacino che assorbe capitale in coda piu' che proporzionalmente alla sua AAL: candidato a limiti di sottoscrizione e coperture riassicurative mirate.
 
@@ -100,9 +100,9 @@ Taglio della distribuzione su: **Ritenzione Impresa** (R = 50 M€), **Cat XL** 
 
 | Layer | AAL (M€) | share AAL | VaR 99.5% | share VaR 99.5% |
 | --- | --- | --- | --- | --- |
-| 1 Ritenzione Impresa | 24.8 | 27.0% | 50.0 M€ | 3.6% |
-| 2 Cat XL Assicuratore | 35.3 | 38.4% | 200.0 M€ | 14.4% |
-| 3 Backstop Stato | 31.8 | 34.6% | 1.139 B€ | **82.0%** |
+| 1 Ritenzione Impresa | 24.8 | 27.3% | 50.0 M€ | 3.7% |
+| 2 Cat XL Assicuratore | 35.1 | 38.6% | 200.0 M€ | 14.7% |
+| 3 Backstop Stato | 30.9 | 34.1% | 1.112 B€ | **81.6%** |
 
 Il backstop pubblico assorbe la quasi totalita' del capitale di coda: il rischio sistemico non diversificabile (coda oltre Tr=200) non puo' stare a carico del solo mercato assicurativo. Trigger parametrico satellitare (soglia Tr=50): payoff automatico all'evidenza SAR, azzerando tempi di perizia.
 
@@ -110,7 +110,7 @@ Il backstop pubblico assorbe la quasi totalita' del capitale di coda: il rischio
 
 1. **CRN** (seed 42) su tutti gli stress test
 2. **Test automatici pytest (37):** piena allocazione Euler ($\sum C_i = \text{TVaR}$ entro 1 €), monotonicita' curve JRC/EP, no-downgrade Bayesiano, bound del portafoglio benchmark
-3. **Portafoglio benchmark riproducibile** in ~30 s
+3. **Portafoglio benchmark riproducibile** in pochi secondi (100k simulazioni vettorizzate)
 4. **Separazione parametri empirici / di scenario:** `config.py` (empirici) vs `config.yaml` (scenario, con griglie di sensibilita')
 
 ## Appendice A — Sensitivita' (rho_basin × df_t)

@@ -17,6 +17,34 @@ from water_risk.config import (
 )
 
 
+def interp_ep_2d(
+    u_aep: np.ndarray,
+    aep_grid_asc: np.ndarray,
+    ep_losses: np.ndarray,
+) -> np.ndarray:
+    """Interpolazione lineare 2D su griglia AEP crescente comune.
+
+    u_aep: (B, N), aep_grid_asc: (K,), ep_losses: (N, K).
+    Fuori griglia: sotto AEP[0] -> perdita di coda (col 0), sopra AEP[-1] -> 0.
+    """
+    k = aep_grid_asc.shape[0]
+    idx = np.searchsorted(aep_grid_asc, u_aep, side="right") - 1
+    idx_c = np.clip(idx, 0, k - 2)
+
+    x0 = aep_grid_asc[idx_c]
+    x1 = aep_grid_asc[idx_c + 1]
+    t = (u_aep - x0) / (x1 - x0)
+
+    asset_idx = np.arange(ep_losses.shape[0])[None, :]
+    y0 = ep_losses[asset_idx, idx_c]
+    y1 = ep_losses[asset_idx, idx_c + 1]
+    res = y0 + t * (y1 - y0)
+
+    res = np.where(u_aep <= aep_grid_asc[0], ep_losses[None, :, 0], res)
+    res = np.where(u_aep >= aep_grid_asc[-1], 0.0, res)
+    return res
+
+
 def build_ep_losses_matrix(gdf_aal: pd.DataFrame, aep_grid_asc: np.ndarray = AEP_GRID_ASC) -> np.ndarray:
     """Matrice EP (n_assets, len(aep_grid)) allineata ad AEP_GRID_ASC.
 
@@ -87,15 +115,9 @@ def run_portfolio_mc(
         chi2_scale = np.sqrt(df_t / rng.chisquare(df_t, size=(b_size, 1)))
         u_aep = student_t.sf(latent_g * chi2_scale, df=df_t)
 
-        batch_loss = np.zeros(b_size, dtype=np.float64)
-        for i in active_idx:
-            batch_loss += np.interp(
-                u_aep[:, i],
-                aep_grid_asc,
-                ep_losses_matrix[i],
-                left=ep_losses_matrix[i, 0],
-                right=0.0,
-            )
+        batch_loss = interp_ep_2d(
+            u_aep[:, active_idx], aep_grid_asc, ep_losses_matrix[active_idx]
+        ).sum(axis=1)
         portfolio_losses[start:end] = batch_loss
 
     return portfolio_losses

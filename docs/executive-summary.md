@@ -11,9 +11,9 @@ I modelli CatNat attuali trattano le mappe ISPRA come stazionarie e ignorano l'e
 
 | | Baseline | SSP5-8.5 + compound |
 | --- | --- | --- |
-| AAL | 85.0 M€ | 225.4 M€ (+146%) |
-| PML VaR 99.5% | 1.33 B€ | 1.96 B€ (+46.5%) |
-| TVaR 99.5% | 1.83 B€ | 2.45 B€ (+33.6%) |
+| AAL | 90.4 M€ | 223.8 M€ (+146.6%) |
+| PML VaR 99.5% | 1.33 B€ | 1.94 B€ (+46.2%) |
+| TVaR 99.5% | 1.85 B€ | 2.46 B€ (+33.1%) |
 
 ## Le tre distorsioni corrette
 
@@ -26,8 +26,8 @@ I modelli CatNat attuali trattano le mappe ISPRA come stazionarie e ignorano l'e
 - **Underwriting (ANRA):** niente piu' falso senso di sicurezza nelle zone fuori fascia mappate
 - **Water utilization (Crenca):** la scarsita' idrica entra in euro (Business Interruption), non solo nello score 0–5
 - **CRO / riassicuratori:** Euler allocation per bacino con Tail Concentration Index — si vede quali bacini guidano il capitale di coda
-- **Istituzioni:** risk layering PPP — Ritenzione 50 M€ / Cat XL 200 M€ / Backstop Stato assorbe l'82% del VaR 99.5% residuo; trigger parametrico SAR per liquidazione automatica
+- **Istituzioni:** risk layering PPP — Ritenzione 50 M€ / Cat XL 200 M€ / Backstop Stato assorbe l'81.6% del VaR 99.5% residuo; trigger parametrico SAR per liquidazione automatica
 
 ## Riproducibilita'
 
-`water-risk --benchmark` rigenera ogni numero in ~30 secondi; 37 test automatici (inclusa la piena allocazione Euler: scarto 0.00 €).
+`water-risk --benchmark` rigenera ogni numero in pochi secondi (100k simulazioni vettorizzate); 37 test automatici, convergenza AAL MC vs analitica entro lo 0.5%, piena allocazione Euler (scarto ~1e-7 €).

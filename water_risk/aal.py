@@ -53,7 +53,9 @@ def compute_asset_aal(row: pd.Series) -> pd.Series:
         [0.0, losses["P3"], losses["P2"], losses["P1"], losses["P1"]]
     )
 
-    aal_eur = float(np.sum(0.5 * (ep_losses[:-1] + ep_losses[1:]) * (aep[:-1] - aep[1:])))
+    aal_trap = float(np.sum(0.5 * (ep_losses[:-1] + ep_losses[1:]) * (aep[:-1] - aep[1:])))
+    aal_tail = float(aep[-1] * ep_losses[-1])  # rettangolo [0, 1/1000] con perdita L(Tr=1000)
+    aal_eur = aal_trap + aal_tail
     pure_rate_permille = (aal_eur / val * 1000.0) if val > 0 else 0.0
 
     return pd.Series(
@@ -92,8 +94,9 @@ def asset_ep_curve(row: pd.Series) -> tuple[np.ndarray, np.ndarray]:
 
 
 def analytical_aal(aep: np.ndarray, ep_losses: np.ndarray) -> float:
-    """AAL analitica come area sottesa alla curva EP (regola dei trapezi)."""
-    return float(np.sum(0.5 * (ep_losses[:-1] + ep_losses[1:]) * (aep[:-1] - aep[1:])))
+    """AAL analitica: trapezi su AEP decrescente + rettangolo di coda [0, aep[-1]]."""
+    aal_trap = float(np.sum(0.5 * (ep_losses[:-1] + ep_losses[1:]) * (aep[:-1] - aep[1:])))
+    return aal_trap + float(aep[-1] * ep_losses[-1])
 
 
 __all__ = [

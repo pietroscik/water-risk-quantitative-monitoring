@@ -20,7 +20,7 @@ from water_risk.config import (
     TAU_SPI,
 )
 from water_risk.damage import damage_ratio
-from water_risk.montecarlo import _latent_weights
+from water_risk.montecarlo import _latent_weights, interp_ep_2d
 
 # Orizzonte ~2040-2050: lambda_freq comprime i Tr, spi_shift sposta l'SPI,
 # compound_on attiva il moltiplicatore di tirante da suolo compattato.
@@ -122,22 +122,11 @@ def run_compound_mc(
             mask_ext = np.zeros(b_size, dtype=bool)
 
         batch_loss = np.zeros(b_size, dtype=np.float64)
-        for i in active_idx:
-            if np.any(mask_norm):
-                batch_loss[mask_norm] += np.interp(
-                    u_aep[mask_norm, i], aep_proj, ep_regimes["normal"][i],
-                    left=ep_regimes["normal"][i, 0], right=0.0,
-                )
-            if np.any(mask_sev):
-                batch_loss[mask_sev] += np.interp(
-                    u_aep[mask_sev, i], aep_proj, ep_regimes["severe"][i],
-                    left=ep_regimes["severe"][i, 0], right=0.0,
-                )
-            if np.any(mask_ext):
-                batch_loss[mask_ext] += np.interp(
-                    u_aep[mask_ext, i], aep_proj, ep_regimes["extreme"][i],
-                    left=ep_regimes["extreme"][i, 0], right=0.0,
-                )
+        for regime, mask in (("normal", mask_norm), ("severe", mask_sev), ("extreme", mask_ext)):
+            if np.any(mask):
+                batch_loss[mask] += interp_ep_2d(
+                    u_aep[mask][:, active_idx], aep_proj, ep_regimes[regime][active_idx]
+                ).sum(axis=1)
         portfolio_losses[start:end] = batch_loss
 
     return portfolio_losses

@@ -86,6 +86,10 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{float}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}   % tabelle lunghe: font ridotto contro overfull
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
 \setkeys{Gin}{width=0.92\textwidth}
 \captionsetup{font=small,labelfont=bf}
 % le didascalie nel .md gia' contengono "Figura N": niente numerazione automatica
@@ -167,7 +171,7 @@ Il framework separa nettamente i dati osservati ufficiali, le proiezioni climati
   \textbf{Livello 3 --- Layer Dinamico Proprietario (Valore Aggiunto del Modello):} supera la staticità delle fasce amministrative combinando tre meccanismi: (i) integrazione morfologica da Modelli Digitali del Terreno (DTM/LiDAR e \emph{Topographic Wetness Index} per il rischio pluviale nelle aree non mappate), (ii) aggiornamento bayesiano coniugato Beta-Binomiale della frequenza di accadimento (\(AEP\)) tramite impronte satellitari post-evento (Copernicus Emergency Management Service), e (iii) modellazione stocastica non stazionaria \emph{compound}, in cui il deficit idrico antecedente (\(\text{SPI}\)) amplifica il coefficiente di deflusso superficiale.
 \end{enumerate}
 
-L'architettura computazionale distingue due rami che condividono la stessa base hazard→damage→AAL: il \textbf{Ramo A} di tariffazione (GLM Tweedie/Hurdle, Sezione 8) e il \textbf{Ramo B} di tail risk (copula \(t_5\) + allocazione Euler + risk layering PPP + stress climatici, Sezioni 3--6):
+L'architettura computazionale distingue due rami che condividono la stessa base hazard\(\rightarrow\)damage\(\rightarrow\)AAL: il \textbf{Ramo A} di tariffazione (GLM Tweedie/Hurdle, Sezione 8) e il \textbf{Ramo B} di tail risk (copula \(t_5\) + allocazione Euler + risk layering PPP + stress climatici, Sezioni 3--6):
 
 \begin{quote}
 \textbf{Architettura a doppio motore.} Dal blocco hazard $\rightarrow$ damage $\rightarrow$ AAL partono due rami:
@@ -627,7 +631,7 @@ Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Invarianza aggregata ≠ invarianza del rischio di coda:} proxy uniforme (2.247,4 Mld €) e calibrazione empirica (2.248,3 Mld €) hanno esposizione aggregata quasi identica, ma \emph{stessa esposizione aggregata} \(\not\Rightarrow\) \emph{stessa distribuzione del rischio}: l'eterogeneità intra-comunale (CV) e la concentrazione geografica spostano la massa di rischio nella coda (VaR 36,60 → 37,50 Mld €; TCI dei bacini fino a 1,36).
+  \textbf{Invarianza aggregata \(\neq\) invarianza del rischio di coda:} proxy uniforme (2.247,4 Mld €) e calibrazione empirica (2.248,3 Mld €) hanno esposizione aggregata quasi identica, ma \emph{stessa esposizione aggregata} \(\not\Rightarrow\) \emph{stessa distribuzione del rischio}: l'eterogeneità intra-comunale (CV) e la concentrazione geografica spostano la massa di rischio nella coda (VaR 36,60 \(\rightarrow\) 37,50 Mld €; TCI dei bacini fino a 1,36).
 \item
   \textbf{Il valore di 37,50 Mld € rappresenta una stima baseline model-implied, non una stima puntuale esente da incertezza di modello}: con la sola coda EP a fattore 0,5×--2,0× l'intervallo plausibile copre 31,8--51,0 Mld €.
 \end{itemize}

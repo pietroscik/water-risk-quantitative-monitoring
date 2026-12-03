@@ -29,6 +29,17 @@ stress test SSP). Il diagramma Mermaid sorgente \\`e nel file \\texttt{docs/work
 \\end{quote}"""
 
 
+def _fix_unicode_math(text: str) -> str:
+    """Sostituisce simboli unicode math (≠, →) con comandi LaTeX fuori dai math span."""
+    parts = re.split(r"(\$\$.*?\$\$|\$[^$\n]*\$)", text, flags=re.DOTALL)
+    for i, p in enumerate(parts):
+        if not p.startswith("$"):
+            parts[i] = (p.replace("≠", "$\\neq$")
+                         .replace("→", "$\\rightarrow$")
+                         .replace("⇏", "$\\nRightarrow$"))
+    return "".join(parts)
+
+
 def _preprocess(text: str) -> str:
     lines = text.splitlines()
     title = lines[0][2:].strip() if lines and lines[0].startswith("# ") else "Working Paper"
@@ -49,6 +60,7 @@ def _preprocess(text: str) -> str:
             out.append(ln)
     text = "\n".join(out)
     text = re.sub(r"```mermaid.*?```", lambda _m: MERMAID_REPLACEMENT, text, flags=re.DOTALL)
+    text = _fix_unicode_math(text)
     return text, title
 
 

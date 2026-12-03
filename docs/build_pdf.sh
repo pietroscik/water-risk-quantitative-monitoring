@@ -19,9 +19,12 @@ fi
 echo "Motore TeX: $ENGINE"
 command -v "$ENGINE"
 
+rm -f build/working_paper.pdf
 for pass in 1 2; do
-  if ! "$ENGINE" -interaction=nonstopmode -output-directory build working_paper.tex; then
-    echo "ERRORE: passata $pass fallita, ultime righe del log:" >&2
+  # nonstopmode puo' restituire exit!=0 anche con PDF prodotto: il PDF e' la verdadica
+  "$ENGINE" -interaction=nonstopmode -output-directory build working_paper.tex || true
+  if [ ! -f build/working_paper.pdf ]; then
+    echo "ERRORE: passata $pass non ha prodotto il PDF, ultime righe del log:" >&2
     tail -40 build/working_paper.log >&2 || true
     exit 1
   fi

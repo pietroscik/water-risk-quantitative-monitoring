@@ -88,6 +88,8 @@
 \usepackage{float}
 \setkeys{Gin}{width=0.92\textwidth}
 \captionsetup{font=small,labelfont=bf}
+% le didascalie nel .md gia' contengono "Figura N": niente numerazione automatica
+\captionsetup[figure]{labelformat=empty,labelsep=none}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -105,27 +107,24 @@
 \begin{document}
 \maketitle
 
-\textbf{Autore:} Pietro Maietta --- Dottore in Scienze Statistiche ed Attuariali (LM-83)\\
-\textbf{Data:} Dicembre 2026\\
-\textbf{Repository \& Riproducibilità:} \texttt{github.com/pietroscik/water-risk-quantitative-monitoring}
-
 \begin{quote}
 \textbf{Nota Deontologica e Perimetro Professionale:} Il presente documento costituisce un contributo di ricerca scientifica e modellazione quantitativa indipendente. Pur adottando il formalismo matematico della teoria del rischio e le metriche prudenziali di riferimento (Solvency II, allocazione di Euler), le stime qui riportate hanno finalità esclusivamente metodologiche ed esplorative. Esse \textbf{non costituiscono} attività riservate agli iscritti all'Albo Nazionale degli Attuari ai sensi della Legge 9 febbraio 1942, n.~194 (quali la funzione attuariale, la certificazione delle riserve tecniche o la validazione tariffaria regolamentare presso IVASS), né sostituiscono perizie ingegneristiche o valutazioni sottoscrittive vincolanti.
 \end{quote}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{Abstract}\label{abstract}
+\section*{Abstract}\label{abstract}
+\addcontentsline{toc}{section}{Abstract}
 
 L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, \(2.247,4\text{ Mld €}\) di valore esposto stimato) con una copula \(t\) di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo \emph{compound} (siccità antecedente \(\to\) riduzione della capacità di infiltrazione \(\to\) piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a \(2,40\text{ Mld €}\), mentre il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) raggiunge \(37,52\text{ Mld €}\) (\(\text{TVaR}_{99,5\%} = 51,26\text{ Mld €}\)), con un beneficio di diversificazione spaziale del \(63,3\%\). L'analisi evidenzia che \(2.342\) comuni (\(31,2\%\) del tessuto produttivo censito) ricadono integralmente ``Fuori fascia'' secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto \emph{compound} (SSP5-8.5), il fabbisogno di capitale al 99,5\% cresce del \(+45,9\%\) fino a \(54,99\text{ Mld €}\).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{1. Impianto Metodologico e Premessa Terminologica}\label{impianto-metodologico-e-premessa-terminologica}
+\section{Impianto Metodologico e Premessa Terminologica}\label{impianto-metodologico-e-premessa-terminologica}
 
 Per garantire rigore scientifico ed evitare ambiguità interpretative tra fonti informative e tecniche di calcolo, si premette una distinzione lungo due assi ortogonali e si definisce l'architettura epistemologica del modello.
 
-\subsection{1.1 Premessa Terminologica: Natura dei Dati e Metodi di Calcolo}\label{premessa-terminologica-natura-dei-dati-e-metodi-di-calcolo}
+\subsection{Premessa Terminologica: Natura dei Dati e Metodi di Calcolo}\label{premessa-terminologica-natura-dei-dati-e-metodi-di-calcolo}
 
 Nel presente lavoro i termini relativi alla base informativa e agli algoritmi di stima sono empleados secondo le seguenti definizioni rigorose:
 
@@ -153,7 +152,7 @@ Nel presente lavoro i termini relativi alla base informativa e agli algoritmi di
   \end{itemize}
 \end{itemize}
 
-\subsection{1.2 Architettura Epistemologica a Tre Livelli}\label{architettura-epistemologica-a-tre-livelli}
+\subsection{Architettura Epistemologica a Tre Livelli}\label{architettura-epistemologica-a-tre-livelli}
 
 Il framework separa nettamente i dati osservati ufficiali, le proiezioni climatiche prodotte da enti terzi e le componenti di modellazione dinamica proprietaria:
 
@@ -180,7 +179,7 @@ stress test SSP). Il diagramma Mermaid sorgente \`e nel file \texttt{docs/workin
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{2. Dati Empirici Nazionali e Calibrazione dell'Esposizione}\label{dati-empirici-nazionali-e-calibrazione-dellesposizione}
+\section{Dati Empirici Nazionali e Calibrazione dell'Esposizione}\label{dati-empirici-nazionali-e-calibrazione-dellesposizione}
 
 L'ingestione tramite motore geospaziale DuckDB Spatial ha permesso di fondere i tre dataset pubblici ufficiali sull'intero territorio italiano, selezionando i comuni con unità locali attive censite in IdroGEO. Poiché le fasce di pericolosità idraulica ISPRA sono definite in forma cumulativa (\(P_3 \subseteq P_2 \subseteq P_1\), dove l'area a pericolosità elevata è sottoinsieme di quella media, a sua volta inclusa in quella bassa), per evitare doppi conteggi nel calcolo delle perdite le quote comunali sono state ricondotte a tre partizioni nette mutualmente esclusive:
 
@@ -227,11 +226,11 @@ Il dato più rilevante sul piano regolamentare e assuntivo risiede nei \textbf{2
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{3. Motore Stocastico e Metriche di Capitale Solvency II}\label{motore-stocastico-e-metriche-di-capitale-solvency-ii}
+\section{Motore Stocastico e Metriche di Capitale Solvency II}\label{motore-stocastico-e-metriche-di-capitale-solvency-ii}
 
 La perdita aggregata annua del portafoglio nazionale \(L = \sum_{i=1}^{7516} L_i\) è modellata combinando curve profondità-danno non lineari differenziate per classe di esposizione con una struttura di dipendenza spaziale. Mentre l'AAL marginale di ciascun comune è ottenuta per via \textbf{analitica} (integrazione deterministica sui tempi di ritorno idraulici), la distribuzione congiunta delle perdite di portafoglio è generata tramite \(100.000\) estrazioni \textbf{simulative Monte Carlo} governate da una copula \(t\) di Student (\(\nu = 5\) gradi di libertà) parametrizzata a priori con coefficienti di dipendenza spaziale specificati nel modello (rho\_macro=0,15, rho\_bacino=0,75, nu=5) sui 44 bacini idrografici (\texttt{pfaf\_id}) --- non stimati empiricamente --- così da catturare la co-occorrenza spaziale nelle code estremali.
 
-\subsection{3.1 Convergenza Numerica e Beneficio di Diversificazione}\label{convergenza-numerica-e-beneficio-di-diversificazione}
+\subsection{Convergenza Numerica e Beneficio di Diversificazione}\label{convergenza-numerica-e-beneficio-di-diversificazione}
 
 Il confronto tra l'AAL analitica (esatta) e la media campionaria delle 100.000 simulazioni Monte Carlo fornisce una verifica diretta dell'accuratezza numerica del generatore stocastico prima di valutare i quantili di coda:
 
@@ -264,7 +263,7 @@ Significato Tecnico ed Economico
 
 La discrepanza contenuta entro lo \textbf{0,84\%} tra AAL analitica (\(2,396\text{ Mld €}\)) e AAL simulata (\(2,416\text{ Mld €}\)) attesta la stabilità del campionamento Monte Carlo anche su un portafoglio reale ad alta dimensionalità e forte asimmetria.
 
-\subsection{3.2 Curva di Eccedenza delle Perdite (EP Curve Aggregata)}\label{curva-di-eccedenza-delle-perdite-ep-curve-aggregata}
+\subsection{Curva di Eccedenza delle Perdite (EP Curve Aggregata)}\label{curva-di-eccedenza-delle-perdite-ep-curve-aggregata}
 
 La curva di eccedenza aggregata sintetizza il profilo di severità dell'intero sistema produttivo italiano al crescere del tempo di ritorno \(T_r = 1 / \text{AEP}\):
 
@@ -313,7 +312,7 @@ PML Aggregata (Mld €)
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{4. Allocazione di Euler e Concentrazione Spaziale di Coda}\label{allocazione-di-euler-e-concentrazione-spaziale-di-coda}
+\section{Allocazione di Euler e Concentrazione Spaziale di Coda}\label{allocazione-di-euler-e-concentrazione-spaziale-di-coda}
 
 In un portafoglio soggetto a dipendenza spaziale di coda, il contributo di un singolo bacino idrografico al rischio sistemico non è proporzionale alla sua perdita attesa marginale. Per ripartire in modo coerente, additivo e privo di arbitrarietà il capitale di coda tra i 44 bacini, applichiamo il principio di allocazione di Euler al \(\text{TVaR}_{99,5\%}\):
 
@@ -398,7 +397,7 @@ Dalla scomposizione emergono tre evidenze strutturali:
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{5. Stress Test Non-Stazionario e Rischio Compound}\label{stress-test-non-stazionario-e-rischio-compound}
+\section{Stress Test Non-Stazionario e Rischio Compound}\label{stress-test-non-stazionario-e-rischio-compound}
 
 I modelli attuariali standard assumono che la distribuzione storica delle portate fluviali rimanga invariata nel tempo (\emph{stazionarietà}). Il modulo climatico rimuove questa ipotesi agendo su due canali fisici: l'incremento della frequenza di accadimento degli eventi estremi (\(\lambda_{\text{freq}}\)) e l'amplificazione della severità idraulica tramite uno shock composto (\emph{compound}). In particolare, un'anomalia negativa dell'indice di precipitazione standardizzato (\(\Delta \text{SPI} < 0\), corrispondente a periodi di siccità antecedente) riduce la capacità di infiltrazione del suolo (\(\beta_{\text{suolo}}\)), incrementando il coefficiente di deflusso superficiale quando sopraggiungono precipitazioni intense.
 
@@ -479,7 +478,7 @@ L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa 
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{6. Architettura di Risk Layering Pubblico-Privato (PPP)}\label{architettura-di-risk-layering-pubblico-privato-ppp}
+\section{Architettura di Risk Layering Pubblico-Privato (PPP)}\label{architettura-di-risk-layering-pubblico-privato-ppp}
 
 Per valutare la sostenibilità finanziaria dello schema CatNat nazionale, la distribuzione simulata delle perdite è stata scomposta su una struttura a tre livelli calibrata su scala macroeconomica: una \textbf{ritenzione aggregata delle imprese} (franchigie e scoperti) fissata a \(2,00\text{ Mld €}\), una \textbf{capacità assicurativa e riassicurativa privata (Cat XL)} pari a \(15,00\text{ Mld €}\) in eccesso a \(2,00\text{ Mld €}\), e un \textbf{backstop pubblico (Stato / SACE)} per le perdite catastrofali eccedenti \(17,00\text{ Mld €}\).
 
@@ -528,11 +527,11 @@ I numeri evidenziano una netta asimmetria funzionale tra frequenza e coda:
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{7. Limiti Metodologici, Dati e Perimetro Professionale}\label{limiti-metodologici-dati-e-perimetro-professionale}
+\section{Limiti Metodologici, Dati e Perimetro Professionale}\label{limiti-metodologici-dati-e-perimetro-professionale}
 
 Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia i confini tecnici del modello sia il perimetro regolamentare e deontologico entro cui l'analisi si colloca.
 
-\subsection{7.1 Limiti dei Dati e Ipotesi Semplificatrici}\label{limiti-dei-dati-e-ipotesi-semplificatrici}
+\subsection{Limiti dei Dati e Ipotesi Semplificatrici}\label{limiti-dei-dati-e-ipotesi-semplificatrici}
 
 \begin{itemize}
 \tightlist
@@ -546,7 +545,7 @@ Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia 
   \textbf{Calibrazione parametrica del moltiplicatore \emph{compound}:} l'elasticità del deflusso rispetto al deficit di umidità del suolo (\(\beta_{\text{suolo}}\)) è calibrata su letteratura idrologica e testata in analisi di sensitività, ma richiede una validazione empirica su serie storiche di sinistri liquidati per singola area pedologica.
 \end{itemize}
 
-\subsection{7.2 Perimetro Professionale e Riserve di Legge}\label{perimetro-professionale-e-riserve-di-legge}
+\subsection{Perimetro Professionale e Riserve di Legge}\label{perimetro-professionale-e-riserve-di-legge}
 
 \begin{itemize}
 \tightlist
@@ -560,7 +559,7 @@ Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia 
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{7.3 Model Risk e Provenance dei Parametri}\label{model-risk-e-provenance-dei-parametri}
+\subsection{Model Risk e Provenance dei Parametri}\label{model-risk-e-provenance-dei-parametri}
 
 In linea con la distinzione epistemica della Sezione 1, ogni parametro del modello è tracciato in \href{model-risk-provenance.md}{\texttt{docs/model-risk-provenance.md}} (CSV: \texttt{output\_national/parameter\_provenance\_matrix.csv}) con fonte, natura epistemica (osservato / stimato / calibrato / assunto / scenario imposto), metodo di stima e sensitivity di riferimento. Le principali sensitività quantitative committate sono:
 
@@ -576,7 +575,7 @@ In linea con la distinzione epistemica della Sezione 1, ogni parametro del model
   \textbf{esposizione} (\texttt{exposure\_sensitivity}, \texttt{sensitivity\_eterogeneita\_cv.csv}, \texttt{confronto\_esposizione.csv}): griglia 250k--650k €/UL e CV 0--2 quantificano l'impatto del valore unitario assunto (450k €/UL) e dell'eterogeneità intra-comunale.
 \end{itemize}
 
-\subsubsection{7.3.1 Decomposizione unificata del model risk sul VaR 99,5\%}\label{decomposizione-unificata-del-model-risk-sul-var-995}
+\subsubsection{Decomposizione unificata del model risk sul VaR 99,5\%}\label{decomposizione-unificata-del-model-risk-sul-var-995}
 
 \texttt{water\_risk/model\_risk\_decomposition.py} (\texttt{python\ -m\ water\_risk.model\_risk\_decomposition}) compone le sei dimensioni di incertezza in \texttt{output\_national/model\_risk\_decomposition.csv}. Ogni riga riporta l'intervallo \([\min(\text{VaR}_{99,5\%}), \max(\text{VaR}_{99,5\%})]\), il file sorgente e lo \textbf{spread relativo rispetto al baseline} (\texttt{relative\_spread\_pct\ =\ \textbackslash{}Delta\textbackslash{}text\{VaR\}\_\{99,5\textbackslash{}\%\}\ /\ \textbackslash{}text\{VaR\}\_\{99,5\textbackslash{}\%\}\^{}\{baseline\}\ \textbackslash{}times\ 100}), inteso esclusivamente come ampiezza relativa dello spread --- non come ``quota spiegata'' di model risk, data la non ortogonalità delle dimensioni:
 
@@ -637,7 +636,7 @@ I parametri climatici (\(\lambda\), \(\Delta\text{SPI}\), \(\beta\), \(\tau\)) s
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{8. Benchmark Tariffario GLM (Legge 213/2023 e D.M. 18/2025)}\label{benchmark-tariffario-glm-legge-2132023-e-d.m.-182025}
+\section{Benchmark Tariffario GLM (Legge 213/2023 e D.M. 18/2025)}\label{benchmark-tariffario-glm-legge-2132023-e-d.m.-182025}
 
 Per tradurre il rischio misurato in \textbf{premio puro atteso} a livello comunale, il repository include \texttt{water\_risk/glm\_pricing.py} con un benchmark attuariale GLM conforme al quadro CatNat obbligatoria (L. 213/2023, D.M. 18/2025):
 
@@ -661,7 +660,7 @@ Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comu
 
 \textbf{Figura 1.} \emph{(a)} Forest plot delle relatività tariffarie \(\exp(\hat{\beta})\) del GLM Tweedie con intervalli di confidenza al 95\% e linea di parità a 1,00: le quote ISPRA P3/P2/P1 e il GTD di Aqueduct hanno relatività \textgreater{} 1 (rischio acuto), il DRR \textless{} 1 (modulatore cronico). \emph{(b)} Curva di Lorenz del premio puro previsto, ponderata per l'esposizione empirica: l'area tra la curva e la diagonale dà Gini = 0,690, con \(D^2 = 0{,}584\) --- la disuguaglianza del premio puro è concentrata in una coda ristretta di comuni ad alta pericolosità. Fonte: \texttt{output\_national/glm\_tweedie\_relativita.csv}, \texttt{output\_national/glm\_diagnostiche.csv}, Parquet nazionale.
 
-\subsection{8.1 Confronto esposizione: proxy 450k €/UL vs empirica (dati reali)}\label{confronto-esposizione-proxy-450k-ul-vs-empirica-dati-reali}
+\subsection{Confronto esposizione: proxy 450k €/UL vs empirica (dati reali)}\label{confronto-esposizione-proxy-450k-ul-vs-empirica-dati-reali}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lrr@{}}
@@ -680,7 +679,8 @@ Convergenza AAL MC vs analitica & −0,87\% & −0,88\% \\
 
 La calibrazione empirica alza il capitale di coda del +2,5\% senza muovere l'AAL: l'eterogeneità settoriale (ATECO) e territoriale (OMI) pesa quasi solo sulla coda, non sulla media. Dettaglio in \texttt{output\_national/confronto\_esposizione.csv}.
 
-\section{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}\label{appendice-a-riproducibilituxe0-e-verifica-continua-portafoglio-sintetico-ci}
+\section*{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}\label{appendice-a-riproducibilituxe0-e-verifica-continua-portafoglio-sintetico-ci}
+\addcontentsline{toc}{section}{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}
 
 Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un \textbf{portafoglio benchmark sintetico} deterministico (\(800\) asset artificiali distribuiti su \(15\) bacini, \(100.000\) estrazioni Monte Carlo, \texttt{seed\ =\ 42}). Su tale fixture di controllo il motore verifica automaticamente in \emph{Continuous Integration} (72 test unitari e di integrazione):
 

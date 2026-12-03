@@ -29,12 +29,31 @@ stress test SSP). Il diagramma Mermaid sorgente \\`e nel file \\texttt{docs/work
 \\end{quote}"""
 
 
-def md_to_tex() -> str:
-    text = MD.read_text(encoding="utf-8")
+def _preprocess(text: str) -> str:
     lines = text.splitlines()
     title = lines[0][2:].strip() if lines and lines[0].startswith("# ") else "Working Paper"
-    text = "\n".join(lines[1:])  # il titolo H1 va nei metadati (\maketitle)
+    body = lines[1:]  # il titolo H1 va nei metadati (\maketitle)
+    # rimuovi il blocco Autore/Data/Repository duplicato dal maketitle
+    body = [ln for ln in body if not re.match(r"^\*\*(Autore|Data|Repository)\b", ln.strip())]
+    out = []
+    for ln in body:
+        m = re.match(r"^(#{1,6})\s+(.*)$", ln)
+        if m:
+            level, content = m.groups()
+            # elimina la numerazione manuale "1. ", "3.1 " (pandoc numera in automatico)
+            content = re.sub(r"^\d+(?:\.\d+)*\.?\s+", "", content)
+            if content.strip().lower() in ("abstract",) or content.strip().startswith("Appendice"):
+                content = content.strip() + " {.unnumbered}"
+            out.append(f"{level} {content}")
+        else:
+            out.append(ln)
+    text = "\n".join(out)
     text = re.sub(r"```mermaid.*?```", lambda _m: MERMAID_REPLACEMENT, text, flags=re.DOTALL)
+    return text, title
+
+
+def md_to_tex() -> str:
+    text, title = _preprocess(MD.read_text(encoding="utf-8"))
     tex = pypandoc.convert_text(
         text,
         to="latex",

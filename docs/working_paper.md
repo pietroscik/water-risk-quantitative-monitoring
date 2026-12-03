@@ -286,3 +286,7 @@ Per garantire la verificabilità continua della pipeline computazionale anche in
 * la convergenza tra AAL analitica ($90,45\text{ Mln €}$) e AAL simulata Monte Carlo ($90,86\text{ Mln €}$, scarto relativo pari allo **$0,46\%$**);
 * la chiusura esatta dell'allocazione di Euler sul $\text{TVaR}_{99,5\%}$ ($1,839\text{ Mld €}$, residuo numerico inferiore a $10^{-7}\text{ €}$);
 * la riproducibilità end-to-end tramite il notebook interattivo `notebooks/00_reproduce_paper.ipynb`.
+
+**Repository sorgente (unico):** `github.com/pietroscik/water-risk-quantitative-monitoring` — tutti i dati, il codice e i CSV di output citati nel paper sono in quel repository (provenance SHA-256 in `data/national/DATA_PROVENANCE.json`). I repository collegati indicati nel README (`DTM-LIDAR`, `cat-nat-analisi-spaziale`, `campi-flegrei-quantitative-monitoring`) sono filoni di ricerca citati a corredo, **non** fonti dati di questo lavoro.
+
+**Enfasi sui dati:** tutti i risultati economici e attuariali del presente paper (Sezioni 2–8) derivano esclusivamente dal **portafoglio empirico nazionale** (7.516 comuni reali ISTAT/ISPRA/WRI + calibrazione ASIA/OMI/Catasto). Il portafoglio benchmark sintetico (800 asset, seed=42) **non** è un campione reale: è una fixture deterministica usata solo per i test automatici CI qui elencati.

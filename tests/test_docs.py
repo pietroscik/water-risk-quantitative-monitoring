@@ -15,8 +15,12 @@ def test_working_paper_tex_exists_and_wellformed():
     for i in range(1, 6):
         assert "fig%d_" % i in content, f"figura fig{i} mancante nel .tex"
     assert content.count("includegraphics") == 5
-    # il blocco mermaid deve essere stato sostituito (no fence residue)
+    # il blocco mermaid deve essere stato sostituito da un diagramma TikZ
     assert "```mermaid" not in content
+    assert "tikzpicture" in content
+    # tabelle come float [H] (non spezzate) con colonne calibrate
+    assert "\\begin{table}[H]" in content
+    assert "Repository sorgente" in content  # link repo unico in Appendice A
 
 
 def test_build_scripts_present():

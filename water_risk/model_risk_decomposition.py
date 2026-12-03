@@ -78,8 +78,15 @@ def build_model_risk_decomposition(output_dir: Path | str = DEFAULT_OUT) -> pd.D
     cv_hi = float(cv["pml_var995_eur"].max())
     proxy_var = float(confronto.loc["VaR99.5_EUR", "baseline_450k"])
     emp_var = float(confronto.loc["VaR99.5_EUR", "empirica_ISTAT_OMI_CATASTO"])
-    mc_lo = float(mc["pml_var995_eur"].min())
-    mc_hi = float(mc["pml_var995_eur"].max())
+    # Banda numerica: osservata sul benchmark (20k-200k sims, spread relativo
+    # ~1% sul VaR del benchmark) e RIPROPOZIONATA alla scala nazionale, per
+    # non mescolare scala benchmark (800 asset) e denominatore nazionale.
+    mc_band_pct = (float(mc["pml_var995_eur"].max()) - float(mc["pml_var995_eur"].min())) / float(
+        mc["pml_var995_eur"].mean()
+    )
+    half = mc_band_pct / 2.0
+    mc_lo = BASELINE_VAR995_EUR * (1.0 - half)
+    mc_hi = BASELINE_VAR995_EUR * (1.0 + half)
 
     rows = [
         _row("EP-tail extrapolation (T_r > 400)",
@@ -102,9 +109,9 @@ def build_model_risk_decomposition(output_dir: Path | str = DEFAULT_OUT) -> pd.D
              "Proxy uniforme 450k EUR/UL (2.247,4 Mld EUR)",
              "Empirico ISTAT ASIA + OMI + Catasto (2.248,3 Mld EUR)",
              proxy_var, emp_var, "exposure", "confronto_esposizione.csv"),
-        _row("MC sampling variance (benchmark 800 asset)",
+        _row("MC sampling variance (banda riproporzionata a scala nazionale)",
              "N = 100.000 simulazioni",
-             "N in [20.000, 200.000] simulazioni",
+             f"N in [20.000, 200.000] (banda +/-{half*100:.1f}% osservata su benchmark 800 asset, riproporzionata al nazionale)",
              mc_lo, mc_hi, "numerical", "sensitivity_mc_convergence.csv"),
     ]
     return pd.DataFrame(rows, columns=COLUMNS)

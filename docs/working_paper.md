@@ -239,11 +239,11 @@ In linea con la distinzione epistemica della Sezione 1, ogni parametro del model
 | Copula tail dependence ($t_5$ vs Gaussiana, CRN) | dependence | 20,27 – 36,96 | 16,70 | **44,52%** | `sensitivity_copula_t_vs_gaussiana.csv` |
 | Eterogeneità intra-comunale CV 0–2 | exposure | 37,33 – 39,94 | 2,62 | **6,98%** | `sensitivity_eterogeneita_cv.csv` |
 | Calibrazione macro esposizione (proxy 2.247,4 vs empirica 2.248,3 Mld €) | exposure | 36,60 – 37,50 | 0,90 | **2,40%** | `confronto_esposizione.csv` |
-| Varianza di campionamento MC (20k–200k sims, benchmark) | numerical | 1,333 – 1,357 (benchmark) | 0,02 | **0,06%** | `sensitivity_mc_convergence.csv` |
+| Varianza di campionamento MC (banda ±0,9% da 20k–200k sims su benchmark, riproporzionata al nazionale) | numerical | 37,17 – 37,83 | 0,66 | **1,77%** | `sensitivity_mc_convergence.csv` |
 
 ![Figura 5 — Model risk decomposition del VaR 99,5%](figures/fig5_model_risk_decomposition.png)
 
-**Figura 5.** Range-interval plot delle sei dimensioni: segmento $[\min, \max]$ del VaR 99,5% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello `relative_spread_pct` e colorazione per `uncertainty_type`. La banda numerica (0,06%) è due ordini di grandezza sotto le dimensioni strutturali: l'incertezza dominante è di **specifica** (coda EP), **dipendenza** (copula) e **scenario** (clima), non di campionamento.
+**Figura 5.** Range-interval plot delle sei dimensioni: segmento $[\min, \max]$ del VaR 99,5% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello `relative_spread_pct` e colorazione per `uncertainty_type`. La banda numerica (1,77% a scala nazionale, riproporzionando la stabilità ±0,9% osservata sul benchmark 800 asset da 20k a 200k simulazioni) resta oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di **specifica** (coda EP), **dipendenza** (copula) e **scenario** (clima), non di campionamento.
 
 Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
 

@@ -13,10 +13,11 @@ for e in xelatex lualatex pdflatex; do
 done
 if [ -z "$ENGINE" ]; then
   echo "Nessun motore TeX trovato. Su Colab installa:" >&2
-  echo "  apt-get update -qq && apt-get install -y -qq texlive-xetex texlive-latex-extra texlive-lang-italian" >&2
+  echo "  apt-get update -qq && apt-get install -y -qq texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-lang-italian lmodern" >&2
   exit 1
 fi
 echo "Motore TeX: $ENGINE"
+command -v "$ENGINE"
 
 for pass in 1 2; do
   if ! "$ENGINE" -interaction=nonstopmode -output-directory build working_paper.tex; then

@@ -156,9 +156,15 @@ subprocess.run(["git", "reset", "-q", "--hard", "origin/main"], check=True)
 if shutil.which("xelatex") is None:
     subprocess.run(["apt-get", "update", "-qq"], check=True)
     subprocess.run(["apt-get", "install", "-y", "-qq",
-                    "texlive-xetex", "texlive-latex-extra", "texlive-lang-italian"], check=True)
+                    "texlive-xetex", "texlive-latex-recommended", "texlive-latex-extra",
+                    "texlive-fonts-recommended", "texlive-lang-italian", "lmodern"], check=True)
 subprocess.run(["pip", "install", "-q", "pypandoc-binary"], check=True)
-subprocess.run(["bash", "docs/build_pdf.sh"], check=True)   # -> docs/working_paper.pdf
+r = subprocess.run(["bash", "docs/build_pdf.sh"])           # -> docs/working_paper.pdf
+if r.returncode != 0:   # diagnostica: stampa il tail del log LaTeX
+    log = "/content/water-risk-quantitative-monitoring/docs/build/working_paper.log"
+    if os.path.exists(log):
+        print(open(log).read()[-3000:])
+    raise SystemExit("build PDF fallita: vedi log sopra")
 ```
 
 ## 8. Dati reali: distretti pilota (caso studio del paper)

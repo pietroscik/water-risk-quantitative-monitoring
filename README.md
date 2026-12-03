@@ -147,11 +147,16 @@ bash docs/build_pdf.sh                # richiede TeX Live + xelatex -> docs/work
 Su Colab (dove è installato TeX Live):
 
 ```python
-import os, subprocess
+import os, shutil, subprocess
 os.chdir("/content/water-risk-quantitative-monitoring")
 # clone effimero di Colab: fetch + reset hard su origin/main (ignora modifiche locali)
 subprocess.run(["git", "fetch", "-q", "origin"], check=True)
 subprocess.run(["git", "reset", "-q", "--hard", "origin/main"], check=True)
+# se manca xelatex, installa il pacchetto TeX minimo
+if shutil.which("xelatex") is None:
+    subprocess.run(["apt-get", "update", "-qq"], check=True)
+    subprocess.run(["apt-get", "install", "-y", "-qq",
+                    "texlive-xetex", "texlive-latex-extra", "texlive-lang-italian"], check=True)
 subprocess.run(["pip", "install", "-q", "pypandoc-binary"], check=True)
 subprocess.run(["bash", "docs/build_pdf.sh"], check=True)   # -> docs/working_paper.pdf
 ```

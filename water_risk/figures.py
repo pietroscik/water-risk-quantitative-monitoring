@@ -102,7 +102,7 @@ def _style(ax: plt.Axes) -> None:
         ax.spines[s].set_visible(False)
 
 
-def fig1_glm_relativities_lorenz(data: dict[str, pd.DataFrame], parquet: Path, outdir: Path) -> Path:
+def fig5_glm_relativities_lorenz(data: dict[str, pd.DataFrame], parquet: Path, outdir: Path) -> Path:
     rel = data["glm_rel"].drop(index="const", errors="ignore")
     diag = data["glm_diag"].iloc[0]
     gini_ann = float(diag["gini_index"])
@@ -150,7 +150,7 @@ def fig1_glm_relativities_lorenz(data: dict[str, pd.DataFrame], parquet: Path, o
     return path
 
 
-def fig2_tail_ep_and_ppp_layering(data: dict[str, pd.DataFrame], outdir: Path) -> Path:
+def fig1_ep_ppp_layering(data: dict[str, pd.DataFrame], outdir: Path) -> Path:
     ep_emp = data["ep_emp"]
     ep_base = data["ep_base"]
     confronto = data["confronto"]
@@ -212,7 +212,7 @@ def fig2_tail_ep_and_ppp_layering(data: dict[str, pd.DataFrame], outdir: Path) -
     return path
 
 
-def fig3_basin_euler_concentration(data: dict[str, pd.DataFrame], outdir: Path) -> Path:
+def fig2_basin_euler_concentration(data: dict[str, pd.DataFrame], outdir: Path) -> Path:
     euler = data["euler"].copy()
     euler["share_value_pct"] = euler["total_value_eur"] / euler["total_value_eur"].sum() * 100
     top = euler.nlargest(12, "euler_tvar995_eur").iloc[::-1]
@@ -276,7 +276,7 @@ def fig3_basin_euler_concentration(data: dict[str, pd.DataFrame], outdir: Path) 
     return path
 
 
-def fig4_tornado_sensitivity(data: dict[str, pd.DataFrame], outdir: Path) -> Path:
+def fig3_tornado_sensitivity(data: dict[str, pd.DataFrame], outdir: Path) -> Path:
     confronto = data["confronto"]
     stress = data["stress"]
     copula = data["copula"]
@@ -325,7 +325,7 @@ def fig4_tornado_sensitivity(data: dict[str, pd.DataFrame], outdir: Path) -> Pat
     return path
 
 
-def fig5_model_risk_decomposition(outdir_national: Path, outdir: Path) -> Path:
+def fig4_model_risk_decomposition(outdir_national: Path, outdir: Path) -> Path:
     from water_risk.model_risk_decomposition import build_model_risk_decomposition
 
     dec = build_model_risk_decomposition(outdir_national)
@@ -373,11 +373,11 @@ def main(argv: list[str] | None = None) -> list[Path]:
     args.outdir.mkdir(parents=True, exist_ok=True)
     data = _load_inputs(args.output_national)
     paths = [
-        fig1_glm_relativities_lorenz(data, args.parquet, args.outdir),
-        fig2_tail_ep_and_ppp_layering(data, args.outdir),
-        fig3_basin_euler_concentration(data, args.outdir),
-        fig4_tornado_sensitivity(data, args.outdir),
-        fig5_model_risk_decomposition(args.output_national, args.outdir),
+        fig5_glm_relativities_lorenz(data, args.parquet, args.outdir),
+        fig1_ep_ppp_layering(data, args.outdir),
+        fig2_basin_euler_concentration(data, args.outdir),
+        fig3_tornado_sensitivity(data, args.outdir),
+        fig4_model_risk_decomposition(args.output_national, args.outdir),
     ]
     for p in paths:
         print(f"scritto: {p} ({p.stat().st_size / 1024:.0f} KB)")

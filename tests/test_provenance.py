@@ -76,5 +76,5 @@ def test_model_risk_decomposition_schema_and_math():
 def test_fig5_png_present():
     from water_risk.figures import DEFAULT_FIGDIR
 
-    p = DEFAULT_FIGDIR / "fig5_model_risk_decomposition.png"
+    p = DEFAULT_FIGDIR / "fig4_model_risk_decomposition.png"
     assert p.exists() and p.stat().st_size > 10 * 1024

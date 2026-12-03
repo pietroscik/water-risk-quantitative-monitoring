@@ -2,10 +2,10 @@
 
 Legge i CSV definitivi in output_national/ e il Parquet nazionale in
 data/national/ e genera 4 figure:
-- fig1_glm_relativities_lorenz.png
-- fig2_tail_ep_and_ppp_layering.png
-- fig3_basin_euler_concentration.png
-- fig4_tornado_sensitivity.png
+- fig5_glm_relativities_lorenz.png
+- fig1_ep_ppp_layering.png
+- fig2_basin_euler_concentration.png
+- fig3_tornado_sensitivity.png
 
 Palette Okabe-Ito (colorblind-safe), griglie leggere, 300 DPI.
 Uso: python -m water_risk.figures [--outdir docs/figures]
@@ -144,7 +144,7 @@ def fig1_glm_relativities_lorenz(data: dict[str, pd.DataFrame], parquet: Path, o
     _style(ax2)
 
     fig.tight_layout()
-    path = outdir / "fig1_glm_relativities_lorenz.png"
+    path = outdir / "fig5_glm_relativities_lorenz.png"
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
     return path
@@ -206,7 +206,7 @@ def fig2_tail_ep_and_ppp_layering(data: dict[str, pd.DataFrame], outdir: Path) -
     _style(ax2)
 
     fig.tight_layout()
-    path = outdir / "fig2_tail_ep_and_ppp_layering.png"
+    path = outdir / "fig1_ep_ppp_layering.png"
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
     return path
@@ -270,7 +270,7 @@ def fig3_basin_euler_concentration(data: dict[str, pd.DataFrame], outdir: Path) 
     _style(ax2)
 
     fig.tight_layout()
-    path = outdir / "fig3_basin_euler_concentration.png"
+    path = outdir / "fig2_basin_euler_concentration.png"
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
     return path
@@ -319,7 +319,7 @@ def fig4_tornado_sensitivity(data: dict[str, pd.DataFrame], outdir: Path) -> Pat
     ax.set_title("Tornado — sensitività del VaR 99,5% nazionale (copula, esposizione, clima)", fontsize=11.5)
     _style(ax)
     fig.tight_layout()
-    path = outdir / "fig4_tornado_sensitivity.png"
+    path = outdir / "fig3_tornado_sensitivity.png"
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
     return path
@@ -357,7 +357,7 @@ def fig5_model_risk_decomposition(outdir_national: Path, outdir: Path) -> Path:
     ax.legend(handles=handles, fontsize=8.5, loc="lower right", title="uncertainty_type")
     _style(ax)
     fig.tight_layout()
-    path = outdir / "fig5_model_risk_decomposition.png"
+    path = outdir / "fig4_model_risk_decomposition.png"
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
     return path

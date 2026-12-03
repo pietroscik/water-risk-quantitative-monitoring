@@ -13,11 +13,11 @@ from water_risk.figures import (
 )
 
 FIG_FILES = [
-    "fig1_glm_relativities_lorenz.png",
-    "fig2_tail_ep_and_ppp_layering.png",
-    "fig3_basin_euler_concentration.png",
-    "fig4_tornado_sensitivity.png",
-    "fig5_model_risk_decomposition.png",
+    "fig5_glm_relativities_lorenz.png",
+    "fig1_ep_ppp_layering.png",
+    "fig2_basin_euler_concentration.png",
+    "fig3_tornado_sensitivity.png",
+    "fig4_model_risk_decomposition.png",
 ]
 
 

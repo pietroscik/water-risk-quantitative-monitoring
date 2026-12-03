@@ -30,6 +30,6 @@ Sensitivity quantitative committate: `output_national/sensitivity_coda_ep.csv` (
 `output_national/sensitivity_mc_convergence.csv` (convergenza MC),
 `output_national/sensitivity_copula_t_vs_gaussiana.csv` (model risk copula),
 `output_national/sensitivity_eterogeneita_cv.csv` (eterogeneita' esposizione),
-`output_national/stress_test_compound.csv` (scenari climatici), tornado in `docs/figures/fig4_tornado_sensitivity.png`.
+`output_national/stress_test_compound.csv` (scenari climatici), tornado in `docs/figures/fig3_tornado_sensitivity.png`.
 
 Rigenerazione: `python -m water_risk.provenance`.

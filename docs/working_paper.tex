@@ -268,11 +268,11 @@ Tempo di Ritorno ($T_r$, anni) & Probabilità di Eccedenza (AEP) & Livello di Co
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 2 --- Curve EP aggregate e risk layering PPP}]{figures/fig2_tail_ep_and_ppp_layering.png}}
-\caption{Figura 2 --- Curve EP aggregate e risk layering PPP}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 1 --- Curve EP aggregate e risk layering PPP}]{figures/fig1_ep_ppp_layering.png}}
+\caption{Figura 1 --- Curve EP aggregate e risk layering PPP}
 \end{figure}
 
-\textbf{Figura 2.} \emph{(a)} Curve di eccedenza aggregate per \(T_r = 10\dots500\) anni: baseline proxy 450k €/UL (grigio) vs calibrazione empirica ISTAT+OMI+Catasto (blu); il marker rosso indica la soglia Solvency II \(\text{VaR}_{99,5\%} = 37{,}50\text{ Mld €}\) a \(T_r = 200\), mentre la croce viola quantifica il \emph{model risk} della copula Gaussiana (CRN, 20.000 simulazioni): \(\approx 20{,}3\text{ Mld €}\), uno \textbf{sconto del −45\% sulla coda} che resterebbe invisibile usando la sola AAL (invariata). \emph{(b)} Scomposizione del \(\text{VaR}_{99,5\%}\) sui tre layer PPP a soglie fisse (2/15 Mld €) per i tre portafogli/scenari: il Backstop Stato passa dal 53,6\% (proxy) al 54,7\% (empirico) fino al 67,9\% nello scenario SSP5-8.5 + compound. Fonte: \texttt{output\_national/curva\_ep\_aggregata\_*.csv}, \texttt{output\_national/stress\_test\_compound.csv}, \texttt{output\_national/sensitivity\_copula\_t\_vs\_gaussiana.csv}; rigenerazione con \texttt{python\ -m\ water\_risk.figures}.
+\textbf{Figura 1.} \emph{(a)} Curve di eccedenza aggregate per \(T_r = 10\dots500\) anni: baseline proxy 450k €/UL (grigio) vs calibrazione empirica ISTAT+OMI+Catasto (blu); il marker rosso indica la soglia Solvency II \(\text{VaR}_{99,5\%} = 37{,}50\text{ Mld €}\) a \(T_r = 200\), mentre la croce viola quantifica il \emph{model risk} della copula Gaussiana (CRN, 20.000 simulazioni): \(\approx 20{,}3\text{ Mld €}\), uno \textbf{sconto del −45\% sulla coda} che resterebbe invisibile usando la sola AAL (invariata). \emph{(b)} Scomposizione del \(\text{VaR}_{99,5\%}\) sui tre layer PPP a soglie fisse (2/15 Mld €) per i tre portafogli/scenari: il Backstop Stato passa dal 53,6\% (proxy) al 54,7\% (empirico) fino al 67,9\% nello scenario SSP5-8.5 + compound. Fonte: \texttt{output\_national/curva\_ep\_aggregata\_*.csv}, \texttt{output\_national/stress\_test\_compound.csv}, \texttt{output\_national/sensitivity\_copula\_t\_vs\_gaussiana.csv}; rigenerazione con \texttt{python\ -m\ water\_risk.figures}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -323,11 +323,11 @@ Dalla scomposizione emergono tre evidenze strutturali:
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 3 --- Concentrazione di coda per bacino (Euler/TCI)}]{figures/fig3_basin_euler_concentration.png}}
-\caption{Figura 3 --- Concentrazione di coda per bacino (Euler/TCI)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 2 --- Concentrazione di coda per bacino (Euler/TCI)}]{figures/fig2_basin_euler_concentration.png}}
+\caption{Figura 2 --- Concentrazione di coda per bacino (Euler/TCI)}
 \end{figure}
 
-\textbf{Figura 3.} \emph{(a)} Top 12 bacini HydroBASINS per contributo marginale di Euler al \(\text{TVaR}_{99,5\%}\) (barre blu, Mld €) confrontato con la quota di esposizione (rombi arancioni, asse superiore, \%): l'Arno \texttt{215008} e l'Alto Po \texttt{214061} sovrastano la propria quota di esposizione, il Padano \texttt{215001} la sottosta. \emph{(b)} Scatter quota AAL\% vs quota \(\text{TVaR}_{99,5\%}\)\% con bisettrice \(\text{TCI}=1\): i bacini sopra la diagonale (TCI \textgreater{} 1, etichettati) sono penalizzati da una tariffazione basata sulla sola AAL. Fonte: \texttt{output\_national/euler\_allocation\_bacini\_empirica.csv}.
+\textbf{Figura 2.} \emph{(a)} Top 12 bacini HydroBASINS per contributo marginale di Euler al \(\text{TVaR}_{99,5\%}\) (barre blu, Mld €) confrontato con la quota di esposizione (rombi arancioni, asse superiore, \%): l'Arno \texttt{215008} e l'Alto Po \texttt{214061} sovrastano la propria quota di esposizione, il Padano \texttt{215001} la sottosta. \emph{(b)} Scatter quota AAL\% vs quota \(\text{TVaR}_{99,5\%}\)\% con bisettrice \(\text{TCI}=1\): i bacini sopra la diagonale (TCI \textgreater{} 1, etichettati) sono penalizzati da una tariffazione basata sulla sola AAL. Fonte: \texttt{output\_national/euler\_allocation\_bacini\_empirica.csv}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -370,11 +370,11 @@ L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa 
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 4 --- Tornado sensitività del VaR 99,5\%}]{figures/fig4_tornado_sensitivity.png}}
-\caption{Figura 4 --- Tornado sensitività del VaR 99,5\%}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 3 --- Tornado sensitività del VaR 99,5\%}]{figures/fig3_tornado_sensitivity.png}}
+\caption{Figura 3 --- Tornado sensitività del VaR 99,5\%}
 \end{figure}
 
-\textbf{Figura 4.} Tornado degli scostamenti del \(\text{VaR}_{99,5\%}\) nazionale rispetto alla baseline empirica (\(37{,}50\text{ Mld \u20ac}\), linea verticale allo 0\%): in positivo gli scenari climatici (SSP5-8.5 + compound +41,1\%, pari a \(+15{,}4\text{ Mld \u20ac}\), secondo \texttt{stress\_test\_compound.csv} a 30.000 simulazioni) e l'eterogeneità intra-comunale log-normale CV = 2,0 (+6,5\%, da \texttt{sensitivity\_eterogeneita\_cv.csv}); in negativo il \emph{model risk} della copula Gaussiana (\(\lambda_U = 0\), −46,0\%, da \texttt{sensitivity\_copula\_t\_vs\_gaussiana.csv} a 20.000 simulazioni CRN) e la proxy uniforme 450k €/UL (−2,4\% vs calibrazione empirica ISTAT+OMI+Catasto, da \texttt{confronto\_esposizione.csv}). La coda è governata dalla struttura di dipendenza e dal clima, non dalla media dell'esposizione.
+\textbf{Figura 3.} Tornado degli scostamenti del \(\text{VaR}_{99,5\%}\) nazionale rispetto alla baseline empirica (\(37{,}50\text{ Mld \u20ac}\), linea verticale allo 0\%): in positivo gli scenari climatici (SSP5-8.5 + compound +41,1\%, pari a \(+15{,}4\text{ Mld \u20ac}\), secondo \texttt{stress\_test\_compound.csv} a 30.000 simulazioni) e l'eterogeneità intra-comunale log-normale CV = 2,0 (+6,5\%, da \texttt{sensitivity\_eterogeneita\_cv.csv}); in negativo il \emph{model risk} della copula Gaussiana (\(\lambda_U = 0\), −46,0\%, da \texttt{sensitivity\_copula\_t\_vs\_gaussiana.csv} a 20.000 simulazioni CRN) e la proxy uniforme 450k €/UL (−2,4\% vs calibrazione empirica ISTAT+OMI+Catasto, da \texttt{confronto\_esposizione.csv}). La coda è governata dalla struttura di dipendenza e dal clima, non dalla media dell'esposizione.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -480,11 +480,11 @@ Varianza di campionamento MC (banda ±0,9% da 20k–200k sims su benchmark, ripr
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 5 --- Model risk decomposition del VaR 99,5\%}]{figures/fig5_model_risk_decomposition.png}}
-\caption{Figura 5 --- Model risk decomposition del VaR 99,5\%}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 4 --- Model risk decomposition del VaR 99,5\%}]{figures/fig4_model_risk_decomposition.png}}
+\caption{Figura 4 --- Model risk decomposition del VaR 99,5\%}
 \end{figure}
 
-\textbf{Figura 5.} Range-interval plot delle sei dimensioni: segmento \([\min, \max]\) del VaR 99,5\% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello \texttt{relative\_spread\_pct} e colorazione per \texttt{uncertainty\_type}. La banda numerica (1,77\% a scala nazionale, riproporzionando la stabilità ±0,9\% osservata sul benchmark 800 asset da 20k a 200k simulazioni) resta oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di \textbf{specifica} (coda EP), \textbf{dipendenza} (copula) e \textbf{scenario} (clima), non di campionamento.
+\textbf{Figura 4.} Range-interval plot delle sei dimensioni: segmento \([\min, \max]\) del VaR 99,5\% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello \texttt{relative\_spread\_pct} e colorazione per \texttt{uncertainty\_type}. La banda numerica (1,77\% a scala nazionale, riproporzionando la stabilità ±0,9\% osservata sul benchmark 800 asset da 20k a 200k simulazioni) resta oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di \textbf{specifica} (coda EP), \textbf{dipendenza} (copula) e \textbf{scenario} (clima), non di campionamento.
 
 Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
 
@@ -518,11 +518,11 @@ Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comu
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 1 --- Relatività GLM e curva di Lorenz}]{figures/fig1_glm_relativities_lorenz.png}}
-\caption{Figura 1 --- Relatività GLM e curva di Lorenz}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 5 --- Relatività GLM e curva di Lorenz}]{figures/fig5_glm_relativities_lorenz.png}}
+\caption{Figura 5 --- Relatività GLM e curva di Lorenz}
 \end{figure}
 
-\textbf{Figura 1.} \emph{(a)} Forest plot delle relatività tariffarie \(\exp(\hat{\beta})\) del GLM Tweedie con intervalli di confidenza al 95\% e linea di parità a 1,00: le quote ISPRA P3/P2/P1 e il GTD di Aqueduct hanno relatività \textgreater{} 1 (rischio acuto), il DRR \textless{} 1 (modulatore cronico). \emph{(b)} Curva di Lorenz del premio puro previsto, ponderata per l'esposizione empirica: l'area tra la curva e la diagonale dà Gini = 0,690, con \(D^2 = 0{,}584\) --- la disuguaglianza del premio puro è concentrata in una coda ristretta di comuni ad alta pericolosità. Fonte: \texttt{output\_national/glm\_tweedie\_relativita.csv}, \texttt{output\_national/glm\_diagnostiche.csv}, Parquet nazionale.
+\textbf{Figura 5.} \emph{(a)} Forest plot delle relatività tariffarie \(\exp(\hat{\beta})\) del GLM Tweedie con intervalli di confidenza al 95\% e linea di parità a 1,00: le quote ISPRA P3/P2/P1 e il GTD di Aqueduct hanno relatività \textgreater{} 1 (rischio acuto), il DRR \textless{} 1 (modulatore cronico). \emph{(b)} Curva di Lorenz del premio puro previsto, ponderata per l'esposizione empirica: l'area tra la curva e la diagonale dà Gini = 0,690, con \(D^2 = 0{,}584\) --- la disuguaglianza del premio puro è concentrata in una coda ristretta di comuni ad alta pericolosità. Fonte: \texttt{output\_national/glm\_tweedie\_relativita.csv}, \texttt{output\_national/glm\_diagnostiche.csv}, Parquet nazionale.
 
 \subsection{Confronto esposizione: proxy 450k €/UL vs empirica (dati reali)}\label{confronto-esposizione-proxy-450k-ul-vs-empirica-dati-reali}
 

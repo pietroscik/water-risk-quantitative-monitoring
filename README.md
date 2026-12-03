@@ -54,11 +54,13 @@ flowchart LR
 | [`fig2_tail_ep_and_ppp_layering.png`](docs/figures/fig2_tail_ep_and_ppp_layering.png) | Curve EP $T_r$=10–500 + risk layering PPP sul VaR 99,5% |
 | [`fig3_basin_euler_concentration.png`](docs/figures/fig3_basin_euler_concentration.png) | Top-12 bacini Euler TVaR + scatter TCI |
 | [`fig4_tornado_sensitivity.png`](docs/figures/fig4_tornado_sensitivity.png) | Tornado sensitività del VaR 99,5% |
+| [`fig5_model_risk_decomposition.png`](docs/figures/fig5_model_risk_decomposition.png) | Model risk decomposition: intervalli VaR 99,5% per dimensione (specification/scenario/dependence/exposure/numerical) — `model_risk_decomposition.csv` |
 
 ![Fig. 1 — Relatività GLM e curva di Lorenz](docs/figures/fig1_glm_relativities_lorenz.png)
 ![Fig. 2 — Curve EP e risk layering PPP](docs/figures/fig2_tail_ep_and_ppp_layering.png)
 ![Fig. 3 — Concentrazione di coda per bacino (Euler/TCI)](docs/figures/fig3_basin_euler_concentration.png)
 ![Fig. 4 — Tornado sensitività VaR 99,5%](docs/figures/fig4_tornado_sensitivity.png)
+![Fig. 5 — Model risk decomposition del VaR 99,5%](docs/figures/fig5_model_risk_decomposition.png)
 
 Rigenerazione: `python -m water_risk.figures` (legge `output_national/` + Parquet nazionale).
 

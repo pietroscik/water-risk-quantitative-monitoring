@@ -2,6 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from water_risk.model_risk_decomposition import (
+    COLUMNS as DEC_COLUMNS,
+    build_model_risk_decomposition,
+)
 from water_risk.montecarlo import mc_convergence, tail_sensitivity
 from water_risk.provenance import COLUMNS, build_provenance_matrix, render_markdown
 
@@ -50,3 +54,27 @@ def test_mc_convergence_columns():
     assert list(df["n_sim"]) == [2_000, 5_000]
     assert (df["n_oss_in_coda"] == [10, 25]).all()
     assert (df["pml_var995_eur"] > 0).all()
+
+
+def test_model_risk_decomposition_schema_and_math():
+    df = build_model_risk_decomposition()
+    assert list(df.columns) == DEC_COLUMNS
+    assert len(df) == 6
+    assert set(df["uncertainty_type"]) == {
+        "specification", "scenario", "dependence", "exposure", "numerical",
+    }
+    assert (df["delta_var995_eur"] == (df["max_var995_eur"] - df["min_var995_eur"])).all()
+    expected = df["delta_var995_eur"] / df["baseline_var995_eur"] * 100
+    assert np.allclose(df["relative_spread_pct"], expected, atol=0.01)
+    assert (df["min_var995_eur"] <= df["max_var995_eur"]).all()
+    # il rumore numerico deve essere (molto) piu' piccolo delle dimensioni strutturali
+    num = df.loc[df["uncertainty_type"] == "numerical", "relative_spread_pct"].iloc[0]
+    struct = df.loc[df["uncertainty_type"] != "numerical", "relative_spread_pct"]
+    assert num < struct.min()
+
+
+def test_fig5_png_present():
+    from water_risk.figures import DEFAULT_FIGDIR
+
+    p = DEFAULT_FIGDIR / "fig5_model_risk_decomposition.png"
+    assert p.exists() and p.stat().st_size > 10 * 1024

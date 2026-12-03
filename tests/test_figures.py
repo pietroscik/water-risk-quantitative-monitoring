@@ -17,6 +17,7 @@ FIG_FILES = [
     "fig2_tail_ep_and_ppp_layering.png",
     "fig3_basin_euler_concentration.png",
     "fig4_tornado_sensitivity.png",
+    "fig5_model_risk_decomposition.png",
 ]
 
 

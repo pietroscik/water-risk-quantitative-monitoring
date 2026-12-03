@@ -325,6 +325,44 @@ def fig4_tornado_sensitivity(data: dict[str, pd.DataFrame], outdir: Path) -> Pat
     return path
 
 
+def fig5_model_risk_decomposition(outdir_national: Path, outdir: Path) -> Path:
+    from water_risk.model_risk_decomposition import build_model_risk_decomposition
+
+    dec = build_model_risk_decomposition(outdir_national)
+    baseline = float(dec["baseline_var995_eur"].iloc[0]) / MLD
+    type_colors = {
+        "specification": C_RED,
+        "scenario": C_ORANGE,
+        "dependence": C_PURPLE,
+        "exposure": C_BLUE,
+        "numerical": C_GREY,
+    }
+    fig, ax = plt.subplots(figsize=(11.5, 5.8))
+    ypos = np.arange(len(dec))[::-1]
+    for y, (_, r) in zip(ypos, dec.iterrows()):
+        lo, hi = r["min_var995_eur"] / MLD, r["max_var995_eur"] / MLD
+        c = type_colors.get(r["uncertainty_type"], C_BLUE)
+        ax.plot([lo, hi], [y, y], color=c, linewidth=6, solid_capstyle="round", alpha=0.85, zorder=3)
+        ax.plot([lo, hi], [y, y], "o", color=c, markersize=7, zorder=4)
+        ax.text(lo, y + 0.28, f"{lo:.2f}", ha="center", fontsize=9, color=c)
+        ax.text(hi, y + 0.28, f"{hi:.2f}", ha="center", fontsize=9, color=c)
+        ax.text(hi + 0.6, y, f"spread {r['relative_spread_pct']:.1f}%", va="center", fontsize=9, color=c, style="italic")
+    ax.axvline(baseline, color="black", linestyle="--", linewidth=1.3, zorder=2)
+    ax.text(baseline, len(dec) - 0.35, f" baseline VaR$_{{99,5\\%}}$ = {baseline:.2f} Mld €", fontsize=9.5, fontweight="bold")
+    ax.set_yticks(ypos)
+    ax.set_yticklabels([f"{r['dimension']}\n[{r['uncertainty_type']}]" for _, r in dec.iterrows()], fontsize=9)
+    ax.set_xlabel("VaR 99,5% model-implied (Mld €) — intervallo [min, max] per dimensione di incertezza")
+    ax.set_title("Model risk decomposition — relative VaR spread vs baseline (structural vs numerical)", fontsize=11.5)
+    handles = [plt.Line2D([0], [0], color=c, linewidth=5, label=t) for t, c in type_colors.items()]
+    ax.legend(handles=handles, fontsize=8.5, loc="lower right", title="uncertainty_type")
+    _style(ax)
+    fig.tight_layout()
+    path = outdir / "fig5_model_risk_decomposition.png"
+    fig.savefig(path, dpi=DPI)
+    plt.close(fig)
+    return path
+
+
 def main(argv: list[str] | None = None) -> list[Path]:
     parser = argparse.ArgumentParser(description="Genera le 4 tavole in docs/figures/")
     parser.add_argument("--outdir", type=Path, default=DEFAULT_FIGDIR)
@@ -339,6 +377,7 @@ def main(argv: list[str] | None = None) -> list[Path]:
         fig2_tail_ep_and_ppp_layering(data, args.outdir),
         fig3_basin_euler_concentration(data, args.outdir),
         fig4_tornado_sensitivity(data, args.outdir),
+        fig5_model_risk_decomposition(args.output_national, args.outdir),
     ]
     for p in paths:
         print(f"scritto: {p} ({p.stat().st_size / 1024:.0f} KB)")

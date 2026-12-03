@@ -228,6 +228,30 @@ In linea con la distinzione epistemica della Sezione 1, ogni parametro del model
 * **copula** (`sensitivity_copula_t_vs_gaussiana.csv`, CRN): nel framework specificato il confronto $t_5$ vs Gaussiana quantifica la sensitivity del capitale alla dipendenza di coda (−45% sul VaR 99,5%);
 * **esposizione** (`exposure_sensitivity`, `sensitivity_eterogeneita_cv.csv`, `confronto_esposizione.csv`): griglia 250k–650k €/UL e CV 0–2 quantificano l'impatto del valore unitario assunto (450k €/UL) e dell'eterogeneità intra-comunale.
 
+#### 7.3.1 Decomposizione unificata del model risk sul VaR 99,5%
+
+`water_risk/model_risk_decomposition.py` (`python -m water_risk.model_risk_decomposition`) compone le sei dimensioni di incertezza in `output_national/model_risk_decomposition.csv`. Ogni riga riporta l'intervallo $[\min(\text{VaR}_{99,5\%}), \max(\text{VaR}_{99,5\%})]$, il file sorgente e lo **spread relativo rispetto al baseline** (`relative_spread_pct = \Delta\text{VaR}_{99,5\%} / \text{VaR}_{99,5\%}^{baseline} \times 100`), inteso esclusivamente come ampiezza relativa dello spread — non come "quota spiegata" di model risk, data la non ortogonalità delle dimensioni:
+
+| Dimensione | Tipo | Intervallo VaR 99,5% (Mld €) | Δ (Mld €) | relative_spread_pct | Fonte |
+| --- | --- | --- | ---:| ---:| --- |
+| EP-tail extrapolation ($T_r > 400$, fattore 0,5×–2,0×) | specification | 31,81 – 51,03 | 19,22 | **51,25%** | `sensitivity_coda_ep.csv` |
+| Climate & compound (baseline vs SSP5-8.5 + compound) | scenario | 37,50 – 52,92 | 15,42 | **41,12%** | `stress_test_compound.csv` |
+| Copula tail dependence ($t_5$ vs Gaussiana, CRN) | dependence | 20,27 – 36,96 | 16,70 | **44,52%** | `sensitivity_copula_t_vs_gaussiana.csv` |
+| Eterogeneità intra-comunale CV 0–2 | exposure | 37,33 – 39,94 | 2,62 | **6,98%** | `sensitivity_eterogeneita_cv.csv` |
+| Calibrazione macro esposizione (proxy 2.247,4 vs empirica 2.248,3 Mld €) | exposure | 36,60 – 37,50 | 0,90 | **2,40%** | `confronto_esposizione.csv` |
+| Varianza di campionamento MC (20k–200k sims, benchmark) | numerical | 1,333 – 1,357 (benchmark) | 0,02 | **0,06%** | `sensitivity_mc_convergence.csv` |
+
+![Figura 5 — Model risk decomposition del VaR 99,5%](figures/fig5_model_risk_decomposition.png)
+
+**Figura 5.** Range-interval plot delle sei dimensioni: segmento $[\min, \max]$ del VaR 99,5% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello `relative_spread_pct` e colorazione per `uncertainty_type`. La banda numerica (0,06%) è due ordini di grandezza sotto le dimensioni strutturali: l'incertezza dominante è di **specifica** (coda EP), **dipendenza** (copula) e **scenario** (clima), non di campionamento.
+
+Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
+
+* **Invarianza aggregata ≠ invarianza del rischio di coda:** proxy uniforme (2.247,4 Mld €) e calibrazione empirica (2.248,3 Mld €) hanno esposizione aggregata quasi identica, ma *stessa esposizione aggregata* $\not\Rightarrow$ *stessa distribuzione del rischio*: l'eterogeneità intra-comunale (CV) e la concentrazione geografica spostano la massa di rischio nella coda (VaR 36,60 → 37,50 Mld €; TCI dei bacini fino a 1,36).
+* **Il valore di 37,50 Mld € rappresenta una stima baseline model-implied, non una stima puntuale esente da incertezza di modello**: con la sola coda EP a fattore 0,5×–2,0× l'intervallo plausibile copre 31,8–51,0 Mld €.
+
+I parametri climatici ($\lambda$, $\Delta\text{SPI}$, $\beta$, $\tau$) sono classificati nella matrice di provenance come **IPCC/Aqueduct-informed scenario parameterization** (Livello 1: scenario parametrico stilizzato informato dalla letteratura IPCC AR6 e da WRI Aqueduct 4.0, non estratto direttamente da output GCM/RCM; Livello 2 futuro: ingestione diretta CMIP6/EURO-CORDEX con downscaling e bias correction).
+
 ---
 
 ## 8. Benchmark Tariffario GLM (Legge 213/2023 e D.M. 18/2025)

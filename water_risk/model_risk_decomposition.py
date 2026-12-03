@@ -43,14 +43,15 @@ BASELINE_VAR995_EUR = 37.50e9  # VaR 99,5% model-implied, portafoglio empirico (
 
 def _row(dimension, baseline_spec, alternative_spec, lo, hi, utype, ref) -> dict:
     lo, hi = float(lo), float(hi)
-    delta = hi - lo
+    min_v, max_v = round(min(lo, hi), 2), round(max(lo, hi), 2)
+    delta = max_v - min_v  # esatto sui valori arrotondati: schema auto-consistente
     return {
         "dimension": dimension,
         "baseline_spec": baseline_spec,
         "alternative_spec": alternative_spec,
         "baseline_var995_eur": BASELINE_VAR995_EUR,
-        "min_var995_eur": round(min(lo, hi), 2),
-        "max_var995_eur": round(max(lo, hi), 2),
+        "min_var995_eur": min_v,
+        "max_var995_eur": max_v,
         "delta_var995_eur": round(delta, 2),
         "relative_spread_pct": round(delta / BASELINE_VAR995_EUR * 100.0, 2),
         "uncertainty_type": utype,

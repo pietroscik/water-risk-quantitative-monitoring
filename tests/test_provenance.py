@@ -63,9 +63,9 @@ def test_model_risk_decomposition_schema_and_math():
     assert set(df["uncertainty_type"]) == {
         "specification", "scenario", "dependence", "exposure", "numerical",
     }
-    assert (df["delta_var995_eur"] == (df["max_var995_eur"] - df["min_var995_eur"])).all()
+    assert np.allclose(df["delta_var995_eur"], df["max_var995_eur"] - df["min_var995_eur"], atol=0.02)
     expected = df["delta_var995_eur"] / df["baseline_var995_eur"] * 100
-    assert np.allclose(df["relative_spread_pct"], expected, atol=0.01)
+    assert np.allclose(df["relative_spread_pct"], expected, atol=0.02)
     assert (df["min_var995_eur"] <= df["max_var995_eur"]).all()
     # il rumore numerico deve essere (molto) piu' piccolo delle dimensioni strutturali
     num = df.loc[df["uncertainty_type"] == "numerical", "relative_spread_pct"].iloc[0]

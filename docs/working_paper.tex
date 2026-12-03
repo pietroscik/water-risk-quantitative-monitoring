@@ -1,0 +1,697 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  italian,
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{3}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage[italian]{babel}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\setkeys{Gin}{width=0.92\textwidth}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Beyond Static Flood Maps: Non-Stationary Compound Water Risk{,} Bayesian Satellite Updating{,} and Solvency II Capital Allocation in Italian Corporate Portfolios},
+  pdfauthor={Pietro Maietta --- Dottore in Scienze Statistiche ed Attuariali (LM-83)},
+  pdflang={it},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Beyond Static Flood Maps: Non-Stationary Compound Water Risk, Bayesian Satellite Updating, and Solvency II Capital Allocation in Italian Corporate Portfolios}
+\author{Pietro Maietta --- Dottore in Scienze Statistiche ed Attuariali (LM-83)}
+\date{Dicembre 2026}
+
+\begin{document}
+\maketitle
+
+\textbf{Autore:} Pietro Maietta --- Dottore in Scienze Statistiche ed Attuariali (LM-83)\\
+\textbf{Data:} Dicembre 2026\\
+\textbf{Repository \& Riproducibilità:} \texttt{github.com/pietroscik/water-risk-quantitative-monitoring}
+
+\begin{quote}
+\textbf{Nota Deontologica e Perimetro Professionale:} Il presente documento costituisce un contributo di ricerca scientifica e modellazione quantitativa indipendente. Pur adottando il formalismo matematico della teoria del rischio e le metriche prudenziali di riferimento (Solvency II, allocazione di Euler), le stime qui riportate hanno finalità esclusivamente metodologiche ed esplorative. Esse \textbf{non costituiscono} attività riservate agli iscritti all'Albo Nazionale degli Attuari ai sensi della Legge 9 febbraio 1942, n.~194 (quali la funzione attuariale, la certificazione delle riserve tecniche o la validazione tariffaria regolamentare presso IVASS), né sostituiscono perizie ingegneristiche o valutazioni sottoscrittive vincolanti.
+\end{quote}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Abstract}\label{abstract}
+
+L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, \(2.247,4\text{ Mld €}\) di valore esposto stimato) con una copula \(t\) di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo \emph{compound} (siccità antecedente \(\to\) riduzione della capacità di infiltrazione \(\to\) piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a \(2,40\text{ Mld €}\), mentre il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) raggiunge \(37,52\text{ Mld €}\) (\(\text{TVaR}_{99,5\%} = 51,26\text{ Mld €}\)), con un beneficio di diversificazione spaziale del \(63,3\%\). L'analisi evidenzia che \(2.342\) comuni (\(31,2\%\) del tessuto produttivo censito) ricadono integralmente ``Fuori fascia'' secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto \emph{compound} (SSP5-8.5), il fabbisogno di capitale al 99,5\% cresce del \(+45,9\%\) fino a \(54,99\text{ Mld €}\).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{1. Impianto Metodologico e Premessa Terminologica}\label{impianto-metodologico-e-premessa-terminologica}
+
+Per garantire rigore scientifico ed evitare ambiguità interpretative tra fonti informative e tecniche di calcolo, si premette una distinzione lungo due assi ortogonali e si definisce l'architettura epistemologica del modello.
+
+\subsection{1.1 Premessa Terminologica: Natura dei Dati e Metodi di Calcolo}\label{premessa-terminologica-natura-dei-dati-e-metodi-di-calcolo}
+
+Nel presente lavoro i termini relativi alla base informativa e agli algoritmi di stima sono empleados secondo le seguenti definizioni rigorose:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Base dati empirica vs.~base dati sintetica (natura dell'input):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Portafoglio empirico nazionale (dati reali):} l'insieme dei \(7.516\) comuni italiani con attività produttive censite, costruito integrando esclusivamente fonti pubbliche ufficiali (ISTAT, ISPRA IdroGEO, WRI Aqueduct 4.0). Tutti i risultati economici e attuariali discussi nelle Sezioni 2--6 derivano da questa base dati reale.
+  \item
+    \emph{Portafoglio benchmark sintetico (dati artificiali):} un portafoglio di controllo composto da \(800\) asset distribuiti su \(15\) bacini, generato algoritmicamente mediante seme deterministico (\texttt{seed\ =\ 42}). Esso non rappresenta un campione reale, ma funge esclusivamente da fixture riproducibile per i test automatici di integrità e regressione continua (CI) del codice (Appendice A).
+  \end{itemize}
+\item
+  \textbf{Calcolo analitico vs.~stima simulativa (metodo di quantificazione):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Calcolo analitico (deterministico):} la valutazione esatta del valore atteso della perdita (AAL) ottenuta integrando numericamente la funzione di danno lungo i tempi di ritorno idraulici di ciascun comune. È un risultato chiuso, privo di errore campionario, ma limitato ai momenti marginali del primo ordine (non cattura la dipendenza spaziale tra comuni).
+  \item
+    \emph{Stima simulativa (Monte Carlo):} la generazione di \(N = 100.000\) scenari annui congiunti tramite copula spaziale \(t\) di Student. La simulazione stocastica è indispensabile per stimare i quantili estremi dell'intera distribuzione aggregata (\(\text{VaR}_{99,5\%}\) e \(\text{TVaR}_{99,5\%}\)), le interazioni non lineari (\emph{compound}) e la ripartizione delle perdite tra diversi livelli contrattuali (\emph{risk layering}).
+  \end{itemize}
+\end{itemize}
+
+\subsection{1.2 Architettura Epistemologica a Tre Livelli}\label{architettura-epistemologica-a-tre-livelli}
+
+Il framework separa nettamente i dati osservati ufficiali, le proiezioni climatiche prodotte da enti terzi e le componenti di modellazione dinamica proprietaria:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Livello 1 --- Baseline Statica Ufficiale (Benchmark di Mercato):} integra i limiti amministrativi comunali ISTAT, gli indicatori comunali di pericolosità idraulica ISPRA IdroGEO (quote di unità locali delle imprese esposte nelle fasce P3, P2 e P1) e la perimetrazione idrografica WRI Aqueduct 4.0 (\texttt{pfaf\_id}). Rappresenta la fotografia statica su cui si fondano gli attuali standard di tariffazione del mercato CatNat.
+\item
+  \textbf{Livello 2 --- Proiezioni Climatiche Esterne Dichiarate (Confronto Esogeno):} utilizza gli scenari futuri CMIP6 distribuiti da World Resources Institute (Aqueduct 4.0 Future Projections al 2030, 2050 e 2080). Tali serie sono dichiarate esplicitamente come previsioni di terzi e impiegate esclusivamente come termine di confronto esterno per verificare la coerenza direzionale degli stress test interni.
+\item
+  \textbf{Livello 3 --- Layer Dinamico Proprietario (Valore Aggiunto del Modello):} supera la staticità delle fasce amministrative combinando tre meccanismi: (i) integrazione morfologica da Modelli Digitali del Terreno (DTM/LiDAR e \emph{Topographic Wetness Index} per il rischio pluviale nelle aree non mappate), (ii) aggiornamento bayesiano coniugato Beta-Binomiale della frequenza di accadimento (\(AEP\)) tramite impronte satellitari post-evento (Copernicus Emergency Management Service), e (iii) modellazione stocastica non stazionaria \emph{compound}, in cui il deficit idrico antecedente (\(\text{SPI}\)) amplifica il coefficiente di deflusso superficiale.
+\end{enumerate}
+
+L'architettura computazionale distingue due rami che condividono la stessa base hazard→damage→AAL: il \textbf{Ramo A} di tariffazione (GLM Tweedie/Hurdle, Sezione 8) e il \textbf{Ramo B} di tail risk (copula \(t_5\) + allocazione Euler + risk layering PPP + stress climatici, Sezioni 3--6):
+
+\begin{quote}
+\textbf{Architettura a doppio motore.} Dal blocco hazard $\rightarrow$ damage $\rightarrow$ AAL partono due rami:
+\textbf{Ramo A} (tariffazione: GLM Tweedie + Hurdle, relativit\`a $\exp(\hat{\beta})$, Gini, $D^2$)
+e \textbf{Ramo B} (tail risk: copula $t_5$ gerarchica con 100.000 simulazioni MC e CRN,
+VaR/TVaR 99,5\%, allocazione Euler per bacino, risk layering PPP 2/15 Mld \texteuro,
+stress test SSP). Il diagramma Mermaid sorgente \`e nel file \texttt{docs/working_paper.md}.
+\end{quote}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{2. Dati Empirici Nazionali e Calibrazione dell'Esposizione}\label{dati-empirici-nazionali-e-calibrazione-dellesposizione}
+
+L'ingestione tramite motore geospaziale DuckDB Spatial ha permesso di fondere i tre dataset pubblici ufficiali sull'intero territorio italiano, selezionando i comuni con unità locali attive censite in IdroGEO. Poiché le fasce di pericolosità idraulica ISPRA sono definite in forma cumulativa (\(P_3 \subseteq P_2 \subseteq P_1\), dove l'area a pericolosità elevata è sottoinsieme di quella media, a sua volta inclusa in quella bassa), per evitare doppi conteggi nel calcolo delle perdite le quote comunali sono state ricondotte a tre partizioni nette mutualmente esclusive:
+
+\[q_{P3} = \min\left(1, \frac{N_{P3}}{N_{\text{tot}}}\right)\]
+
+\[q_{P2} = \max\left(0, \min\left(1, \frac{N_{P2}}{N_{\text{tot}}}\right) - q_{P3}\right)\]
+
+\[q_{P1} = \max\left(0, \min\left(1, \frac{N_{P1}}{N_{\text{tot}}}\right) - \max(q_{P2}, q_{P3})\right)\]
+
+L'esposizione economica comunale è stata ancorata al numero reale di imprese e unità locali (\(N_{\text{tot}}\)) moltiplicato per un parametro esplicito di valore medio unitario pari a \(450.000\text{ €}\) per unità locale (comprensivo di fabbricati, impianti e scorte).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Classificazione ISPRA (Worst-Case Comunale)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Comuni Integrati
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quota Comuni
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Valore Esposto (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ruolo nel Motore Attuariale
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{P3} (Pericolosità elevata, \(T_r \approx 20\text{–}50\) anni) & 4.029 & 53,6\% & 1.548,2 & Nucleo della perdita attesa frequente \\
+\textbf{P2} (Pericolosità media, \(T_r \approx 100\text{–}200\) anni) & 807 & 10,7\% & 264,5 & Componente intermedia della curva EP \\
+\textbf{P1} (Pericolosità bassa, \(T_r \approx 300\text{–}500\) anni) & 338 & 4,5\% & 91,3 & Esposizione agli eventi estremi rari \\
+\textbf{Fuori fascia} (\(q_{P3} = q_{P2} = q_{P1} = 0\)) & 2.342 & 31,2\% & 343,4 & Punto cieco statico (\(\text{AAL} = 0\text{ €}\) senza layer DTM/SAR) \\
+\textbf{Totale Nazionale (44 bacini \texttt{pfaf\_id})} & \textbf{7.516} & \textbf{100,0\%} & \textbf{2.247,4} & \textbf{Portafoglio empirico nazionale} \\
+\end{longtable}
+}
+
+Il dato più rilevante sul piano regolamentare e assuntivo risiede nei \textbf{2.342 comuni ``Fuori fascia''}: quasi un terzo dei comuni italiani con attività produttive presenta un'esposizione fluviale formalmente nulla nelle mappe statiche ISPRA. Nei modelli tariffari tradizionali questi territori generano una perdita attesa pari a zero, esponendo gli assicuratori a sinistri pluviali non prezzati (\emph{silent flood risk}), come dimostrato empiricamente dagli eventi alluvionali del 2023 in Emilia-Romagna e Toscana.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{3. Motore Stocastico e Metriche di Capitale Solvency II}\label{motore-stocastico-e-metriche-di-capitale-solvency-ii}
+
+La perdita aggregata annua del portafoglio nazionale \(L = \sum_{i=1}^{7516} L_i\) è modellata combinando curve profondità-danno non lineari differenziate per classe di esposizione con una struttura di dipendenza spaziale. Mentre l'AAL marginale di ciascun comune è ottenuta per via \textbf{analitica} (integrazione deterministica sui tempi di ritorno idraulici), la distribuzione congiunta delle perdite di portafoglio è generata tramite \(100.000\) estrazioni \textbf{simulative Monte Carlo} governate da una copula \(t\) di Student (\(\nu = 5\) gradi di libertà) parametrizzata a priori con coefficienti di dipendenza spaziale specificati nel modello (rho\_macro=0,15, rho\_bacino=0,75, nu=5) sui 44 bacini idrografici (\texttt{pfaf\_id}) --- non stimati empiricamente --- così da catturare la co-occorrenza spaziale nelle code estremali.
+
+\subsection{3.1 Convergenza Numerica e Beneficio di Diversificazione}\label{convergenza-numerica-e-beneficio-di-diversificazione}
+
+Il confronto tra l'AAL analitica (esatta) e la media campionaria delle 100.000 simulazioni Monte Carlo fornisce una verifica diretta dell'accuratezza numerica del generatore stocastico prima di valutare i quantili di coda:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Metrica di Portafoglio (Baseline Nazionale)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Valore Empirico
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Significato Tecnico ed Economico
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{AAL Analitica (Integrale deterministico)} & \textbf{2,396 Mld €} & Valore atteso esatto da integrazione sulle curve EP comunali \\
+\textbf{AAL Simulata Monte Carlo (\(N = 100.000\))} & \textbf{2,416 Mld €} & Stima campionaria con scarto relativo vs.~analitica dello \textbf{0,84\%} \\
+\textbf{PML \(\text{VaR}_{99,0\%}\) (\(T_r = 100\) anni)} & \textbf{28,26 Mld €} & Perdita massima probabile centennale (riferimento riassicurativo) \\
+\textbf{VaR\(_{99,5\%}\) model-implied (livello di confidenza di riferimento Solvency II, \(T_r = 200\) anni)} & \textbf{37,52 Mld €} & Quantile del modello al 99,5° percentile --- \textbf{non} lo SCR regolamentare \\
+\textbf{\(\text{TVaR}_{99,5\%}\) (Expected Shortfall)} & \textbf{51,26 Mld €} & Perdita media condizionata negli scenari oltre il \(\text{VaR}_{99,5\%}\) \\
+\textbf{Somma \(\text{VaR}_{99,5\%}\) Standalone} & \textbf{102,16 Mld €} & Fabbisogno teorico in ipotesi di perfetta correlazione positiva \\
+\textbf{Beneficio di Diversificazione Spaziale} & \textbf{63,3\%} & Riduzione di capitale indotta dalla decorrelazione tra i 44 bacini \\
+\end{longtable}
+}
+
+La discrepanza contenuta entro lo \textbf{0,84\%} tra AAL analitica (\(2,396\text{ Mld €}\)) e AAL simulata (\(2,416\text{ Mld €}\)) attesta la stabilità del campionamento Monte Carlo anche su un portafoglio reale ad alta dimensionalità e forte asimmetria.
+
+\subsection{3.2 Curva di Eccedenza delle Perdite (EP Curve Aggregata)}\label{curva-di-eccedenza-delle-perdite-ep-curve-aggregata}
+
+La curva di eccedenza aggregata sintetizza il profilo di severità dell'intero sistema produttivo italiano al crescere del tempo di ritorno \(T_r = 1 / \text{AEP}\):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Tempo di Ritorno (\(T_r\), anni)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Probabilità di Eccedenza (AEP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Livello di Confidenza
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PML Aggregata (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\text{TVaR}\) Condizionato (Mld €)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+10 & 10,00\% & 90,00\% & 6,16 & 15,02 \\
+20 & 5,00\% & 95,00\% & 11,02 & 21,85 \\
+25 & 4,00\% & 96,00\% & 12,90 & 24,33 \\
+50 & 2,00\% & 98,00\% & 19,99 & 32,71 \\
+100 & 1,00\% & 99,00\% & 28,26 & 41,83 \\
+150 & 0,67\% & 99,33\% & 33,83 & 47,32 \\
+\textbf{200 (Solvency II)} & \textbf{0,50\%} & \textbf{99,50\%} & \textbf{37,52} & \textbf{51,26} \\
+250 & 0,40\% & 99,60\% & 40,72 & 54,28 \\
+500 & 0,20\% & 99,80\% & 50,63 & 63,66 \\
+\end{longtable}
+}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 2 --- Curve EP aggregate e risk layering PPP}]{figures/fig2_tail_ep_and_ppp_layering.png}}
+\caption{Figura 2 --- Curve EP aggregate e risk layering PPP}
+\end{figure}
+
+\textbf{Figura 2.} \emph{(a)} Curve di eccedenza aggregate per \(T_r = 10\dots500\) anni: baseline proxy 450k €/UL (grigio) vs calibrazione empirica ISTAT+OMI+Catasto (blu); il marker rosso indica la soglia Solvency II \(\text{VaR}_{99,5\%} = 37{,}50\text{ Mld €}\) a \(T_r = 200\), mentre la croce viola quantifica il \emph{model risk} della copula Gaussiana (CRN, 20.000 simulazioni): \(\approx 20{,}3\text{ Mld €}\), uno \textbf{sconto del −45\% sulla coda} che resterebbe invisibile usando la sola AAL (invariata). \emph{(b)} Scomposizione del \(\text{VaR}_{99,5\%}\) sui tre layer PPP a soglie fisse (2/15 Mld €) per i tre portafogli/scenari: il Backstop Stato passa dal 53,6\% (proxy) al 54,7\% (empirico) fino al 67,9\% nello scenario SSP5-8.5 + compound. Fonte: \texttt{output\_national/curva\_ep\_aggregata\_*.csv}, \texttt{output\_national/stress\_test\_compound.csv}, \texttt{output\_national/sensitivity\_copula\_t\_vs\_gaussiana.csv}; rigenerazione con \texttt{python\ -m\ water\_risk.figures}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{4. Allocazione di Euler e Concentrazione Spaziale di Coda}\label{allocazione-di-euler-e-concentrazione-spaziale-di-coda}
+
+In un portafoglio soggetto a dipendenza spaziale di coda, il contributo di un singolo bacino idrografico al rischio sistemico non è proporzionale alla sua perdita attesa marginale. Per ripartire in modo coerente, additivo e privo di arbitrarietà il capitale di coda tra i 44 bacini, applichiamo il principio di allocazione di Euler al \(\text{TVaR}_{99,5\%}\):
+
+\[\text{Euler-TVaR}_{99,5\%}(b) = \mathbb{E}\left[ L_b \,\middle|\, L \ge \text{VaR}_{99,5\%}(L) \right], \qquad \sum_{b=1}^{44} \text{Euler-TVaR}_{99,5\%}(b) = \text{TVaR}_{99,5\%}(L)\]
+
+Per misurare l'asimmetria tra rischio medio e rischio estremo definiamo il \textbf{Tail Concentration Index} (\(\text{TCI}_b\)) come rapporto tra la quota di capitale di coda allocato e la quota di perdita attesa del bacino \(b\):
+
+\[\text{TCI}_b = \frac{\text{Share}_{\text{TVaR}_{99,5\%}}(b)}{\text{Share}_{\text{AAL}}(b)}\]
+
+Un valore \(\text{TCI}_b > 1\) segnala che il bacino contribuisce alle catastrofi sistemiche in misura più che proporzionale rispetto alla sua sinistralità media annua; di conseguenza, una tariffazione basata esclusivamente sull'AAL sottostima sistematicamente il costo del capitale assorbito. Si noti che l'eventuale quota allocata al VaR (\(\text{AllocatedVaR}_i = C_i / \text{TVaR} \times \text{VaR}\)) è una \textbf{trasformazione proporzionale di reporting} dell'allocazione Euler sul TVaR, non una derivata analitica del VaR.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0789}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0789}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Rank
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bacino (\texttt{pfaf\_id})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Area Geografica Principale
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Comuni
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Esposto (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+AAL (Mln €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quota AAL
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Euler \(\text{TVaR}\) (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quota \(\text{TVaR}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\text{TCI}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & \textbf{215008} & Arno / Toscana centrale (Firenze, Prato) & 135 & 111,28 & 267,6 & 11,17\% & \textbf{7,58} & \textbf{14,79\%} & \textbf{1,32} \\
+2 & \textbf{214091} & Romagna / Fiumi romagnoli (Rimini, Ravenna) & 350 & 126,10 & 234,8 & 9,80\% & \textbf{5,75} & \textbf{11,21\%} & \textbf{1,14} \\
+3 & \textbf{215009} & Liguria / Versante tirrenico (Genova) & 234 & 84,63 & 266,1 & 11,11\% & \textbf{5,68} & \textbf{11,08\%} & \textbf{1,00} \\
+4 & \textbf{214080} & Reno / Emilia orientale (Bologna) & 74 & 50,25 & 158,2 & 6,60\% & \textbf{3,58} & \textbf{6,98\%} & \textbf{1,06} \\
+5 & \textbf{214061} & Alto Po / Ticino-Olona & 231 & 73,50 & 118,5 & 4,95\% & \textbf{3,35} & \textbf{6,53\%} & \textbf{1,32} \\
+6 & \textbf{214063} & Secchia-Panaro (Reggio Emilia, Modena) & 103 & 40,60 & 113,6 & 4,74\% & \textbf{2,84} & \textbf{5,54\%} & \textbf{1,17} \\
+7 & \textbf{215001} & Macro-bacino Padano centrale & 785 & 221,77 & 158,5 & 6,61\% & \textbf{2,60} & \textbf{5,07\%} & \textbf{0,77} \\
+8 & \textbf{214010} & Area nord-orientale / Adige-Brenta & 331 & 85,36 & 137,2 & 5,73\% & \textbf{2,33} & \textbf{4,54\%} & \textbf{0,79} \\
+9 & \textbf{214020} & Veneto orientale / Piave-Livenza & 179 & 66,05 & 122,1 & 5,10\% & \textbf{2,11} & \textbf{4,12\%} & \textbf{0,81} \\
+10 & \textbf{215006} & Tevere / Italia centrale (Roma) & 312 & 204,20 & 94,2 & 3,93\% & \textbf{1,89} & \textbf{3,68\%} & \textbf{0,94} \\
+\end{longtable}
+}
+
+Dalla scomposizione emergono tre evidenze strutturali:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Iper-concentrazione di coda:} i primi \textbf{10 bacini} (su 44) assorbono il \textbf{73,54\%} del \(\text{TVaR}_{99,5\%}\) nazionale (\(37,69\text{ Mld €}\) su \(51,26\text{ Mld €}\)), e i soli primi tre bacini (\texttt{215008}, \texttt{214091}, \texttt{215009}) concentrano il \textbf{37,08\%} (\(19,01\text{ Mld €}\)).
+\item
+  \textbf{Penalità di concentrazione (\(\text{TCI} = 1,32\)):} nei bacini dell'Arno (\texttt{215008}) e dell'Alto Po (\texttt{214061}), la co-occorrenza spaziale degli asset ad alto valore amplifica la coda del \(+32\%\) rispetto alla perdita attesa. A livello comunale, i primi cinque centri per contributo al \(\text{TVaR}_{99,5\%}\) risultano \textbf{Firenze} (\(1,89\text{ Mld €}\)), \textbf{Genova} (\(1,41\text{ Mld €}\)), \textbf{Roma} (\(1,08\text{ Mld €}\)), \textbf{Rimini} (\(1,04\text{ Mld €}\)) e \textbf{Venezia} (\(0,97\text{ Mld €}\)).
+\item
+  \textbf{Effetto di dispersione spaziale (\(\text{TCI} = 0,77\)):} il macro-bacino padano \texttt{215001} (785 comuni, \(221,8\text{ Mld €}\) di esposizione) presenta la quarta AAL nazionale, ma scende al settimo posto per capitale di coda perché la vasta estensione territoriale attenua la sincronia delle piene simultanee.
+\end{itemize}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 3 --- Concentrazione di coda per bacino (Euler/TCI)}]{figures/fig3_basin_euler_concentration.png}}
+\caption{Figura 3 --- Concentrazione di coda per bacino (Euler/TCI)}
+\end{figure}
+
+\textbf{Figura 3.} \emph{(a)} Top 12 bacini HydroBASINS per contributo marginale di Euler al \(\text{TVaR}_{99,5\%}\) (barre blu, Mld €) confrontato con la quota di esposizione (rombi arancioni, asse superiore, \%): l'Arno \texttt{215008} e l'Alto Po \texttt{214061} sovrastano la propria quota di esposizione, il Padano \texttt{215001} la sottosta. \emph{(b)} Scatter quota AAL\% vs quota \(\text{TVaR}_{99,5\%}\)\% con bisettrice \(\text{TCI}=1\): i bacini sopra la diagonale (TCI \textgreater{} 1, etichettati) sono penalizzati da una tariffazione basata sulla sola AAL. Fonte: \texttt{output\_national/euler\_allocation\_bacini\_empirica.csv}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{5. Stress Test Non-Stazionario e Rischio Compound}\label{stress-test-non-stazionario-e-rischio-compound}
+
+I modelli attuariali standard assumono che la distribuzione storica delle portate fluviali rimanga invariata nel tempo (\emph{stazionarietà}). Il modulo climatico rimuove questa ipotesi agendo su due canali fisici: l'incremento della frequenza di accadimento degli eventi estremi (\(\lambda_{\text{freq}}\)) e l'amplificazione della severità idraulica tramite uno shock composto (\emph{compound}). In particolare, un'anomalia negativa dell'indice di precipitazione standardizzato (\(\Delta \text{SPI} < 0\), corrispondente a periodi di siccità antecedente) riduce la capacità di infiltrazione del suolo (\(\beta_{\text{suolo}}\)), incrementando il coefficiente di deflusso superficiale quando sopraggiungono precipitazioni intense.
+
+Tutti i parametri climatici sono classificati per natura epistemica (cfr. \texttt{docs/model-risk-provenance.md}): non sono valori osservati, ma \textbf{scenario assumptions} imposti dal framework CMIP6/IPCC o assunzioni di calibrazione:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Parametro
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Valore
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Natura epistemica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Origine
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\lambda_{\text{freq}}\) SSP2-4.5 / SSP5-8.5 & 1,60 / 2,40 & scenario imposto & CMIP6/IPCC via WRI Aqueduct 4.0 (rielaborato) \\
+\(\Delta\text{SPI}\) SSP2-4.5 / SSP5-8.5 & −0,35 / −0,70 & scenario imposto & CMIP6/IPCC via Aqueduct 4.0 \\
+\(\tau_{\text{SPI}}\) (soglia compound) & 1,50 & assunto di modello & soglia siccità severa \\
+\(\beta_{\text{suolo}}\) & 0,25 (0,15 sabbie -- 0,35 argille/urbano) & calibrato su letteratura idrologica + assunto & elasticità deflusso--umidità suolo \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Scenario Climatico
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+AAL Nazionale (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta\) AAL vs.~Baseline
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PML \(\text{VaR}_{99,5\%}\) (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta \text{VaR}_{99,5\%}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\text{TVaR}_{99,5\%}\) (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta \text{TVaR}_{99,5\%}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1. Baseline Stazionario} & 2,43 & --- & 37,69 & --- & 52,33 & --- \\
+\textbf{2. SSP2-4.5 Solo Non-Stazionario} & 3,88 & +59,4\% & 45,66 & +21,2\% & 60,19 & +15,0\% \\
+\textbf{3. SSP2-4.5 Non-Stazionario + Compound} & 3,94 & +62,0\% & 46,72 & +24,0\% & 61,37 & +17,3\% \\
+\textbf{4. SSP5-8.5 Non-Stazionario + Compound} & \textbf{5,97} & \textbf{+145,5\%} & \textbf{54,99} & \textbf{+45,9\%} & \textbf{69,62} & \textbf{+33,0\%} \\
+\end{longtable}
+}
+
+L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario \textbf{SSP5-8.5 + Compound}, la perdita attesa annua aumenta di quasi due volte e mezza (\(+145,5\%\), da \(2,43\text{ Mld €}\) a \(5,97\text{ Mld €}\)) e il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) sale di \textbf{\(17,30\text{ Mld €}\)} (\(+45,9\%\)).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 4 --- Tornado sensitività del VaR 99,5\%}]{figures/fig4_tornado_sensitivity.png}}
+\caption{Figura 4 --- Tornado sensitività del VaR 99,5\%}
+\end{figure}
+
+\textbf{Figura 4.} Tornado degli scostamenti del \(\text{VaR}_{99,5\%}\) nazionale rispetto alla baseline empirica (\(37{,}50\text{ Mld \u20ac}\), linea verticale allo 0\%): in positivo gli scenari climatici (SSP5-8.5 + compound +41,1\%, pari a \(+15{,}4\text{ Mld \u20ac}\), secondo \texttt{stress\_test\_compound.csv} a 30.000 simulazioni) e l'eterogeneità intra-comunale log-normale CV = 2,0 (+6,5\%, da \texttt{sensitivity\_eterogeneita\_cv.csv}); in negativo il \emph{model risk} della copula Gaussiana (\(\lambda_U = 0\), −46,0\%, da \texttt{sensitivity\_copula\_t\_vs\_gaussiana.csv} a 20.000 simulazioni CRN) e la proxy uniforme 450k €/UL (−2,4\% vs calibrazione empirica ISTAT+OMI+Catasto, da \texttt{confronto\_esposizione.csv}). La coda è governata dalla struttura di dipendenza e dal clima, non dalla media dell'esposizione.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{6. Architettura di Risk Layering Pubblico-Privato (PPP)}\label{architettura-di-risk-layering-pubblico-privato-ppp}
+
+Per valutare la sostenibilità finanziaria dello schema CatNat nazionale, la distribuzione simulata delle perdite è stata scomposta su una struttura a tre livelli calibrata su scala macroeconomica: una \textbf{ritenzione aggregata delle imprese} (franchigie e scoperti) fissata a \(2,00\text{ Mld €}\), una \textbf{capacità assicurativa e riassicurativa privata (Cat XL)} pari a \(15,00\text{ Mld €}\) in eccesso a \(2,00\text{ Mld €}\), e un \textbf{backstop pubblico (Stato / SACE)} per le perdite catastrofali eccedenti \(17,00\text{ Mld €}\).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layer di Trasferimento del Rischio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Intervallo di Perdita (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+AAL Assorbita (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quota AAL
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\text{VaR}_{99,5\%}\) Assorbito (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quota \(\text{VaR}_{99,5\%}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1. Ritenzione Imprese} & \(0,00 \text{ – } 2,00\) & 0,865 & 35,81\% & 2,00 & 5,33\% \\
+\textbf{2. Mercato Privato (Cat XL)} & \(2,00 \text{ – } 17,00\) & 1,228 & 50,81\% & 15,00 & 39,97\% \\
+\textbf{3. Backstop Pubblico (Stato)} & \(> 17,00\) & 0,323 & 13,38\% & \textbf{20,52} & \textbf{54,70\%} \\
+\textbf{Totale Sistema Nazionale} & \textbf{Intera distribuzione} & \textbf{2,416} & \textbf{100,00\%} & \textbf{37,52} & \textbf{100,00\%} \\
+\end{longtable}
+}
+
+I numeri evidenziano una netta asimmetria funzionale tra frequenza e coda:
+
+\begin{itemize}
+\tightlist
+\item
+  Il \textbf{settore privato} (imprese tramite ritenzione e assicuratori/riassicuratori tramite layer Cat XL) assorbe l'\textbf{86,62\%} della perdita attesa annua (\(2,093\text{ Mld €}\) su \(2,416\text{ Mld €}\)), gestendo in modo efficiente la sinistralità ordinaria e medio-grave.
+\item
+  Il \textbf{backstop pubblico} interviene solo per il \textbf{13,38\%} della perdita attesa (\(323,2\text{ Mln €}\)), ma assorbe il \textbf{54,70\%} (\(20,52\text{ Mld €}\)) dello shock estremo al 99,5° percentile. Senza una garanzia pubblica di ultima istanza sulle code estreme, l'immobilizzo di capitale privato necessario per coprire l'intero SCR nazionale risulterebbe economicamente proibitivo.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{7. Limiti Metodologici, Dati e Perimetro Professionale}\label{limiti-metodologici-dati-e-perimetro-professionale}
+
+Una valutazione quantitativa rigorosa richiede di esplicitare con chiarezza sia i confini tecnici del modello sia il perimetro regolamentare e deontologico entro cui l'analisi si colloca.
+
+\subsection{7.1 Limiti dei Dati e Ipotesi Semplificatrici}\label{limiti-dei-dati-e-ipotesi-semplificatrici}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Omogeneità della proxy economica:} l'esposizione comunale è stimata applicando un valore medio uniforme di \(450.000\text{ €}\) per unità locale censita. Nei portafogli reali, la distribuzione del valore tra grandi impianti industriali, PMI e micro-imprese presenta una forte asimmetria destra (coda paretiana) e una diversa vulnerabilità settoriale (ATECO) tra fabbricati, macchinari e merci.
+\item
+  \textbf{Assenza di condizioni contrattuali micro-assicurative:} le simulazioni nazionali stimano la perdita lorda al suolo (\emph{ground-up loss}) prima dell'applicazione di sottolimiti per sinistro, franchigie percentuali per polizza, clausole di coassicurazione e limiti aggregati di indennizzo previsti dalla normativa CatNat.
+\item
+  \textbf{Aggregazione spaziale tramite centroidi comunali:} l'associazione tra comuni e bacini HydroBASINS (\texttt{pfaf\_id}) avviene tramite il centroide geometrico del confine amministrativo. Nei comuni costieri o lagunari complessi (es. Venezia, \texttt{027042}), il centroide può cadere marginalmente al di fuori del poligono idrografico terrestre: il modulo \texttt{national\_etl.py} applica un criterio di prossimità (\emph{nearest-basin fallback} entro \(0,25^\circ\)) per garantire la copertura completa del territorio.
+\item
+  \textbf{Calibrazione parametrica del moltiplicatore \emph{compound}:} l'elasticità del deflusso rispetto al deficit di umidità del suolo (\(\beta_{\text{suolo}}\)) è calibrata su letteratura idrologica e testata in analisi di sensitività, ma richiede una validazione empirica su serie storiche di sinistri liquidati per singola area pedologica.
+\end{itemize}
+
+\subsection{7.2 Perimetro Professionale e Riserve di Legge}\label{perimetro-professionale-e-riserve-di-legge}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Distinzione tra ricerca quantitativa e atti riservati:} ai sensi della Legge 9 febbraio 1942, n.~194 e della normativa di vigilanza assicurativa (Codice delle Assicurazioni Private e regime Solvency II), l'assunzione della responsabilità della Funzione Attuariale, la certificazione delle riserve tecniche, il parere sulla politica di sottoscrizione e sugli accordi di riassicurazione, nonché la validazione dei modelli interni regolamentari sono \textbf{prerogative esclusive degli attuari iscritti all'Albo Professionale (Sezione A)}.
+\item
+  \textbf{Finalità del presente studio:} elaborato dall'autore in qualità di \emph{Dottore in Scienze Statistiche ed Attuariali (LM-83)} e ricercatore indipendente di metodi quantitativi per la gestione del rischio, questo paper ha natura esclusivamente scientifica, metodologica e di \emph{policy analysis}. Ogni impiego operativo dei modelli o del codice sorgente associato in ambito assicurativo, riassicurativo o finanziario richiede la preventiva validazione e sottoscrizione da parte di un attuario abilitato e degli organi di controllo competenti.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{7.3 Model Risk e Provenance dei Parametri}\label{model-risk-e-provenance-dei-parametri}
+
+In linea con la distinzione epistemica della Sezione 1, ogni parametro del modello è tracciato in \href{model-risk-provenance.md}{\texttt{docs/model-risk-provenance.md}} (CSV: \texttt{output\_national/parameter\_provenance\_matrix.csv}) con fonte, natura epistemica (osservato / stimato / calibrato / assunto / scenario imposto), metodo di stima e sensitivity di riferimento. Le principali sensitività quantitative committate sono:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{coda EP} (\texttt{sensitivity\_coda\_ep.csv}, 20.000 sims, portafoglio empirico): scalando la perdita della regione \(T_r > 400\) di un fattore 0,5--2,0, il VaR 99,5\% varia da \textbf{31,8 a 51,0 Mld €} --- la coda è la principale fonte di model risk del percentile 99,5\%;
+\item
+  \textbf{convergenza Monte Carlo} (\texttt{sensitivity\_mc\_convergence.csv}, benchmark 800 asset): VaR 99,5\% stabile entro ±1\% da 20.000 a 200.000 simulazioni (a 100k: 500 scenari in coda);
+\item
+  \textbf{copula} (\texttt{sensitivity\_copula\_t\_vs\_gaussiana.csv}, CRN): nel framework specificato il confronto \(t_5\) vs Gaussiana quantifica la sensitivity del capitale alla dipendenza di coda (−45\% sul VaR 99,5\%);
+\item
+  \textbf{esposizione} (\texttt{exposure\_sensitivity}, \texttt{sensitivity\_eterogeneita\_cv.csv}, \texttt{confronto\_esposizione.csv}): griglia 250k--650k €/UL e CV 0--2 quantificano l'impatto del valore unitario assunto (450k €/UL) e dell'eterogeneità intra-comunale.
+\end{itemize}
+
+\subsubsection{7.3.1 Decomposizione unificata del model risk sul VaR 99,5\%}\label{decomposizione-unificata-del-model-risk-sul-var-995}
+
+\texttt{water\_risk/model\_risk\_decomposition.py} (\texttt{python\ -m\ water\_risk.model\_risk\_decomposition}) compone le sei dimensioni di incertezza in \texttt{output\_national/model\_risk\_decomposition.csv}. Ogni riga riporta l'intervallo \([\min(\text{VaR}_{99,5\%}), \max(\text{VaR}_{99,5\%})]\), il file sorgente e lo \textbf{spread relativo rispetto al baseline} (\texttt{relative\_spread\_pct\ =\ \textbackslash{}Delta\textbackslash{}text\{VaR\}\_\{99,5\textbackslash{}\%\}\ /\ \textbackslash{}text\{VaR\}\_\{99,5\textbackslash{}\%\}\^{}\{baseline\}\ \textbackslash{}times\ 100}), inteso esclusivamente come ampiezza relativa dello spread --- non come ``quota spiegata'' di model risk, data la non ortogonalità delle dimensioni:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dimensione
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Intervallo VaR 99,5\% (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Δ (Mld €)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+relative\_spread\_pct
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonte
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EP-tail extrapolation (\(T_r > 400\), fattore 0,5×--2,0×) & specification & 31,81 -- 51,03 & 19,22 & \textbf{51,25\%} & \texttt{sensitivity\_coda\_ep.csv} \\
+Climate \& compound (baseline vs SSP5-8.5 + compound) & scenario & 37,50 -- 52,92 & 15,42 & \textbf{41,12\%} & \texttt{stress\_test\_compound.csv} \\
+Copula tail dependence (\(t_5\) vs Gaussiana, CRN) & dependence & 20,27 -- 36,96 & 16,70 & \textbf{44,52\%} & \texttt{sensitivity\_copula\_t\_vs\_gaussiana.csv} \\
+Eterogeneità intra-comunale CV 0--2 & exposure & 37,33 -- 39,94 & 2,62 & \textbf{6,98\%} & \texttt{sensitivity\_eterogeneita\_cv.csv} \\
+Calibrazione macro esposizione (proxy 2.247,4 vs empirica 2.248,3 Mld €) & exposure & 36,60 -- 37,50 & 0,90 & \textbf{2,40\%} & \texttt{confronto\_esposizione.csv} \\
+Varianza di campionamento MC (banda ±0,9\% da 20k--200k sims su benchmark, riproporzionata al nazionale) & numerical & 37,17 -- 37,83 & 0,66 & \textbf{1,77\%} & \texttt{sensitivity\_mc\_convergence.csv} \\
+\end{longtable}
+}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 5 --- Model risk decomposition del VaR 99,5\%}]{figures/fig5_model_risk_decomposition.png}}
+\caption{Figura 5 --- Model risk decomposition del VaR 99,5\%}
+\end{figure}
+
+\textbf{Figura 5.} Range-interval plot delle sei dimensioni: segmento \([\min, \max]\) del VaR 99,5\% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello \texttt{relative\_spread\_pct} e colorazione per \texttt{uncertainty\_type}. La banda numerica (1,77\% a scala nazionale, riproporzionando la stabilità ±0,9\% osservata sul benchmark 800 asset da 20k a 200k simulazioni) resta oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di \textbf{specifica} (coda EP), \textbf{dipendenza} (copula) e \textbf{scenario} (clima), non di campionamento.
+
+Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Invarianza aggregata ≠ invarianza del rischio di coda:} proxy uniforme (2.247,4 Mld €) e calibrazione empirica (2.248,3 Mld €) hanno esposizione aggregata quasi identica, ma \emph{stessa esposizione aggregata} \(\not\Rightarrow\) \emph{stessa distribuzione del rischio}: l'eterogeneità intra-comunale (CV) e la concentrazione geografica spostano la massa di rischio nella coda (VaR 36,60 → 37,50 Mld €; TCI dei bacini fino a 1,36).
+\item
+  \textbf{Il valore di 37,50 Mld € rappresenta una stima baseline model-implied, non una stima puntuale esente da incertezza di modello}: con la sola coda EP a fattore 0,5×--2,0× l'intervallo plausibile copre 31,8--51,0 Mld €.
+\end{itemize}
+
+I parametri climatici (\(\lambda\), \(\Delta\text{SPI}\), \(\beta\), \(\tau\)) sono classificati nella matrice di provenance come \textbf{IPCC/Aqueduct-informed scenario parameterization} (Livello 1: scenario parametrico stilizzato informato dalla letteratura IPCC AR6 e da WRI Aqueduct 4.0, non estratto direttamente da output GCM/RCM; Livello 2 futuro: ingestione diretta CMIP6/EURO-CORDEX con downscaling e bias correction).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{8. Benchmark Tariffario GLM (Legge 213/2023 e D.M. 18/2025)}\label{benchmark-tariffario-glm-legge-2132023-e-d.m.-182025}
+
+Per tradurre il rischio misurato in \textbf{premio puro atteso} a livello comunale, il repository include \texttt{water\_risk/glm\_pricing.py} con un benchmark attuariale GLM conforme al quadro CatNat obbligatoria (L. 213/2023, D.M. 18/2025):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{(a) GLM Tweedie} (var\_power = 1.55, link log, offset = log exposure) sull'intero portafoglio nazionale: modello frequency-severity continuo per l'AAL attesa;
+\item
+  \textbf{(b) Two-Part Hurdle}: Logit per \(\mathbb{P}(\text{AAL} > 0)\) + Gamma (link log, ponderata per esposizione) sui soli comuni con perdita attesa positiva;
+\item
+  diagnostiche: tabella delle relatività \(\exp(\hat{\beta})\) con IC 95\% e p-value, devianza spiegata \(D^2\), dispersione \(\hat{\phi}\), indice di Gini sulla curva di Lorenz ponderata per l'esposizione.
+\end{itemize}
+
+Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comuni): \(D^2 = 0{,}584\), \(\hat{\phi} = 186{,}6\), Gini = 0,690 (forte concentrazione del premio nei comuni P3). Le relatività Tweedie ordinano i fattori di rischio come atteso: \texttt{pct\_p3} relatività 1,067 (IC 95\%: 1,066--1,068, p \textless{} 0,001), \texttt{pct\_p2} 1,031, \texttt{pct\_p1} 1,018, \texttt{gtd\_score} 1,148, mentre \texttt{drr\_score} 0,908 (p = 0,0002) --- la componente cronica agisce da modulatore negativo sulla frequenza alluvionale. Output CSV in \texttt{output\_national/glm\_*.csv}.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 1 --- Relatività GLM e curva di Lorenz}]{figures/fig1_glm_relativities_lorenz.png}}
+\caption{Figura 1 --- Relatività GLM e curva di Lorenz}
+\end{figure}
+
+\textbf{Figura 1.} \emph{(a)} Forest plot delle relatività tariffarie \(\exp(\hat{\beta})\) del GLM Tweedie con intervalli di confidenza al 95\% e linea di parità a 1,00: le quote ISPRA P3/P2/P1 e il GTD di Aqueduct hanno relatività \textgreater{} 1 (rischio acuto), il DRR \textless{} 1 (modulatore cronico). \emph{(b)} Curva di Lorenz del premio puro previsto, ponderata per l'esposizione empirica: l'area tra la curva e la diagonale dà Gini = 0,690, con \(D^2 = 0{,}584\) --- la disuguaglianza del premio puro è concentrata in una coda ristretta di comuni ad alta pericolosità. Fonte: \texttt{output\_national/glm\_tweedie\_relativita.csv}, \texttt{output\_national/glm\_diagnostiche.csv}, Parquet nazionale.
+
+\subsection{8.1 Confronto esposizione: proxy 450k €/UL vs empirica (dati reali)}\label{confronto-esposizione-proxy-450k-ul-vs-empirica-dati-reali}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Metrica & Baseline 450k €/UL & Empirica ISTAT/OMI/Catasto \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+AAL nazionale & 2,396 Mld € & 2,429 Mld € \\
+VaR 99,5\% (100k MC, seed 42) & 36,60 Mld € & 37,50 Mld € \\
+TVaR 99,5\% & 49,86 Mld € & 50,86 Mld € \\
+Convergenza AAL MC vs analitica & −0,87\% & −0,88\% \\
+\end{longtable}
+}
+
+La calibrazione empirica alza il capitale di coda del +2,5\% senza muovere l'AAL: l'eterogeneità settoriale (ATECO) e territoriale (OMI) pesa quasi solo sulla coda, non sulla media. Dettaglio in \texttt{output\_national/confronto\_esposizione.csv}.
+
+\section{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}\label{appendice-a-riproducibilituxe0-e-verifica-continua-portafoglio-sintetico-ci}
+
+Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un \textbf{portafoglio benchmark sintetico} deterministico (\(800\) asset artificiali distribuiti su \(15\) bacini, \(100.000\) estrazioni Monte Carlo, \texttt{seed\ =\ 42}). Su tale fixture di controllo il motore verifica automaticamente in \emph{Continuous Integration} (72 test unitari e di integrazione):
+
+\begin{itemize}
+\tightlist
+\item
+  la convergenza tra AAL analitica (\(90,45\text{ Mln €}\)) e AAL simulata Monte Carlo (\(90,86\text{ Mln €}\), scarto relativo pari allo \textbf{\(0,46\%\)});
+\item
+  la chiusura esatta dell'allocazione di Euler sul \(\text{TVaR}_{99,5\%}\) (\(1,839\text{ Mld €}\), residuo numerico inferiore a \(10^{-7}\text{ €}\));
+\item
+  la riproducibilità end-to-end tramite il notebook interattivo \texttt{notebooks/00\_reproduce\_paper.ipynb}.
+\end{itemize}
+
+\end{document}

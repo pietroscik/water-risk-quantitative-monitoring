@@ -137,6 +137,22 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 - [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
 - [`docs/model-risk-provenance.md`](docs/model-risk-provenance.md) — **Model Risk & Parameter Provenance Matrix**: ogni parametro collegato a fonte → natura epistemica (osservato/stimato/calibrato/assunto/scenario imposto) → metodo → sensitivity → impatto; CSV in `output_national/parameter_provenance_matrix.csv`
 
+### Compilazione PDF del working paper (XeLaTeX)
+
+```bash
+pip install pypandoc-binary          # genera docs/working_paper.tex da docs/working_paper.md
+bash docs/build_pdf.sh                # richiede TeX Live + xelatex -> docs/working_paper.pdf
+```
+
+Su Colab (dove è installato TeX Live):
+
+```python
+import os, subprocess
+os.chdir("/content/water-risk-quantitative-monitoring")
+subprocess.run(["pip", "install", "-q", "pypandoc-binary"], check=True)
+subprocess.run(["bash", "docs/build_pdf.sh"], check=True)   # -> docs/working_paper.pdf
+```
+
 ## 8. Dati reali: distretti pilota (caso studio del paper)
 
 Il paper gira su **dati pubblici, open e verificabili** oltre che sul benchmark sintetico:

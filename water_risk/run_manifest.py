@@ -22,6 +22,10 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "output_national"
 RUN_ID = "canonical_national_empirical_v1"
+# Commit del CODICE che ha generato gli output canonici (output_national/*.csv),
+# determinato da `git log --follow` su confronto_esposizione.csv: NON usare HEAD
+# (la documentazione successiva non rigenera la run).
+CANONICAL_RUN_CODE_COMMIT = "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30"
 
 
 def _sha256(path: Path) -> str:
@@ -50,7 +54,7 @@ def build_run_manifest(output_dir: Path | str = DEFAULT_OUT) -> dict:
     ssp585 = stress[stress["scenario"].str.contains("SSP585")].iloc[0]
     manifest = {
         "run_id": RUN_ID,
-        "run_code_commit": _git_commit(),  # versione del CODICE che ha prodotto la run
+        "run_code_commit": CANONICAL_RUN_CODE_COMMIT,  # versione del CODICE che ha prodotto la run
         "manifest_note": "run_code_commit = commit del codice usato per generare i risultati; la release documentale e' taggata separatamente (es. v1.0.0).",
         "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
         "data_provenance_sha256": data_hashes,
@@ -83,43 +87,121 @@ def build_run_manifest(output_dir: Path | str = DEFAULT_OUT) -> dict:
     return manifest
 
 
-def build_run_reconciliation(output_dir: Path | str = DEFAULT_OUT) -> pd.DataFrame:
-    """Tabella di riconciliazione di tutte le run/sensitivity citate nel paper.
+def _git_commit_of(path: str) -> str:
+    """Commit che ha touchato per ultimo un file (provenienza reale della run)."""
+    try:
+        return subprocess.run(
+            ["git", "log", "-1", "--format=%H", "--", path],
+            capture_output=True, text=True, cwd=REPO_ROOT,
+        ).stdout.strip() or "unknown"
+    except Exception:
+        return "unknown"
 
-    Ogni tabella/figura del working paper e' riconducibile a una riga qui:
-    run_id, commit del codice, n_sim, seed, baseline e KPI di riferimento.
-    """
+
+def _dep_versions() -> dict:
+    import importlib.metadata as md
+    out = {}
+    for pkg in ("numpy", "pandas", "scipy", "statsmodels", "pyyaml"):
+        try:
+            out[pkg] = md.version(pkg)
+        except Exception:
+            out[pkg] = "n/a"
+    return out
+
+
+# Specifiche delle run: i KPI vengono letti dai CSV (mai inserted a mano).
+RUN_SPECS = [
+    {"run_id": "canonical_national_empirical_v1", "uso": "KPI canonici del paper",
+     "n_sim": 100000, "seed": 42, "fonte": "output_national/confronto_esposizione.csv",
+     "kpi": {"baseline_var995_eur": ("confronto_esposizione.csv", "VaR99.5_EUR", "empirica_ISTAT_OMI_CATASTO"),
+             "aal_eur": ("confronto_esposizione.csv", "AAL_EUR", "empirica_ISTAT_OMI_CATASTO"),
+             "tvar995_eur": ("confronto_esposizione.csv", "TVaR99.5_EUR", "empirica_ISTAT_OMI_CATASTO")}},
+    {"run_id": "stress_30k", "uso": "Tabella scenari climatici sez. 5",
+     "n_sim": 30000, "seed": 42, "fonte": "output_national/stress_test_compound.csv",
+     "kpi": {"baseline_var995_eur": ("stress_test_compound.csv", 0, "pml_var995_eur"),
+             "aal_eur": ("stress_test_compound.csv", 0, "aal_eur"),
+             "tvar995_eur": ("stress_test_compound.csv", 0, "tvar995_eur")}},
+    {"run_id": "sens_coda_ep_20k", "uso": "Sensitivity coda EP (rif. fattore 1,0)",
+     "n_sim": 20000, "seed": 42, "fonte": "output_national/sensitivity_coda_ep.csv",
+     "kpi": {"baseline_var995_eur": ("sensitivity_coda_ep.csv", "fattore_coda==1.0", "pml_var995_eur")}},
+    {"run_id": "sens_copula_crn_20k", "uso": "Confronto t_5 vs Gaussiana CRN (rif. t_5)",
+     "n_sim": 20000, "seed": 42, "fonte": "output_national/sensitivity_copula_t_vs_gaussiana.csv",
+     "kpi": {"baseline_var995_eur": ("sensitivity_copula_t_vs_gaussiana.csv", "copula==t_copula_df5", "pml_var995_eur")}},
+    {"run_id": "sens_cv_10k", "uso": "Eterogeneita' intra-comunale CV 0-2 (rif. CV=0)",
+     "n_sim": 10000, "seed": 42, "fonte": "output_national/sensitivity_eterogeneita_cv.csv",
+     "kpi": {"baseline_var995_eur": ("sensitivity_eterogeneita_cv.csv", "cv==min", "pml_var995_eur")}},
+    {"run_id": "mc_convergence_nazionale", "uso": "Prima convergenza MC nazionale 10k-30k",
+     "n_sim": "10k-30k", "seed": 42, "fonte": "output_national/sensitivity_mc_convergence_nazionale.csv",
+     "kpi": {}},
+    {"run_id": "benchmark_mc_800asset", "uso": "Convergenza MC benchmark sintetico (NON nazionale)",
+     "n_sim": "20k-200k", "seed": 42, "fonte": "output_national/sensitivity_mc_convergence.csv",
+     "kpi": {}},
+]
+
+
+def _read_kpi(out: Path, spec: dict) -> dict:
+    kpis = {}
+    for key, (fname, rowsel, col) in spec.get("kpi", {}).items():
+        df = pd.read_csv(out / fname)
+        rowsel = str(rowsel)
+        if rowsel.startswith("fattore_coda=="):
+            v = float(df.loc[df["fattore_coda"] == 1.0, col].iloc[0])
+        elif rowsel.startswith("copula=="):
+            v = float(df.loc[df["copula"] == rowsel.split("==")[1], col].iloc[0])
+        elif rowsel == "cv==min":
+            v = float(df.loc[df["cv"] == df["cv"].min(), col].iloc[0])
+        elif rowsel.isdigit():
+            v = float(df.iloc[int(rowsel)][col])
+        else:  # etichetta di indice (es. VaR99.5_EUR in confronto_esposizione.csv)
+            df = df.set_index(df.columns[0])
+            v = float(df.loc[rowsel, col])
+        kpis[key] = v
+    return kpis
+
+
+def write_run_records(output_dir: Path | str = DEFAULT_OUT) -> Path:
+    """Scrive un record JSON immutabile per ogni run in output_national/runs/."""
     out = Path(output_dir)
-    conf = pd.read_csv(out / "confronto_esposizione.csv", index_col=0)
-    stress = pd.read_csv(out / "stress_test_compound.csv")
-    coda = pd.read_csv(out / "sensitivity_coda_ep.csv")
-    copula = pd.read_csv(out / "sensitivity_copula_t_vs_gaussiana.csv")
-    rows = [
-        {"run_id": "canonical_national_empirical_v1", "uso": "KPI canonici del paper (README, abstract, RUN_MANIFEST)",
-         "n_sim": 100000, "seed": 42, "baseline_var995_eur": float(conf.loc["VaR99.5_EUR", "empirica_ISTAT_OMI_CATASTO"]),
-         "aal_eur": float(conf.loc["AAL_EUR", "empirica_ISTAT_OMI_CATASTO"]),
-         "tvar995_eur": float(conf.loc["TVaR99.5_EUR", "empirica_ISTAT_OMI_CATASTO"]),
-         "fonte": "confronto_esposizione.csv / RUN_MANIFEST.json"},
-        {"run_id": "run_illustrativa_sez3.1", "uso": "Tabella sez. 3.1 (convergenza AAL analitica vs MC)",
-         "n_sim": 100000, "seed": 42, "baseline_var995_eur": 37.52e9, "aal_eur": 2.416e9, "tvar995_eur": 51.26e9,
-         "fonte": "working_paper.md sez. 3.1 (nota run)"},
-        {"run_id": "stress_30k", "uso": "Tabella scenari climatici sez. 5 e stress_test_compound.csv",
-         "n_sim": 30000, "seed": 42, "baseline_var995_eur": float(stress.iloc[0]["pml_var995_eur"]),
-         "aal_eur": float(stress.iloc[0]["aal_eur"]), "tvar995_eur": float(stress.iloc[0]["tvar995_eur"]),
-         "fonte": "stress_test_compound.csv"},
-        {"run_id": "sens_coda_ep_20k", "uso": "Sensitivity coda EP (fattore 0,5-2,0), rif. fattore 1,0",
-         "n_sim": 20000, "seed": 42, "baseline_var995_eur": float(coda.loc[coda["fattore_coda"] == 1.0, "pml_var995_eur"].iloc[0]),
-         "aal_eur": float("nan"), "tvar995_eur": float("nan"), "fonte": "sensitivity_coda_ep.csv"},
-        {"run_id": "sens_copula_crn_20k", "uso": "Confronto t_5 vs Gaussiana (CRN), rif. t_5",
-         "n_sim": 20000, "seed": 42, "baseline_var995_eur": float(copula.loc[copula["copula"] == "t_copula_df5", "pml_var995_eur"].iloc[0]),
-         "aal_eur": float("nan"), "tvar995_eur": float("nan"), "fonte": "sensitivity_copula_t_vs_gaussiana.csv"},
-        {"run_id": "sens_cv_10k", "uso": "Eterogeneita' intra-comunale CV 0-2, rif. CV=0",
-         "n_sim": 10000, "seed": 42, "baseline_var995_eur": float("nan"), "aal_eur": float("nan"), "tvar995_eur": float("nan"),
-         "fonte": "sensitivity_eterogeneita_cv.csv"},
-        {"run_id": "benchmark_mc_800asset", "uso": "Convergenza MC su benchmark sintetico (NON scala nazionale)",
-         "n_sim": "20k-200k", "seed": 42, "baseline_var995_eur": float("nan"), "aal_eur": float("nan"), "tvar995_eur": float("nan"),
-         "fonte": "sensitivity_mc_convergence.csv"},
-    ]
+    runs_dir = out / "runs"
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    data_sha = _sha256(REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet")
+    for spec in RUN_SPECS:
+        rec = {
+            "run_id": spec["run_id"],
+            "uso": spec["uso"],
+            "code_commit": _git_commit_of(spec["fonte"]),
+            "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
+            "data_sha256": data_sha,
+            "seed": spec["seed"],
+            "n_sim": spec["n_sim"],
+            "kpi": _read_kpi(out, spec),
+            "fonte": spec["fonte"],
+            "dependency_versions": _dep_versions(),
+        }
+        (runs_dir / f"{spec['run_id']}.json").write_text(
+            json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
+    return runs_dir
+
+
+def build_run_reconciliation(output_dir: Path | str = DEFAULT_OUT) -> pd.DataFrame:
+    """Tabella di riconciliazione generata dai record JSON in runs/ (non da metadati manuali)."""
+    out = Path(output_dir)
+    runs_dir = out / "runs"
+    rows = []
+    for rec_path in sorted(runs_dir.glob("*.json")):
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        kpi = rec.get("kpi", {})
+        rows.append({
+            "run_id": rec["run_id"],
+            "uso": rec.get("uso", ""),
+            "code_commit": rec.get("code_commit", ""),
+            "n_sim": rec.get("n_sim"),
+            "seed": rec.get("seed"),
+            "baseline_var995_eur": kpi.get("baseline_var995_eur", float("nan")),
+            "aal_eur": kpi.get("aal_eur", float("nan")),
+            "tvar995_eur": kpi.get("tvar995_eur", float("nan")),
+            "fonte": rec.get("fonte", ""),
+        })
     return pd.DataFrame(rows)
 
 
@@ -130,6 +212,7 @@ def main(argv: list[str] | None = None) -> Path:
     manifest = build_run_manifest(args.output_dir)
     path = args.output_dir / "RUN_MANIFEST.json"
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_run_records(args.output_dir)
     rec = build_run_reconciliation(args.output_dir)
     rec_path = args.output_dir / "run_reconciliation.csv"
     rec.to_csv(rec_path, index=False)

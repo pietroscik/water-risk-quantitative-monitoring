@@ -22,6 +22,19 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def write_output_hashes(output_dir: Path | str = REPO_ROOT / "output_national") -> Path:
+    """Registra gli SHA-256 di tutti i CSV/output in output_national/OUTPUT_SHA256.json."""
+    out = Path(output_dir)
+    hashes = {}
+    for f in sorted(out.rglob("*.csv")) + sorted(out.rglob("*.json")):
+        if f.name == "OUTPUT_SHA256.json":
+            continue
+        hashes[str(f.relative_to(out))] = _sha256(f)
+    path = out / "OUTPUT_SHA256.json"
+    path.write_text(json.dumps({"files": hashes}, indent=1), encoding="utf-8")
+    return path
+
+
 def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
     """Ritorna la lista dei problemi (vuota = tutto integro)."""
     out = Path(output_dir)
@@ -64,13 +77,43 @@ def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
     else:
         problems.append("RUN_MANIFEST.json mancante")
 
+    # hash di tutti gli output committati
+    out_hashes = out / "OUTPUT_SHA256.json"
+    if out_hashes.exists():
+        expected = json.loads(out_hashes.read_text(encoding="utf-8"))["files"]
+        for rel, sha in expected.items():
+            f = out / rel
+            if not f.exists():
+                problems.append(f"output mancante: {rel}")
+            elif _sha256(f) != sha:
+                problems.append(f"SHA-256 output mismatch: {rel}")
+    else:
+        problems.append("OUTPUT_SHA256.json mancante (eseguire --write-hashes)")
+
+    # coerenza stress-test vs manifest e riconciliazione
+    if manifest_path.exists():
+        stress = pd.read_csv(out / "stress_test_compound.csv")
+        ssp = float(stress[stress["scenario"].str.contains("SSP585")].iloc[0]["pml_var995_eur"])
+        if abs(manifest["results"]["SSP585_compound"]["VaR99.5_EUR"] - ssp) > 1.0:
+            problems.append("KPI SSP5-8.5: manifest vs stress_test_compound.csv incoerenti")
+    rec = out / "run_reconciliation.csv"
+    if rec.exists() and manifest_path.exists():
+        df = pd.read_csv(rec)
+        if "canonical_national_empirical_v1" not in set(df["run_id"]):
+            problems.append("run_reconciliation.csv senza la run canonica")
     return problems
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verifica integrita' dati e KPI vs manifest")
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output_national")
+    parser.add_argument("--write-hashes", action="store_true",
+                        help="rigenera OUTPUT_SHA256.json invece di verificare")
     args = parser.parse_args(argv)
+    if args.write_hashes:
+        p = write_output_hashes(args.output_dir)
+        print(f"hash output registrati: {p}")
+        return 0
     problems = verify(args.output_dir)
     if problems:
         print("INTEGRITA' FALLITA:")

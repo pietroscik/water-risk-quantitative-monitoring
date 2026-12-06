@@ -1,0 +1,29 @@
+{
+ "files": {
+  "confronto_esposizione.csv": "697d7476087d45ad6a1f29f659642e2121ab140cb1651c7c756847808f3b3bf0",
+  "curva_ep_aggregata_baseline.csv": "81e070c450b2f8fcdf00f79af4e393000e25ed4691eb925810ad3be7b01872a2",
+  "curva_ep_aggregata_empirica.csv": "4504c9ab42d866020be1cdf2365b62906e6896acd86c9cf3d063da990922731a",
+  "euler_allocation_bacini_empirica.csv": "3507133bfe60d8cc393abbefdb37f7524b36b6922471357c0b30b1e7043a5d0b",
+  "glm_diagnostiche.csv": "81cf38904e3b68f1c9314a7ebf163830bcfe5bcc1cf7ef3423238c41e4e3d39d",
+  "glm_tweedie_relativita.csv": "58bb637713ad78417aa7ca607ba9ceef712cd7bcc287964f53ef5ef1e9dcd344",
+  "model_risk_decomposition.csv": "044069a9bafeabccde0402929cf60e92304e27ffb99fec7fcdc386817d63f190",
+  "parameter_provenance_matrix.csv": "3b6b77c9e4f3f4900c808b3b4478009f448f1b9645022e1c35d7b66e47e70bbe",
+  "risk_layering_ppp.csv": "77ba2f8f837140fe16ba5411c8d7b690d9bd009ab652c6b865c4dae371d86831",
+  "run_reconciliation.csv": "def3ef3881bab0d3de0c959234caf5dfad4fc925ca742569a941008e4c940890",
+  "sensitivity_coda_ep.csv": "7d8eb3a30492e91f42a494937a7058c8e18c059deb1f69840cb91d9ffce53968",
+  "sensitivity_copula_t_vs_gaussiana.csv": "4c8740191cddc187ba3d1fa47a25a94884d0e07706da8b7adbd3b042f7dadde1",
+  "sensitivity_eterogeneita_cv.csv": "a35d732e12fa3a67b74b23497709952568031939670bab1b635feda76e8f9b91",
+  "sensitivity_mc_convergence.csv": "8354449fa74ce5fcc68b725d3109231f55e91be2490bcd984298eb34cb1f5484",
+  "sensitivity_mc_convergence_nazionale.csv": "ee6cac8d60d4c7a365d94b8310cb6f4d237ced929608b2427fa039e6f6483c6e",
+  "sensitivity_mc_replicate_nazionale.csv": "b403ba76f876817f06e1845e9daa0587bd6fcaaab033867e9b45b40abc84bf3d",
+  "stress_test_compound.csv": "48f93d3962292770a17bd7077ee077fc187ae951c1de2c57965f6302c8a8daf3",
+  "RUN_MANIFEST.json": "8b59c659cbd5ce735b71ee7bb43ebf328393c7bb5dad7142d97d37fb4012b54a",
+  "runs/benchmark_mc_800asset.json": "262eacd01c7c622f8dace9e1f2dc9bcba4ef04a17598cb1110832a2c0a0c7492",
+  "runs/canonical_national_empirical_v1.json": "d5547b0af769227eaaf3382c8b3626692f1d7c121a6d04f19a7981278e51cca1",
+  "runs/mc_convergence_nazionale.json": "0de0b96c59be7f7f966c2fb2391be2534a388d91eeb63a97e21ee8857b83b4b3",
+  "runs/sens_coda_ep_20k.json": "119ba6de9ec2fda3dca59c8ea4aa9bf376fe8dd476c73177f852c0961a534a26",
+  "runs/sens_copula_crn_20k.json": "80e70c4b12b61b5ffa9436d5a586e5f0d49939cb62745208dee3cf1ccbc3d4a3",
+  "runs/sens_cv_10k.json": "c6392235a8893a00a036412bee013694c7044f425c7078dec269e89c1d69720b",
+  "runs/stress_30k.json": "bd26dfa72f1e1d9cb241c8f6b71825ab3927baa1fdc484704e7ed51d9e9f276c"
+ }
+}

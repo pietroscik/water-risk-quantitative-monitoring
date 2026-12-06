@@ -1,6 +1,6 @@
 {
   "run_id": "canonical_national_empirical_v1",
-  "run_code_commit": "bdf27a216735ec22731d818e7eea6e57acdd6f65",
+  "run_code_commit": "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30",
   "manifest_note": "run_code_commit = commit del codice usato per generare i risultati; la release documentale e' taggata separatamente (es. v1.0.0).",
   "config_sha256": "c25dd4916232f8945222d089186345453e1db347bf418e11897f47eab58451c9",
   "data_provenance_sha256": {
@@ -11,38 +11,50 @@
       "national_municipal_base_parquet": {
         "filename": "italy_municipal_water_risk.parquet",
         "source": "Dataset nazionale base (7.516 comuni, 44 bacini HydroBASINS: ISPRA IdroGEO + WRI Aqueduct 4.0 + ISTAT)",
-        "size_bytes": 210302,
-        "sha256": "d446109930e56bc8f9cefbd27723e659589a3b81a273d182335949ecf30515dc"
+        "size_bytes": 392225,
+        "sha256": "3340ce5ce8d6b9b568675d6252a8aeb00bb539d2f1a5d649f3ce43b9fd8bafe1",
+        "in_repo": true,
+        "path": "data/national/italy_municipal_water_risk.parquet"
       },
       "omi_2026_1_full_raw": {
         "filename": "QI_20261_VALORI.csv",
         "source": "Agenzia delle Entrate – OMI Semestre 2026/1 (file completo originale)",
         "size_bytes": 18305238,
-        "sha256": "e63a6a7ce9b06e9182cea49d336b142985e63598abbbc6f258288dfc568e2ff0"
+        "sha256": "e63a6a7ce9b06e9182cea49d336b142985e63598abbbc6f258288dfc568e2ff0",
+        "in_repo": false,
+        "nota": "file raw non committato (dimensione elevata); la versione slim e' in data/external/"
       },
       "omi_2026_1_slim_repo": {
         "filename": "QI_20261_VALORI_slim.csv",
         "source": "Agenzia delle Entrate – OMI Semestre 2026/1 (estratto colonne quotazioni per riproducibilità Git)",
         "size_bytes": 5423017,
-        "sha256": "b656be00d89133cff29dd0691ce14f2795bc9112905ef7e8e7aab6209b2cdcd5"
+        "sha256": "b656be00d89133cff29dd0691ce14f2795bc9112905ef7e8e7aab6209b2cdcd5",
+        "in_repo": true,
+        "path": "data/external/QI_20261_VALORI_slim.csv"
       },
       "catasto_stock_2025": {
         "filename": "Tabelle2025.zip",
         "source": "Agenzia delle Entrate – Statistiche Catastali 2025 (Gruppi A-F)",
         "size_bytes": 139854,
-        "sha256": "f10f9a14688bbab1ce9824bd3be04188031d4bf18309f4b9b4a94f7d047fe187"
+        "sha256": "f10f9a14688bbab1ce9824bd3be04188031d4bf18309f4b9b4a94f7d047fe187",
+        "in_repo": true,
+        "path": "data/external/Tabelle2025.zip"
       },
       "istat_asia_territorio_2024": {
         "filename": "asia_istat_api_2024_183_285_DF_DICA_ASIAULP_2.csv",
         "source": "ISTAT SDMX API – Registro ASIA Unità Locali 2024 (Territorio x ATECO)",
         "size_bytes": 447076,
-        "sha256": "1fa48993f99a2397b6db5589fda205f9d04d0a7bbc7944cbf5b67a8f59cf9531"
+        "sha256": "1fa48993f99a2397b6db5589fda205f9d04d0a7bbc7944cbf5b67a8f59cf9531",
+        "in_repo": true,
+        "path": "data/external/asia_istat_api_2024_183_285_DF_DICA_ASIAULP_2.csv"
       },
       "istat_asia_dimensione_2024": {
         "filename": "asia_istat_api_2024_183_285_DF_DICA_ASIAULP_1.csv",
         "source": "ISTAT SDMX API – Registro ASIA Unità Locali 2024 (Classe addetti x ATECO)",
         "size_bytes": 176266,
-        "sha256": "71910035f173b33e04a24f2c1c58e1b59110c6044a8d1e93cdcf5409637fa9f1"
+        "sha256": "71910035f173b33e04a24f2c1c58e1b59110c6044a8d1e93cdcf5409637fa9f1",
+        "in_repo": true,
+        "path": "data/external/asia_istat_api_2024_183_285_DF_DICA_ASIAULP_1.csv"
       }
     },
     "output": {

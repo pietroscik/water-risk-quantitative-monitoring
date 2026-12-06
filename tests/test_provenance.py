@@ -107,3 +107,45 @@ def test_run_reconciliation_and_integrity():
     assert len(rec) >= 6
     problems = verify()
     assert problems == [], problems
+
+
+def test_reconciliation_from_json_records():
+    import json
+
+    from water_risk.run_manifest import build_run_reconciliation, write_run_records
+
+    write_run_records()
+    rec = build_run_reconciliation()
+    row = rec[rec["run_id"] == "canonical_national_empirical_v1"].iloc[0]
+    assert str(row["code_commit"]).startswith("6dd471e")  # commit reale della run canonica
+    assert row["baseline_var995_eur"] > 3.7e10
+    for rid in ("stress_30k", "sens_coda_ep_20k", "mc_convergence_nazionale"):
+        assert rid in set(rec["run_id"])
+        rec_path = Path("output_national/runs") / f"{rid}.json"
+        assert rec_path.exists() and json.loads(rec_path.read_text())["code_commit"]
+
+
+def test_verify_integrity_detects_tampering(tmp_path):
+    import shutil
+
+    from water_risk.verify_integrity import verify
+
+    # copia isolata del minimo necessario
+    out = tmp_path / "output_national"
+    shutil.copytree("output_national", out, dirs_exist_ok=True)
+    data = tmp_path / "data" / "national"
+    data.mkdir(parents=True)
+    shutil.copy("data/national/DATA_PROVENANCE.json", data / "DATA_PROVENANCE.json")
+    shutil.copy("data/national/italy_municipal_water_risk.parquet", data / "italy_municipal_water_risk.parquet")
+    shutil.copy("config.yaml", tmp_path / "config.yaml")
+    # tampering: modifica un CSV di output
+    target = out / "confronto_esposizione.csv"
+    target.write_text(target.read_text().replace("2428976487.8", "9999999999.9"))
+    import water_risk.verify_integrity as vi
+    old_root = vi.REPO_ROOT
+    try:
+        vi.REPO_ROOT = tmp_path
+        problems = vi.verify(out)
+    finally:
+        vi.REPO_ROOT = old_root
+    assert problems, "la verifica deve fallire su file manomesso"

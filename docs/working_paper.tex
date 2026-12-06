@@ -314,7 +314,7 @@ Dalla scomposizione emergono tre evidenze strutturali:
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Iper-concentrazione di coda:} i primi \textbf{10 bacini} (su 44) assorbono il \textbf{73,54\%} del \(\text{TVaR}_{99,5\%}\) nazionale (\(37,69\text{ Mld €}\) su \(50,86\text{ Mld €}\)), e i soli primi tre bacini (\texttt{215008}, \texttt{214091}, \texttt{215009}) concentrano il \textbf{37,08\%} (\(19,01\text{ Mld €}\)).
+  \textbf{Iper-concentrazione di coda:} i primi \textbf{10 bacini} (su 44) assorbono il \textbf{73,54\%} del \(\text{TVaR}_{99,5\%}\) nazionale (su \(50,86\text{ Mld €}\) canonici), e i soli primi tre bacini (\texttt{215008}, \texttt{214091}, \texttt{215009}) concentrano il \textbf{37,08\%} (\(19,01\text{ Mld €}\)).
 \item
   \textbf{Penalità di concentrazione (\(\text{TCI} = 1,32\)):} nei bacini dell'Arno (\texttt{215008}) e dell'Alto Po (\texttt{214061}), la co-occorrenza spaziale degli asset ad alto valore amplifica la coda del \(+32\%\) rispetto alla perdita attesa. A livello comunale, i primi cinque centri per contributo al \(\text{TVaR}_{99,5\%}\) risultano \textbf{Firenze} (\(1,89\text{ Mld €}\)), \textbf{Genova} (\(1,41\text{ Mld €}\)), \textbf{Roma} (\(1,08\text{ Mld €}\)), \textbf{Rimini} (\(1,04\text{ Mld €}\)) e \textbf{Venezia} (\(0,97\text{ Mld €}\)).
 \item
@@ -354,19 +354,19 @@ $\beta_{\text{suolo}}$ & 0,25 (0,15 sabbie – 0,35 argille/urbano) & calibrato 
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1959}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1082}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1186}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1598}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1340}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1443}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1392}}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2390}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1024}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1122}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1512}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1268}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1366}}>{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1317}}}
 \toprule
 Scenario Climatico & AAL Nazionale (Mld €) & $\Delta$ AAL vs. Baseline & PML $\text{VaR}_{99,5\%}$ (Mld €) & $\Delta \text{VaR}_{99,5\%}$ & $\text{TVaR}_{99,5\%}$ (Mld €) & $\Delta \text{TVaR}_{99,5\%}$ \\
 \midrule
-\textbf{1. Baseline Stazionario} & 2,43 & — & 37,69 & — & 52,33 & — \\
-\textbf{2. SSP2-4.5 Solo Non-Stazionario} & 3,88 & +59,4% & 45,66 & +21,2% & 60,19 & +15,0% \\
-\textbf{3. SSP2-4.5 Non-Stazionario + Compound} & 3,94 & +62,0% & 46,72 & +24,0% & 61,37 & +17,3% \\
+\textbf{1. Baseline Stazionario} (run di stress, 30k sims) & 2,36 & — & 35,73 & — & 49,52 & — \\
+\textbf{2. SSP2-4.5 Solo Non-Stazionario} & 3,80 & +61,1% & 43,56 & +21,9% & 57,84 & +16,8% \\
+\textbf{3. SSP2-4.5 Non-Stazionario + Compound} & 3,87 & +63,8% & 44,22 & +23,8% & 58,65 & +18,4% \\
 \textbf{4. SSP5-8.5 Non-Stazionario + Compound} & \textbf{5,90} & \textbf{+150,2%} & \textbf{52,92} & \textbf{+48,1%} & \textbf{67,26} & \textbf{+35,8%} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario \textbf{SSP5-8.5 + Compound}, la perdita attesa annua aumenta di quasi due volte e mezza (\(+150,2\%\), da \(2,36\text{ Mld €}\) a \(5,90\text{ Mld €}\)) e il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) sale di \textbf{\(17,19\text{ Mld €}\)} (\(+48,1\%\) vs baseline interna della run di stress a 30.000 simulazioni = \(35,73\text{ Mld €}\); \(+41,12\%\) vs VaR canonico \(37,50\text{ Mld €}\)).
+L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario \textbf{SSP5-8.5 + Compound}, la perdita attesa annua aumenta di oltre due volte e mezza (\(+150,2\%\) rispetto alla baseline interna della run di stress \(2,36\text{ Mld €}\); \(+143,0\%\) rispetto all'AAL canonica \(2,429\text{ Mld €}\); da \(2,36\) a \(5,90\text{ Mld €}\)) e il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) sale di \textbf{\(17,19\text{ Mld €}\)} (\(+48,1\%\) vs baseline interna della run di stress a 30.000 simulazioni = \(35,73\text{ Mld €}\); \(+41,12\%\) vs VaR canonico \(37,50\text{ Mld €}\)).
 
 \begin{figure}
 \centering
@@ -450,7 +450,9 @@ In linea con la distinzione epistemica della Sezione 1, ogni parametro del model
 \item
   \textbf{coda EP} (\texttt{sensitivity\_coda\_ep.csv}, 20.000 sims, portafoglio empirico): scalando la perdita della regione \(T_r > 400\) di un fattore 0,5--2,0, il VaR 99,5\% varia da \textbf{31,8 a 51,0 Mld €} --- la coda è la principale fonte di model risk del percentile 99,5\%;
 \item
-  \textbf{convergenza Monte Carlo} (\texttt{sensitivity\_mc\_convergence.csv}, benchmark 800 asset): VaR 99,5\% stabile entro ±1\% da 20.000 a 200.000 simulazioni (a 100k: 500 scenari in coda);
+  \textbf{convergenza Monte Carlo}: benchmark sintetico 800 asset stabile entro ±1\% da 20k a 200k sims (\texttt{sensitivity\_mc\_convergence.csv}); \textbf{prima verifica nazionale} a 10k--30k sims sul portafoglio reale: VaR 99,5\% = 37,33 / 36,96 / 36,42 Mld € (spread \textasciitilde2,4\% vs canonico 37,50; \texttt{sensitivity\_mc\_convergence\_nazionale.csv}). Repliche a seed indipendenti (42/137/2024, 20k sims): VaR 99,5\% = 36,96 / 36,40 / 37,04 Mld € (spread 1,75\%; \texttt{sensitivity\_mc\_replicate\_nazionale.csv}). La convergenza a 100k+ resta da eseguire su Colab.
+\item
+  \textbf{riconciliazione delle run}: ogni tabella/figura del paper è riconducibile a una riga di \texttt{output\_national/run\_reconciliation.csv} (run\_id, n\_sim, seed, baseline, KPI, fonte);
 \item
   \textbf{copula} (\texttt{sensitivity\_copula\_t\_vs\_gaussiana.csv}, CRN): nel framework specificato il confronto \(t_5\) vs Gaussiana quantifica la sensitivity del capitale alla dipendenza di coda (−45\% sul VaR 99,5\%);
 \item
@@ -546,7 +548,7 @@ La calibrazione empirica alza il capitale di coda del +2,5\% senza muovere l'AAL
 \section*{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}\label{appendice-a-riproducibilituxe0-e-verifica-continua-portafoglio-sintetico-ci}
 \addcontentsline{toc}{section}{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}
 
-Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un \textbf{portafoglio benchmark sintetico} deterministico (\(800\) asset artificiali distribuiti su \(15\) bacini, \(100.000\) estrazioni Monte Carlo, \texttt{seed\ =\ 42}). Su tale fixture di controllo il motore verifica automaticamente in \emph{Continuous Integration} (72 test unitari e di integrazione):
+Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un \textbf{portafoglio benchmark sintetico} deterministico (\(800\) asset artificiali distribuiti su \(15\) bacini, \(100.000\) estrazioni Monte Carlo, \texttt{seed\ =\ 42}). Su tale fixture di controllo il motore verifica automaticamente in \emph{Continuous Integration} (78 test superati + 4 geospaziali saltati nella suite standard; 82 test senza skip nel job CI con extra {[}geo{]} completo):
 
 \begin{itemize}
 \tightlist

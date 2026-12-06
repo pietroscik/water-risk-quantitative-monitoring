@@ -72,7 +72,9 @@ def fit_actuarial_glm(
 
     # (b) Two-part hurdle
     active = y > 0
-    logit = sm.Logit(active.astype(int), X).fit(disp=0)
+    # maxiter alzato a 200: a default 35 l'ottimizzazione non convergeva sui dati reali
+    # (ConvergenceWarning); il flag di convergenza e' esposto nei diagnostici
+    logit = sm.Logit(active.astype(int), X).fit(disp=0, maxiter=200)
     pos = d[active]
     Xp = sm.add_constant(pos[covariates].astype(float))
     gamma = sm.GLM(pos[target_col].astype(float), Xp,
@@ -93,6 +95,7 @@ def fit_actuarial_glm(
         "dispersion_phi": phi,
         "gini_index": gini,
         "n_obs": int(len(d)),
+        "logit_converged": bool(logit.mle_retvals.get("converged", False)),
         "n_active": int(active.sum()),
         "covariates": covariates,
     }

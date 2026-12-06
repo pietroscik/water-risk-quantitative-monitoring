@@ -1,8 +1,8 @@
-run_id,uso,n_sim,seed,baseline_var995_eur,aal_eur,tvar995_eur,fonte
-canonical_national_empirical_v1,"KPI canonici del paper (README, abstract, RUN_MANIFEST)",100000,42,37499990000.0,2428976487.8,50857220000.0,confronto_esposizione.csv / RUN_MANIFEST.json
-run_illustrativa_sez3.1,Tabella sez. 3.1 (convergenza AAL analitica vs MC),100000,42,37520000000.0,2416000000.0,51260000000.0,working_paper.md sez. 3.1 (nota run)
-stress_30k,Tabella scenari climatici sez. 5 e stress_test_compound.csv,30000,42,35728246703.92,2359243373.86,49518575188.92,stress_test_compound.csv
-sens_coda_ep_20k,"Sensitivity coda EP (fattore 0,5-2,0), rif. fattore 1,0",20000,42,36964091213.85,,,sensitivity_coda_ep.csv
-sens_copula_crn_20k,"Confronto t_5 vs Gaussiana (CRN), rif. t_5",20000,42,36964091213.85,,,sensitivity_copula_t_vs_gaussiana.csv
-sens_cv_10k,"Eterogeneita' intra-comunale CV 0-2, rif. CV=0",10000,42,,,,sensitivity_eterogeneita_cv.csv
-benchmark_mc_800asset,Convergenza MC su benchmark sintetico (NON scala nazionale),20k-200k,42,,,,sensitivity_mc_convergence.csv
+run_id,uso,code_commit,n_sim,seed,baseline_var995_eur,aal_eur,tvar995_eur,fonte
+benchmark_mc_800asset,Convergenza MC benchmark sintetico (NON nazionale),9116241833d5ebbf9e80d1533153738112056164,20k-200k,42,,,,output_national/sensitivity_mc_convergence.csv
+canonical_national_empirical_v1,KPI canonici del paper,6dd471efd5a0bb7710e80f00ffcfb3b101c75d30,100000,42,37499990000.0,2428976487.8,50857220000.0,output_national/confronto_esposizione.csv
+mc_convergence_nazionale,Prima convergenza MC nazionale 10k-30k,a9a357b9b4e05a5ac9f6354fa2d97903f4f0b388,10k-30k,42,,,,output_national/sensitivity_mc_convergence_nazionale.csv
+sens_coda_ep_20k,"Sensitivity coda EP (rif. fattore 1,0)",9116241833d5ebbf9e80d1533153738112056164,20000,42,36964091213.85,,,output_national/sensitivity_coda_ep.csv
+sens_copula_crn_20k,Confronto t_5 vs Gaussiana CRN (rif. t_5),9eef0f0c2ec15bf5f353aeb6c75a5e5012dc7a91,20000,42,36964091213.85,,,output_national/sensitivity_copula_t_vs_gaussiana.csv
+sens_cv_10k,Eterogeneita' intra-comunale CV 0-2 (rif. CV=0),9eef0f0c2ec15bf5f353aeb6c75a5e5012dc7a91,10000,42,37325461987.2,,,output_national/sensitivity_eterogeneita_cv.csv
+stress_30k,Tabella scenari climatici sez. 5,6dd471efd5a0bb7710e80f00ffcfb3b101c75d30,30000,42,35728246703.92,2359243373.86,49518575188.92,output_national/stress_test_compound.csv

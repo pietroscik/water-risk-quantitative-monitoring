@@ -1,0 +1,22 @@
+{
+  "run_id": "stress_30k",
+  "uso": "Tabella scenari climatici sez. 5",
+  "code_commit": "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30",
+  "config_sha256": "c25dd4916232f8945222d089186345453e1db347bf418e11897f47eab58451c9",
+  "data_sha256": "3340ce5ce8d6b9b568675d6252a8aeb00bb539d2f1a5d649f3ce43b9fd8bafe1",
+  "seed": 42,
+  "n_sim": 30000,
+  "kpi": {
+    "baseline_var995_eur": 35728246703.92,
+    "aal_eur": 2359243373.86,
+    "tvar995_eur": 49518575188.92
+  },
+  "fonte": "output_national/stress_test_compound.csv",
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "pyyaml": "6.0.3"
+  }
+}

@@ -237,6 +237,38 @@ def _working_tree_clean() -> bool:
     return not r.stdout.strip()
 
 
+PROVENANCE_SCHEMA_VERSION = 1
+
+
+def _extract_kpis(results: dict) -> dict:
+    """KPI numerici espliciti e verificabili (mai strutture annidate)."""
+    kpis: dict[str, float] = {}
+    metrics = results.get("metrics")
+    if metrics is None:
+        return kpis
+    import pandas as _pd
+
+    if isinstance(metrics, _pd.Series):
+        items = metrics.to_dict().items()
+    elif isinstance(metrics, _pd.DataFrame):
+        items = metrics.iloc[0].to_dict().items()
+    elif isinstance(metrics, dict):
+        items = metrics.items()
+    else:
+        return kpis
+    for k, v in items:
+        if not isinstance(v, (int, float)):
+            continue
+        kl = str(k).lower()
+        if "tvar" in kl:
+            kpis["tvar995_eur"] = float(v)
+        elif "var" in kl:
+            kpis["baseline_var995_eur"] = float(v)
+        elif "aal" in kl:
+            kpis["aal_eur"] = float(v)
+    return kpis
+
+
 def capture_run_provenance(
     run_id: str,
     results: dict,
@@ -245,32 +277,28 @@ def capture_run_provenance(
     seed: int,
     started_at_utc: str | None = None,
     params: dict | None = None,
-    refuse_canonical_if_dirty: bool = True,
+    status: str = "success",
 ) -> Path:
-    """Registra la provenance AL MOMENTO DELL'ESECUZIONE (non a posteriori).
+    """Provenance runtime, schema v1 (unico con i record storici).
 
-    Campi obbligatori: run_id, git_commit, working_tree_clean, config_sha256,
-    data_sha256, seed, n_sim, dependency_versions, started/completed_at_utc, results.
-    Se run_id e' quello canonico e il working tree e' sporco, solleva errore:
-    una run canonica non puo' essere etichettata con codice non committato.
+    - execution_commit: commit presente nel repo AL MOMENTO dell'esecuzione
+      (distinto da run_code_commit, che e' il codice che ha PRODOTTO gli output
+      canonici: i due non coincidono necessariamente).
+    - kpi: sempre numerici e espliciti (aal_eur, baseline_var995_eur, tvar995_eur).
+    - il record canonico storico NON viene mai sovrascritto: le esecuzioni
+      runtime scrivono '<run_id>.exec-<commit8>.json'.
     """
     from datetime import datetime, timezone
 
     commit = _git_commit()
     clean = _working_tree_clean()
-    if run_id == RUN_ID and refuse_canonical_if_dirty and not clean:
-        raise RuntimeError(
-            "working tree non pulito: la run non puo' essere etichettata "
-            f"'{RUN_ID}'. Committa prima le modifiche.")
     now = datetime.now(timezone.utc).isoformat()
     data_file = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
-    metrics = results.get("metrics")
-    kpis = {}
-    if metrics is not None and hasattr(metrics, "to_dict"):
-        kpis = {k: float(v) for k, v in metrics.to_dict().items() if isinstance(v, (int, float))}
     record = {
+        "provenance_schema_version": PROVENANCE_SCHEMA_VERSION,
         "run_id": run_id,
-        "git_commit": commit,
+        "execution_commit": commit,
+        "code_commit": commit,  # stesso campo dello schema storico
         "working_tree_clean": clean,
         "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
         "data_sha256": _sha256(data_file) if data_file.exists() else None,
@@ -280,11 +308,13 @@ def capture_run_provenance(
         "dependency_versions": _dep_versions(),
         "started_at_utc": started_at_utc or now,
         "completed_at_utc": now,
-        "results": kpis,
+        "status": status,
+        "kpi": _extract_kpis(results),
+        "canonical": run_id == RUN_ID,
     }
     out = Path(output_dir)
     runs_dir = out / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
-    path = runs_dir / f"{run_id}.json"
+    path = runs_dir / f"{run_id}.exec-{commit[:8]}.json"
     path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
     return path

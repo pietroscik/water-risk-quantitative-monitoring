@@ -160,20 +160,61 @@ def test_capture_run_provenance_runtime(tmp_path):
     import json
     d = json.loads(rec.read_text())
     assert d["run_id"] == "test_run"
-    assert len(d["git_commit"]) == 40 and isinstance(d["working_tree_clean"], bool)
+    assert d["provenance_schema_version"] == 1
+    assert len(d["execution_commit"]) == 40 and isinstance(d["working_tree_clean"], bool)
     assert d["config_sha256"] and d["data_sha256"] and d["seed"] == 1 and d["n_sim"] == 1000
     assert d["started_at_utc"] and d["completed_at_utc"]
     assert "numpy" in d["dependency_versions"]
 
 
-def test_capture_refuses_canonical_if_dirty(tmp_path):
-    import water_risk.run_manifest as rm
+def test_capture_non_sovrascrive_record_canonico(tmp_path):
+    """Anche con run_id canonico, il runtime scrive un file .exec-* distinto."""
+    import json
+
     from water_risk.run_manifest import RUN_ID, capture_run_provenance
 
-    old = rm._working_tree_clean
-    rm._working_tree_clean = lambda: False  # simula tree sporco
-    try:
-        with pytest.raises(RuntimeError):
-            capture_run_provenance(RUN_ID, {}, tmp_path, n_sim=10, seed=1)
-    finally:
-        rm._working_tree_clean = old
+    rec = capture_run_provenance(RUN_ID, {}, tmp_path, n_sim=10, seed=1)
+    assert ".exec-" in rec.name and rec.name != f"{RUN_ID}.json"
+
+
+def test_schema_unico_e_kpi_numerici(tmp_path):
+    import json
+
+    from water_risk.run_manifest import PROVENANCE_SCHEMA_VERSION, capture_run_provenance
+
+    metrics = pd.DataFrame({"AAL_EUR": [2.4e9], "VaR99.5_EUR": [3.75e10], "TVaR99.5_EUR": [5.0e10]})
+    rec = capture_run_provenance("test_schema", {"metrics": metrics}, tmp_path, n_sim=100, seed=7)
+    d = json.loads(rec.read_text())
+    assert d["provenance_schema_version"] == PROVENANCE_SCHEMA_VERSION
+    assert d["kpi"]["aal_eur"] == 2.4e9 and d["kpi"]["baseline_var995_eur"] == 3.75e10
+    assert d["kpi"]["tvar995_eur"] == 5.0e10
+    assert d["code_commit"] == d["execution_commit"]
+    assert "exec-" in rec.name  # mai sovrascrive il record canonico
+
+
+def test_e2e_national_real_provenance(tmp_path):
+    """E2E: run --national-real (pochi asset/sim) genera provenance runtime e
+    verify_integrity sul repo resta verde (record canonico non toccato)."""
+    import json
+    import subprocess
+    import sys
+
+    from water_risk.verify_integrity import verify
+
+    out = tmp_path / "wr-e2e"
+    r = subprocess.run(
+        [sys.executable, "-m", "water_risk.cli", "--national-real",
+         "data/national/italy_municipal_water_risk.parquet",
+         "--n-sim", "300", "--seed", "42", "--output-dir", str(out)],
+        capture_output=True, text=True, cwd=Path(__file__).resolve().parent.parent,
+    )
+    assert r.returncode == 0, r.stderr[-2000:]
+    recs = list((out / "runs").glob("*.exec-*.json"))
+    assert recs, "record runtime mancante"
+    d = json.loads(recs[0].read_text())
+    assert d["status"] == "success" and d["kpi"], "KPI non numerici nel record runtime"
+    assert d["started_at_utc"] <= d["completed_at_utc"]
+    # il record canonico del repo non e' stato sovrascritto
+    canon = Path("output_national/runs/canonical_national_empirical_v1.json")
+    assert canon.exists() and "exec-" not in canon.name
+    assert verify() == []

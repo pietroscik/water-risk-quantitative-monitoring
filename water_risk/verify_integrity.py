@@ -143,6 +143,15 @@ def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
                 problems.append("run_reconciliation n_sim canonica != manifest")
             if int(r0["seed"]) != m["monte_carlo"]["seed"]:
                 problems.append("run_reconciliation seed canonica != manifest")
+            rec_json = runs_dir / "canonical_national_empirical_v1.json"
+            hist = json.loads(rec_json.read_text(encoding="utf-8")) if rec_json.exists() else {}
+            if hist:
+                if str(r0.get("code_commit", "")) != str(hist.get("code_commit", "")):
+                    problems.append("run_reconciliation code_commit != record storico")
+                for kpi_key in ("aal_eur", "tvar995_eur"):
+                    a, b = float(r0.get(kpi_key, "nan")), hist.get("kpi", {}).get(kpi_key, float("nan"))
+                    if not (pd.isna(a) and pd.isna(b)) and abs(a - b) > 1.0:
+                        problems.append(f"run_reconciliation {kpi_key} != record storico")
     return problems
 
 

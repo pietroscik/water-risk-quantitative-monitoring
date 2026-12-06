@@ -26,10 +26,12 @@ def write_output_hashes(output_dir: Path | str = REPO_ROOT / "output_national") 
     """Registra gli SHA-256 di tutti i CSV/output in output_national/OUTPUT_SHA256.json."""
     out = Path(output_dir)
     hashes = {}
+    volatile = {"OUTPUT_SHA256.json", "RUN_MANIFEST.json", "run_reconciliation.csv"}
     for f in sorted(out.rglob("*.csv")) + sorted(out.rglob("*.json")):
-        if f.name == "OUTPUT_SHA256.json":
-            continue
-        hashes[str(f.relative_to(out))] = _sha256(f)
+        rel = str(f.relative_to(out))
+        if f.name in volatile or rel.startswith("runs/"):
+            continue  # file auto-referenziali (contengono commit hash): coperti dai check KPI
+        hashes[rel] = _sha256(f)
     path = out / "OUTPUT_SHA256.json"
     path.write_text(json.dumps({"files": hashes}, indent=1), encoding="utf-8")
     return path

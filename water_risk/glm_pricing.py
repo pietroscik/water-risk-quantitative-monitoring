@@ -16,6 +16,27 @@ import numpy as np
 import pandas as pd
 
 
+def diagnostics_frame(res: dict) -> "pd.DataFrame":
+    """DataFrame diagnostiche (persistente in glm_diagnostiche.csv).
+
+    Include logit_converged: se False, il Logit hurdle NON ha raggiunto la
+    convergenza (quasi-separazione dei dati reali) e va documentato come
+    limite diagnostico — il modello di pricing principale resta il Tweedie.
+    """
+    import pandas as pd
+
+    conv = bool(res.get("logit_converged", False))
+    return pd.DataFrame([{
+        "deviance_explained": res["deviance_explained"],
+        "dispersion_phi": res["dispersion_phi"],
+        "gini_index": res["gini_index"],
+        "n_obs": res["n_obs"],
+        "n_active": int(res.get("n_active", 0)),
+        "logit_converged": int(conv),
+        "nota": "" if conv else "Logit hurdle non convergente (quasi-separazione); Tweedie convergente",
+    }])
+
+
 def _gini_index(y: np.ndarray, w: np.ndarray | None = None) -> float:
     """Indice di Gini su curva di Lorenz (ponderata se w fornita)."""
     y = np.asarray(y, dtype=float)
@@ -96,6 +117,7 @@ def fit_actuarial_glm(
         "gini_index": gini,
         "n_obs": int(len(d)),
         "logit_converged": bool(logit.mle_retvals.get("converged", False)),
+        "n_active": int(active.sum()),
         "n_active": int(active.sum()),
         "covariates": covariates,
     }

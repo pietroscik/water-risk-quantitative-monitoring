@@ -1,2 +1,2 @@
-deviance_explained,dispersion_phi,gini_index,n_obs,n_active
-0.5841893226285881,186.57592512634443,0.6895962214414147,7516,5174
+deviance_explained,dispersion_phi,gini_index,n_obs,n_active,logit_converged,nota
+0.5841893226285881,186.57592512634443,0.6895962214414147,7516,5174,0,Logit hurdle non convergente (quasi-separazione); Tweedie convergente

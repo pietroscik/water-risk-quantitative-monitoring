@@ -60,7 +60,14 @@ def build_run_manifest(output_dir: Path | str = DEFAULT_OUT) -> dict:
         "data_provenance_sha256": data_hashes,
         "exposure": {
             "type": "empirica_ISTAT_OMI_CATASTO",
-            "total_eur": 2248300000.0,
+            # SOMMA REALE della colonna asset_value_empirical_eur del parquet nazionale
+            # (verificata: 2.248.288.162.260 EUR = 2.248,3 Mld EUR; un valore hardcoded
+            #  di 2.248.300.000 era errato di un fattore 1000)
+            "total_eur": float(
+                pd.read_parquet(REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet")
+                ["asset_value_empirical_eur"].astype(float).sum()
+            ),
+            "source_parquet": "data/national/italy_municipal_water_risk.parquet",
             "source_csv": "confronto_esposizione.csv (colonna empirica_ISTAT_OMI_CATASTO)",
         },
         "monte_carlo": {

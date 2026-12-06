@@ -450,7 +450,7 @@ In linea con la distinzione epistemica della Sezione 1, ogni parametro del model
 \item
   \textbf{coda EP} (\texttt{sensitivity\_coda\_ep.csv}, 20.000 sims, portafoglio empirico): scalando la perdita della regione \(T_r > 400\) di un fattore 0,5--2,0, il VaR 99,5\% varia da \textbf{31,8 a 51,0 Mld €} --- la coda è la principale fonte di model risk del percentile 99,5\%;
 \item
-  \textbf{convergenza Monte Carlo}: benchmark sintetico 800 asset stabile entro ±1\% da 20k a 200k sims (\texttt{sensitivity\_mc\_convergence.csv}); \textbf{prima verifica nazionale} a 10k--30k sims sul portafoglio reale: VaR 99,5\% = 37,33 / 36,96 / 36,42 Mld € (spread \textasciitilde2,4\% vs canonico 37,50; \texttt{sensitivity\_mc\_convergence\_nazionale.csv}). Repliche a seed indipendenti (42/137/2024, 20k sims): VaR 99,5\% = 36,96 / 36,40 / 37,04 Mld € (spread 1,75\%; \texttt{sensitivity\_mc\_replicate\_nazionale.csv}). La convergenza a 100k+ resta da eseguire su Colab.
+  \textbf{convergenza Monte Carlo}: benchmark sintetico 800 asset stabile entro ±1\% da 20k a 200k sims (\texttt{sensitivity\_mc\_convergence.csv}); \textbf{prima verifica nazionale} a 10k--30k sims sul portafoglio reale: VaR 99,5\% = 37,33 / 36,96 / 36,42 Mld € (spread \textasciitilde2,4\% vs canonico 37,50; \texttt{sensitivity\_mc\_convergence\_nazionale.csv}). Repliche a 5 seed indipendenti (42/137/2024/7/99, 20k sims ciascuna): VaR 99,5\% da 35,30 a 38,09 Mld €, spread 7,58\% (\texttt{sensitivity\_mc\_replicate\_nazionale.csv}) --- a 20k simulazioni l'errore campionario del quantile 99,5\% NON è trascurabile; la convergenza a 100k+ con intervalli del quantile resta da eseguire su Colab.
 \item
   \textbf{riconciliazione delle run}: ogni tabella/figura del paper è riconducibile a una riga di \texttt{output\_national/run\_reconciliation.csv} (run\_id, n\_sim, seed, baseline, KPI, fonte);
 \item
@@ -516,7 +516,7 @@ Per tradurre il rischio misurato in \textbf{premio puro atteso} a livello comuna
   diagnostiche: tabella delle relatività \(\exp(\hat{\beta})\) con IC 95\% e p-value, devianza spiegata \(D^2\), dispersione \(\hat{\phi}\), indice di Gini sulla curva di Lorenz ponderata per l'esposizione.
 \end{itemize}
 
-Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comuni): \(D^2 = 0{,}584\), \(\hat{\phi} = 186{,}6\), Gini = 0,690 (forte concentrazione del premio nei comuni P3). Le relatività Tweedie ordinano i fattori di rischio come atteso: \texttt{pct\_p3} relatività 1,067 (IC 95\%: 1,066--1,068, p \textless{} 0,001), \texttt{pct\_p2} 1,031, \texttt{pct\_p1} 1,018, \texttt{gtd\_score} 1,148, mentre \texttt{drr\_score} 0,908 (p = 0,0002) --- la componente cronica agisce da modulatore negativo sulla frequenza alluvionale. Output CSV in \texttt{output\_national/glm\_*.csv}.
+Su dati reali calibrati (ISTAT ASIA 2024 + OMI 2026/1 + Catasto 2025, 7.516 comuni): \(D^2 = 0{,}584\), \(\hat{\phi} = 186{,}6\), Gini = 0,690 (forte concentrazione del premio nei comuni P3). \emph{Nota diagnostica:} il componente Logit dell'hurdle non converge sui dati reali (quasi-separazione: \texttt{logit\_converged\ =\ 0} in \texttt{glm\_diagnostiche.csv}); il modello di pricing principale (Tweedie) converge invece regolarmente. Le relatività Tweedie ordinano i fattori di rischio come atteso: \texttt{pct\_p3} relatività 1,067 (IC 95\%: 1,066--1,068, p \textless{} 0,001), \texttt{pct\_p2} 1,031, \texttt{pct\_p1} 1,018, \texttt{gtd\_score} 1,148, mentre \texttt{drr\_score} 0,908 (p = 0,0002) --- la componente cronica agisce da modulatore negativo sulla frequenza alluvionale. Output CSV in \texttt{output\_national/glm\_*.csv}.
 
 \begin{figure}
 \centering
@@ -548,7 +548,7 @@ La calibrazione empirica alza il capitale di coda del +2,5\% senza muovere l'AAL
 \section*{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}\label{appendice-a-riproducibilituxe0-e-verifica-continua-portafoglio-sintetico-ci}
 \addcontentsline{toc}{section}{Appendice A --- Riproducibilità e Verifica Continua (Portafoglio Sintetico CI)}
 
-Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un \textbf{portafoglio benchmark sintetico} deterministico (\(800\) asset artificiali distribuiti su \(15\) bacini, \(100.000\) estrazioni Monte Carlo, \texttt{seed\ =\ 42}). Su tale fixture di controllo il motore verifica automaticamente in \emph{Continuous Integration} (78 test superati + 4 geospaziali saltati nella suite standard; 82 test senza skip nel job CI con extra {[}geo{]} completo):
+Per garantire la verificabilità continua della pipeline computazionale anche in ambienti privi di accesso ai dataset nazionali esterni, il repository include un \textbf{portafoglio benchmark sintetico} deterministico (\(800\) asset artificiali distribuiti su \(15\) bacini, \(100.000\) estrazioni Monte Carlo, \texttt{seed\ =\ 42}). Su tale fixture di controllo il motore verifica automaticamente in \emph{Continuous Integration} (80 test superati + 4 geospaziali saltati nella suite standard; 84 test senza skip nel job CI con extra {[}geo{]} completo):
 
 \begin{itemize}
 \tightlist

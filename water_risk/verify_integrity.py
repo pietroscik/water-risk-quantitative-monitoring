@@ -98,6 +98,19 @@ def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
         ssp = float(stress[stress["scenario"].str.contains("SSP585")].iloc[0]["pml_var995_eur"])
         if abs(manifest["results"]["SSP585_compound"]["VaR99.5_EUR"] - ssp) > 1.0:
             problems.append("KPI SSP5-8.5: manifest vs stress_test_compound.csv incoerenti")
+    # cross-check semantico: record run canonica vs manifest vs CSV
+    runs_dir = out / "runs"
+    if manifest_path.exists() and (runs_dir / "canonical_national_empirical_v1.json").exists():
+        rec = json.loads((runs_dir / "canonical_national_empirical_v1.json").read_text(encoding="utf-8"))
+        m = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if rec.get("seed") != m["monte_carlo"]["seed"]:
+            problems.append("seed record run canonica != manifest")
+        if abs(rec["kpi"]["baseline_var995_eur"] - m["results"]["VaR99.5_EUR"]) > 1.0:
+            problems.append("VaR record run canonica != manifest")
+        if rec.get("data_sha256") != _sha256(REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"):
+            problems.append("data_sha256 record run canonica != parquet")
+        if len(str(rec.get("code_commit", ""))) != 40:
+            problems.append("code_commit record run canonica non valido")
     rec = out / "run_reconciliation.csv"
     if rec.exists() and manifest_path.exists():
         df = pd.read_csv(rec)

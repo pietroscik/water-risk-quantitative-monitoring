@@ -82,7 +82,8 @@
   },
   "exposure": {
     "type": "empirica_ISTAT_OMI_CATASTO",
-    "total_eur": 2248300000.0,
+    "total_eur": 2248288162260.0684,
+    "source_parquet": "data/national/italy_municipal_water_risk.parquet",
     "source_csv": "confronto_esposizione.csv (colonna empirica_ISTAT_OMI_CATASTO)"
   },
   "monte_carlo": {

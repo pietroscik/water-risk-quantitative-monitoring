@@ -40,43 +40,77 @@ def write_output_hashes(output_dir: Path | str = REPO_ROOT / "output_national") 
 
 
 def _verify_exec_records(out: Path, problems: list[str]) -> None:
-    """Controlli semantici su ogni record runtime .exec-*.json."""
+    """Controlli semantici completi su ogni record runtime .exec-*.json (schema v1, runtime_execution)."""
+    import math
     import re as _re
+    from datetime import datetime
 
     runs_dir = out / "runs"
     if not runs_dir.exists():
         return
+    actual_config = _sha256(REPO_ROOT / "config.yaml")
+    parquet = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
+    actual_data = _sha256(parquet) if parquet.exists() else None
     for f in sorted(runs_dir.glob("*.exec-*.json")):
         try:
             d = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             problems.append(f"record runtime non parsabile: {f.name}")
             continue
+        tag = f.name
         if d.get("provenance_schema_version") != 1:
-            problems.append(f"{f.name}: schema version != 1")
+            problems.append(f"{tag}: schema version != 1")
+        if d.get("record_type") != "runtime_execution":
+            problems.append(f"{tag}: record_type != runtime_execution")
+        if d.get("dataset_scope") not in ("national", "pilot", "synthetic"):
+            problems.append(f"{tag}: dataset_scope non ammesso")
         cc = str(d.get("execution_commit", ""))
         if not _re.fullmatch(r"[0-9a-f]{40}", cc):
-            problems.append(f"{f.name}: execution_commit non valido")
+            problems.append(f"{tag}: execution_commit non esadecimale 40")
         else:
             r = subprocess.run(["git", "cat-file", "-e", f"{cc}^{{commit}}"],
                                capture_output=True, cwd=REPO_ROOT)
             if r.returncode != 0:
-                problems.append(f"{f.name}: execution_commit {cc[:8]} non esiste nel repo")
+                problems.append(f"{tag}: execution_commit {cc[:8]} non esiste nel repo")
+        rcc = str(d.get("run_code_commit") or "")
+        if rcc and not _re.fullmatch(r"[0-9a-f]{40}", rcc):
+            problems.append(f"{tag}: run_code_commit non valido")
         if not isinstance(d.get("working_tree_clean"), bool):
-            problems.append(f"{f.name}: working_tree_clean non booleano")
+            problems.append(f"{tag}: working_tree_clean non booleano")
         if d.get("status") not in ("success", "failed"):
-            problems.append(f"{f.name}: status non valido")
-        if not (d.get("started_at_utc", "") <= d.get("completed_at_utc", "")):
-            problems.append(f"{f.name}: timestamp non ordinati")
-        if not d.get("config_sha256") or not d.get("data_sha256"):
-            problems.append(f"{f.name}: hash config/dati mancanti")
+            problems.append(f"{tag}: status non valido")
+        # timestamp: parsing ISO 8601 e confronto su oggetti datetime
+        try:
+            t0 = datetime.fromisoformat(d.get("started_at_utc", ""))
+            t1 = datetime.fromisoformat(d.get("completed_at_utc", ""))
+            if t0 > t1:
+                problems.append(f"{tag}: started_at_utc > completed_at_utc")
+        except Exception:
+            problems.append(f"{tag}: timestamp mancanti o non ISO 8601")
+        # hash: validi (64 hex) E corrispondenti ai file reali
+        csha, dsha = str(d.get("config_sha256") or ""), str(d.get("data_sha256") or "")
+        if not _re.fullmatch(r"[0-9a-f]{64}", csha):
+            problems.append(f"{tag}: config_sha256 non valido")
+        elif csha != actual_config:
+            problems.append(f"{tag}: config_sha256 != hash reale di config.yaml")
+        if actual_data is not None:
+            if not _re.fullmatch(r"[0-9a-f]{64}", dsha):
+                problems.append(f"{tag}: data_sha256 non valido")
+            elif dsha != actual_data:
+                problems.append(f"{tag}: data_sha256 != hash reale del parquet")
+        # KPI: presenti, numerici, finiti
         kpi = d.get("kpi", {})
         for key in ("baseline_var995_eur", "tvar995_eur"):
-            if key not in kpi or not isinstance(kpi[key], (int, float)):
-                problems.append(f"{f.name}: KPI {key} mancante/non numerico")
-        # una run non puo' essere canonica con tree sporco o senza KPI
-        if d.get("canonical") and (not d.get("working_tree_clean") or not kpi):
-            problems.append(f"{f.name}: flag canonical incoerente (tree sporco o KPI mancanti)")
+            v = kpi.get(key)
+            if not isinstance(v, (int, float)) or not math.isfinite(v):
+                problems.append(f"{tag}: KPI {key} mancante/NaN/inf")
+        # coerenza canonical: solo national + clean + success + KPI
+        if d.get("canonical"):
+            if not (d.get("dataset_scope") == "national" and d.get("working_tree_clean")
+                    and d.get("status") == "success" and kpi):
+                problems.append(f"{tag}: canonical=True incoerente (scope/clean/status/KPI)")
+        if d.get("promotion_blocked") and d.get("canonical"):
+            problems.append(f"{tag}: promotion_blocked e canonical insieme incoerenti")
 
 
 def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:

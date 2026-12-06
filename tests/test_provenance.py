@@ -262,3 +262,82 @@ def test_exec_records_semantics(tmp_path):
         vi.REPO_ROOT = old_root
     exec_problems = [p for p in problems if ".exec-" in p]
     assert exec_problems == [], exec_problems
+
+
+def _make_exec_record(tmp_path, **overrides):
+    import json
+
+    from water_risk.run_manifest import capture_run_provenance
+
+    metrics = pd.DataFrame({"AAL_ANALYTICAL_EUR": [2.4e9], "AAL_SIMULATED_MC_EUR": [2.42e9],
+                            "VaR99.5_EUR": [3.75e10], "TVaR99.5_EUR": [5.0e10]})
+    rec = capture_run_provenance("cli_run_neg", {"metrics": metrics}, tmp_path, n_sim=100, seed=1)
+    d = json.loads(rec.read_text())
+    d.update(overrides)
+    rec.write_text(json.dumps(d))
+    return rec
+
+
+def _exec_problems_for(tmp_path, record):
+    import water_risk.verify_integrity as vi
+
+    old = vi.REPO_ROOT
+    vi.REPO_ROOT = Path(__file__).resolve().parent.parent
+    try:
+        problems = []
+        vi._verify_exec_records(record.parent.parent, problems)
+    finally:
+        vi.REPO_ROOT = old
+    return [p for p in problems if record.name in p]
+
+
+def test_negative_exec_commit_inesistente(tmp_path):
+    rec = _make_exec_record(tmp_path, execution_commit="0" * 40)
+    assert any("non esiste nel repo" in p for p in _exec_problems_for(tmp_path, rec))
+
+
+def test_negative_hash_alterati(tmp_path):
+    rec = _make_exec_record(tmp_path, config_sha256="a" * 64, data_sha256="b" * 64)
+    probs = _exec_problems_for(tmp_path, rec)
+    assert any("config.yaml" in p for p in probs) and any("parquet" in p for p in probs)
+
+
+def test_negative_scope_non_ammesso(tmp_path):
+    rec = _make_exec_record(tmp_path, dataset_scope="alien")
+    assert any("dataset_scope" in p for p in _exec_problems_for(tmp_path, rec))
+
+
+def test_negative_canonical_incoerente(tmp_path):
+    rec = _make_exec_record(tmp_path, canonical=True, dataset_scope="synthetic")
+    assert any("canonical=True incoerente" in p for p in _exec_problems_for(tmp_path, rec))
+    rec2 = _make_exec_record(tmp_path, canonical=True, status="failed")
+    assert any("canonical=True incoerente" in p for p in _exec_problems_for(tmp_path, rec2))
+
+
+def test_negative_kpi_nan_e_timestamp(tmp_path):
+    rec = _make_exec_record(tmp_path, kpi={"baseline_var995_eur": float("nan"), "tvar995_eur": 1.0})
+    assert any("NaN" in p for p in _exec_problems_for(tmp_path, rec))
+    rec2 = _make_exec_record(tmp_path, started_at_utc="non-una-data")
+    assert any("ISO 8601" in p for p in _exec_problems_for(tmp_path, rec2))
+
+
+def test_canonical_richiede_scope_national_e_success(tmp_path):
+    import json
+
+    from water_risk.run_manifest import RUN_ID, capture_run_provenance
+
+    metrics = pd.DataFrame({"VaR99.5_EUR": [3.75e10], "TVaR99.5_EUR": [5.0e10]})
+    # scope synthetic anche con run_id canonico: mai canonical
+    d = json.loads(capture_run_provenance(RUN_ID, {"metrics": metrics}, tmp_path,
+                                           n_sim=10, seed=1, dataset_scope="synthetic").read_text())
+    assert d["canonical"] is False
+    # scope national + tree pulito (simulato) + success + KPI: canonical True
+    import water_risk.run_manifest as rm
+    old_clean = rm._working_tree_clean
+    rm._working_tree_clean = lambda: True
+    try:
+        d2 = json.loads(capture_run_provenance(RUN_ID, {"metrics": metrics}, tmp_path,
+                                                n_sim=10, seed=1, dataset_scope="national").read_text())
+    finally:
+        rm._working_tree_clean = old_clean
+    assert d2["canonical"] is True

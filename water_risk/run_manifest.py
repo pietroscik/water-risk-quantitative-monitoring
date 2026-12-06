@@ -16,6 +16,7 @@ import json
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -176,6 +177,7 @@ def write_run_records(output_dir: Path | str = DEFAULT_OUT) -> Path:
     for spec in RUN_SPECS:
         rec = {
             "provenance_schema_version": PROVENANCE_SCHEMA_VERSION,
+            "record_type": "historical_artifact",
             "run_id": spec["run_id"],
             "uso": spec["uso"],
             "code_commit": _git_commit_of(spec["fonte"]),
@@ -295,15 +297,24 @@ def capture_run_provenance(
     """
     from datetime import datetime, timezone
 
+    ALLOWED_SCOPES = {"national", "pilot", "synthetic"}
+    if dataset_scope not in ALLOWED_SCOPES:
+        raise ValueError(f"dataset_scope non ammesso: {dataset_scope!r} (ammessi: {sorted(ALLOWED_SCOPES)})")
     commit = _git_commit()
     clean = _working_tree_clean()
     now = datetime.now(timezone.utc).isoformat()
     data_file = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
     # una run nazionale NON e' automaticamente la run canonica del paper:
-    # canonical=True solo se tree pulito (nessuna modifica non committata)
-    canonical = (run_id == RUN_ID) and clean
+    # canonical solo se: run_id canonico + scope national + tree pulito +
+    # status success + KPI richiesti presenti e finiti
+    kpi = _extract_kpis(results)
+    required_kpis = ("baseline_var995_eur", "tvar995_eur")
+    kpis_ok = all(k in kpi and isinstance(kpi[k], (int, float)) and np.isfinite(kpi[k]) for k in required_kpis)
+    canonical = (run_id == RUN_ID) and dataset_scope == "national" and clean \
+        and status == "success" and kpis_ok
     record = {
         "provenance_schema_version": PROVENANCE_SCHEMA_VERSION,
+        "record_type": "runtime_execution",
         "run_id": run_id,
         "dataset_scope": dataset_scope,
         "canonical": canonical,
@@ -321,7 +332,7 @@ def capture_run_provenance(
         "started_at_utc": started_at_utc or now,
         "completed_at_utc": now,
         "status": status,
-        "kpi": _extract_kpis(results),
+        "kpi": kpi,
     }
     out = Path(output_dir)
     runs_dir = out / "runs"

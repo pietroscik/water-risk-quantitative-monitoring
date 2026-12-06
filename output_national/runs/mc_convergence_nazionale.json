@@ -1,5 +1,6 @@
 {
   "provenance_schema_version": 1,
+  "record_type": "historical_artifact",
   "run_id": "mc_convergence_nazionale",
   "uso": "Prima convergenza MC nazionale 10k-30k",
   "code_commit": "a9a357b9b4e05a5ac9f6354fa2d97903f4f0b388",

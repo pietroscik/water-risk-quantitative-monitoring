@@ -1,5 +1,6 @@
 {
   "provenance_schema_version": 1,
+  "record_type": "historical_artifact",
   "run_id": "sens_copula_crn_20k",
   "uso": "Confronto t_5 vs Gaussiana CRN (rif. t_5)",
   "code_commit": "9eef0f0c2ec15bf5f353aeb6c75a5e5012dc7a91",

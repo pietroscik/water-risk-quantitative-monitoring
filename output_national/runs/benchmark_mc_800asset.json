@@ -1,5 +1,6 @@
 {
   "provenance_schema_version": 1,
+  "record_type": "historical_artifact",
   "run_id": "benchmark_mc_800asset",
   "uso": "Convergenza MC benchmark sintetico (NON nazionale)",
   "code_commit": "9116241833d5ebbf9e80d1533153738112056164",

@@ -1,5 +1,6 @@
 {
   "provenance_schema_version": 1,
+  "record_type": "historical_artifact",
   "run_id": "sens_coda_ep_20k",
   "uso": "Sensitivity coda EP (rif. fattore 1,0)",
   "code_commit": "9116241833d5ebbf9e80d1533153738112056164",

@@ -1,5 +1,6 @@
 {
   "provenance_schema_version": 1,
+  "record_type": "historical_artifact",
   "run_id": "canonical_national_empirical_v1",
   "uso": "KPI canonici del paper",
   "code_commit": "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30",

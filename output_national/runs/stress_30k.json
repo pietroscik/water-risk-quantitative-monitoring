@@ -1,5 +1,6 @@
 {
   "provenance_schema_version": 1,
+  "record_type": "historical_artifact",
   "run_id": "stress_30k",
   "uso": "Tabella scenari climatici sez. 5",
   "code_commit": "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30",

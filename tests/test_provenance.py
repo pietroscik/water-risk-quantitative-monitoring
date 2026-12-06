@@ -90,6 +90,7 @@ def test_run_manifest_canonical():
     m = build_run_manifest()
     assert m["run_id"] == RUN_ID
     assert len(m["config_sha256"]) == 64
+    assert "run_code_commit" in m and "git_commit" not in m
     assert m["monte_carlo"]["seed"] == 42
     assert m["results"]["VaR99.5_EUR"] > 3.7e10
     assert m["results"]["SSP585_compound"]["VaR99.5_EUR"] > m["results"]["VaR99.5_EUR"]

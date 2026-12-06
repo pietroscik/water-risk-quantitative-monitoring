@@ -1,6 +1,7 @@
 {
   "run_id": "canonical_national_empirical_v1",
-  "git_commit": "ad76933cc4f4947b9b7ef59922dffe3ed11e5f77",
+  "run_code_commit": "e12d6b296d164321d41f02a52516bc73a509a603",
+  "manifest_note": "run_code_commit = commit del codice usato per generare i risultati; la release documentale e' taggata separatamente (es. v1.0.0).",
   "config_sha256": "c25dd4916232f8945222d089186345453e1db347bf418e11897f47eab58451c9",
   "data_provenance_sha256": {
     "generated_at_utc": "2026-12-02T21:05:33.100198+00:00",

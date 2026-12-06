@@ -9,12 +9,12 @@
 
 Un modello basato esclusivamente sulla perimetrazione statica ISPRA non rappresenta necessariamente il rischio pluviale locale, le condizioni antecedenti di umidità del suolo e l'evoluzione climatica: può quindi produrre una **sottostima delle perdite modellate** nei territori non adeguatamente rappresentati (senza confronto con sinistri osservati, non si può affermare una sottostima sistematica). Su scala nazionale il punto cieco è misurabile: **2.342 comuni (31,2%) sono "Fuori fascia"** nelle mappe ufficiali e generano AAL = 0 € nei modelli tradizionali.
 
-## I numeri (Italia reale: 7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ di valore esposto)
+## I numeri (Italia reale: 7.516 comuni, 44 bacini HydroBASINS, 2.248,3 B€ di valore esposto empirico)
 
 | | Baseline | SSP5-8.5 + compound |
 | --- | --- | --- |
 | AAL | 2,40 B€ (MC vs analitica: 0,84%) | 5,97 B€ (+145,5%) |
-| PML VaR 99,5% model-implied (rif. Solvency II) | 37,50 B€ | 52,92 B€ (+48,1%) |
+| PML VaR 99,5% model-implied (rif. Solvency II) | 37,50 B€ | 52,92 B€ (+41,12% vs canonico; +48,1% vs baseline run di stress 30k) |
 | TVaR 99.5% | 50,86 B€ | 67,26 B€ (+35,8%) |
 
 Beneficio di diversificazione spaziale: **63,3%** (vs 102,16 B€ di somma VaR standalone).

@@ -1,7 +1,7 @@
 # water-risk-quantitative-monitoring
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pietroscik/water-risk-quantitative-monitoring/blob/main/notebooks/00_reproduce_paper.ipynb)
-[![pytest](https://img.shields.io/badge/pytest-72%20passed-brightgreen)](#6-ci)
+[![pytest](https://img.shields.io/badge/pytest-77%20passed-brightgreen)](#6-ci)
 [![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.12-blue)](pyproject.toml)
 [![Municipalities](https://img.shields.io/badge/dati%20reali-7.516%20comuni%20italiani-blueviolet)](data/national/italy_municipal_water_risk.parquet)
 [![VaR 99.5%](https://img.shields.io/badge/VaR%2099.5%25%20model--implied%20(rif.%20Solvency%20II)-orange)](#kpi-nazionali-dati-reali)
@@ -56,11 +56,11 @@ flowchart LR
 | [`fig3_tornado_sensitivity.png`](docs/figures/fig3_tornado_sensitivity.png) | Tornado sensitività del VaR 99,5% |
 | [`fig4_model_risk_decomposition.png`](docs/figures/fig4_model_risk_decomposition.png) | Model risk decomposition: intervalli VaR 99,5% per dimensione (specification/scenario/dependence/exposure/numerical) — `model_risk_decomposition.csv` |
 
-![Fig. 5 — Relatività GLM e curva di Lorenz](docs/figures/fig5_glm_relativities_lorenz.png)
 ![Fig. 1 — Curve EP e risk layering PPP](docs/figures/fig1_ep_ppp_layering.png)
 ![Fig. 2 — Concentrazione di coda per bacino (Euler/TCI)](docs/figures/fig2_basin_euler_concentration.png)
 ![Fig. 3 — Tornado sensitività VaR 99,5%](docs/figures/fig3_tornado_sensitivity.png)
 ![Fig. 4 — Model risk decomposition del VaR 99,5%](docs/figures/fig4_model_risk_decomposition.png)
+![Fig. 5 — Relatività GLM e curva di Lorenz](docs/figures/fig5_glm_relativities_lorenz.png)
 
 Rigenerazione: `python -m water_risk.figures` (legge `output_national/` + Parquet nazionale).
 
@@ -115,7 +115,7 @@ Curve JRC → perdita GUL per scenario → **AAL** come area sotto la curva EP (
 pip install -e .          # core (numpy, pandas, scipy, statsmodels)
 pip install -e .[geo]     # layer geospaziale opzionale (duckdb, geopandas, rasterio, pysheds)
 pip install -e .[figures] # tavole grafiche (matplotlib) — python -m water_risk.figures
-python -m pytest          # 72 test
+python -m pytest          # 77 test (4 test geo saltati senza extra [geo])
 water-risk --output-dir output --n-assets 60 --n-sim 100000
 ```
 
@@ -132,7 +132,7 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 
 ## 8. Documentazione scientifica
 
-- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (*Beyond Static Flood Maps...*) con i **risultati empirici nazionali reali** (7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ esposti; KPI canonici run `canonical_national_empirical_v1` (`output_national/RUN_MANIFEST.json`): AAL 2,429 B€, VaR 99,5% 37,50 B€, TVaR 50,86 B€, +48,1% VaR in SSP5-8.5+compound, PPP con backstop al 54,7% della coda) e architettura a 3 livelli (baseline ufficiale / proiezioni CMIP6 esterne / layer dinamico proprietario)
+- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (*Beyond Static Flood Maps...*) con i **risultati empirici nazionali reali** (7.516 comuni, 44 bacini HydroBASINS, 2.248,3 B€ esposti (empirico); KPI canonici run `canonical_national_empirical_v1` (`output_national/RUN_MANIFEST.json`): AAL 2,429 B€, VaR 99,5% 37,50 B€, TVaR 50,86 B€, +41,12% VaR in SSP5-8.5+compound vs VaR canonico (+48,1% vs baseline interna della run di stress a 30k sims), PPP con backstop al 54,7% della coda) e architettura a 3 livelli (baseline ufficiale / proiezioni CMIP6 esterne / layer dinamico proprietario)
 - [`docs/executive-summary.md`](docs/executive-summary.md) — executive summary di 2 pagine per C-level, Risk Manager e Attuari
 - [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
 - [`docs/model-risk-provenance.md`](docs/model-risk-provenance.md) — **Model Risk & Parameter Provenance Matrix**: ogni parametro collegato a fonte → natura epistemica (osservato/stimato/calibrato/assunto/scenario imposto) → metodo → sensitivity → impatto; CSV in `output_national/parameter_provenance_matrix.csv`

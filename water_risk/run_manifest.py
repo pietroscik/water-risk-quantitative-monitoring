@@ -50,7 +50,8 @@ def build_run_manifest(output_dir: Path | str = DEFAULT_OUT) -> dict:
     ssp585 = stress[stress["scenario"].str.contains("SSP585")].iloc[0]
     manifest = {
         "run_id": RUN_ID,
-        "git_commit": _git_commit(),
+        "run_code_commit": _git_commit(),  # versione del CODICE che ha prodotto la run
+        "manifest_note": "run_code_commit = commit del codice usato per generare i risultati; la release documentale e' taggata separatamente (es. v1.0.0).",
         "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
         "data_provenance_sha256": data_hashes,
         "exposure": {
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> Path:
     manifest = build_run_manifest(args.output_dir)
     path = args.output_dir / "RUN_MANIFEST.json"
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"scritto: {path} (run_id={manifest['run_id']}, commit={manifest['git_commit'][:8]})")
+    print(f"scritto: {path} (run_id={manifest['run_id']}, commit={manifest['run_code_commit'][:8]})")
     return path
 
 

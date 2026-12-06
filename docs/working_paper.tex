@@ -89,13 +89,13 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={Beyond Static Flood Maps: Non-Stationary Compound Water Risk{,} and Model-Implied Capital Allocation in Italian Corporate Portfolios},
+  pdftitle={Beyond Static Flood Maps: Non-Stationary Compound Water Risk and Model-Implied Capital Allocation in Italian Corporate Portfolios},
   pdfauthor={Pietro Maietta --- Dottore in Scienze Statistiche ed Attuariali (LM-83)},
   pdflang={it},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\title{Beyond Static Flood Maps: Non-Stationary Compound Water Risk, and Model-Implied Capital Allocation in Italian Corporate Portfolios}
+\title{Beyond Static Flood Maps: Non-Stationary Compound Water Risk and Model-Implied Capital Allocation in Italian Corporate Portfolios}
 \author{Pietro Maietta --- Dottore in Scienze Statistiche ed Attuariali (LM-83)}
 \date{Dicembre 2026}
 
@@ -111,7 +111,7 @@
 \section*{Abstract}\label{abstract}
 \addcontentsline{toc}{section}{Abstract}
 
-L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, \(2.247,4\text{ Mld €}\) di valore esposto stimato) con una copula \(t\) di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo \emph{compound} (siccità antecedente \(\to\) riduzione della capacità di infiltrazione \(\to\) piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a \(2,43\text{ Mld €}\), mentre il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) raggiunge \(37,50\text{ Mld €}\) (\(\text{TVaR}_{99,5\%} = 50,86\text{ Mld €}\)), con un beneficio di diversificazione spaziale del \(63,3\%\). Tutti i KPI canonici si ricavano dalla run \texttt{canonical\_national\_empirical\_v1} (\texttt{output\_national/RUN\_MANIFEST.json}). L'analisi evidenzia che \(2.342\) comuni (\(31,2\%\) del tessuto produttivo censito) ricadono integralmente ``Fuori fascia'' secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto \emph{compound} (SSP5-8.5), il fabbisogno di capitale al 99,5\% cresce del \(+48,1\%\) (run di stress \texttt{stress\_test\_compound.csv}) fino a \(52,92\text{ Mld €}\).
+L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, \(2.248,3\text{ Mld €}\) di valore esposto empirico (ISTAT-OMI-Catasto; \(2.247,4\text{ Mld €}\) nella proxy uniforme 450k \texteuro/UL)) con una copula \(t\) di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo \emph{compound} (siccità antecedente \(\to\) riduzione della capacità di infiltrazione \(\to\) piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a \(2,43\text{ Mld €}\), mentre il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) raggiunge \(37,50\text{ Mld €}\) (\(\text{TVaR}_{99,5\%} = 50,86\text{ Mld €}\)), con un beneficio di diversificazione spaziale del \(63,3\%\). Tutti i KPI canonici si ricavano dalla run \texttt{canonical\_national\_empirical\_v1} (\texttt{output\_national/RUN\_MANIFEST.json}). L'analisi evidenzia che \(2.342\) comuni (\(31,2\%\) del tessuto produttivo censito) ricadono integralmente ``Fuori fascia'' secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto \emph{compound} (SSP5-8.5), il fabbisogno di capitale al 99,5\% raggiunge \(52,92\text{ Mld €}\): \(+48,1\%\) rispetto alla baseline interna della run di stress a 30.000 simulazioni (\(35,73\text{ Mld €}\)), oppure \(+41,12\%\) rispetto al VaR canonico \(37,50\text{ Mld €}\) (\texttt{RUN\_MANIFEST.json}).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -205,7 +205,7 @@ Classificazione ISPRA (Worst-Case Comunale) & Comuni Integrati & Quota Comuni & 
 \textbf{P2} (Pericolosità media, $T_r \approx 100\text{–}200$ anni) & 807 & 10,7% & 264,5 & Componente intermedia della curva EP \\
 \textbf{P1} (Pericolosità bassa, $T_r \approx 300\text{–}500$ anni) & 338 & 4,5% & 91,3 & Esposizione agli eventi estremi rari \\
 \textbf{Fuori fascia} ($q_{P3} = q_{P2} = q_{P1} = 0$) & 2.342 & 31,2% & 343,4 & Punto cieco statico ($\text{AAL} = 0\text{ €}$ senza layer DTM/SAR) \\
-\textbf{Totale Nazionale (44 bacini \texttt{pfaf_id})} & \textbf{7.516} & \textbf{100,0%} & \textbf{2.247,4} & \textbf{Portafoglio empirico nazionale} \\
+\textbf{Totale Nazionale (44 bacini \texttt{pfaf_id})} & \textbf{7.516} & \textbf{100,0%} & \textbf{2.247,4} (proxy) & Portafoglio nazionale; empirico = 2.248,3 Mld € \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -366,7 +366,7 @@ Scenario Climatico & AAL Nazionale (Mld €) & $\Delta$ AAL vs. Baseline & PML $
 \end{tabular}
 \end{table}
 
-L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario \textbf{SSP5-8.5 + Compound}, la perdita attesa annua aumenta di quasi due volte e mezza (\(+150,2\%\), da \(2,36\text{ Mld €}\) a \(5,90\text{ Mld €}\)) e il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) sale di \textbf{\(17,19\text{ Mld €}\)} (\(+48,1\%\) nella run di stress a 30.000 simulazioni, \texttt{stress\_test\_compound.csv}).
+L'interazione \emph{compound} tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario \textbf{SSP5-8.5 + Compound}, la perdita attesa annua aumenta di quasi due volte e mezza (\(+150,2\%\), da \(2,36\text{ Mld €}\) a \(5,90\text{ Mld €}\)) e il VaR 99,5\% model-implied (livello di confidenza di riferimento Solvency II) sale di \textbf{\(17,19\text{ Mld €}\)} (\(+48,1\%\) vs baseline interna della run di stress a 30.000 simulazioni = \(35,73\text{ Mld €}\); \(+41,12\%\) vs VaR canonico \(37,50\text{ Mld €}\)).
 
 \begin{figure}
 \centering
@@ -484,7 +484,7 @@ Varianza di campionamento MC (benchmark 800 asset, 20k–200k sims; NON scala na
 \caption{Figura 4 --- Model risk decomposition del VaR 99,5\%}
 \end{figure}
 
-\textbf{Figura 4.} Range-interval plot delle sei dimensioni: segmento \([\min, \max]\) del VaR 99,5\% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello \texttt{relative\_spread\_pct} e colorazione per \texttt{uncertainty\_type}. La banda numerica (1,77\% sul \textbf{benchmark sintetico} 800 asset, 20k--200k sims) è evidenza di stabilità del generatore stocastico, \textbf{non} una misura diretta dell'errore campionario del portafoglio nazionale (7.516 comuni), che richiederebbe una run di convergenza nazionale dedicata. Resta comunque oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di \textbf{specifica} (coda EP), \textbf{dipendenza} (copula) e \textbf{scenario} (clima).
+\textbf{Figura 4.} Range-interval plot delle sei dimensioni: segmento \([\min, \max]\) del VaR 99,5\% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello \texttt{relative\_spread\_pct} e colorazione per \texttt{uncertainty\_type}. La banda numerica (1,77\% sul \textbf{benchmark sintetico} 800 asset, 20k--200k sims) è evidenza di stabilità del generatore stocastico, \textbf{non} una misura diretta dell'errore campionario del portafoglio nazionale (7.516 comuni), che richiederebbe una run di convergenza nazionale dedicata. Questa banda \textbf{non è confrontabile direttamente} con gli spread nazionali di coda EP, copula e clima: documenta solo la stabilità numerica del generatore sul benchmark sintetico. Per quantificare l'errore campionario nazionale rispetto alle altre fonti di incertezza serve una run di convergenza sul portafoglio nazionale (repliche indipendenti o stima dell'incertezza del quantile).
 
 Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
 

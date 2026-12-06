@@ -1,7 +1,9 @@
 {
+  "provenance_schema_version": 1,
   "run_id": "stress_30k",
   "uso": "Tabella scenari climatici sez. 5",
   "code_commit": "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30",
+  "run_code_commit": "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30",
   "config_sha256": "c25dd4916232f8945222d089186345453e1db347bf418e11897f47eab58451c9",
   "data_sha256": "3340ce5ce8d6b9b568675d6252a8aeb00bb539d2f1a5d649f3ce43b9fd8bafe1",
   "seed": 42,

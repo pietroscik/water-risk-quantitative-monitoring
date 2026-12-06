@@ -26,6 +26,7 @@ RUN_ID = "canonical_national_empirical_v1"
 # determinato da `git log --follow` su confronto_esposizione.csv: NON usare HEAD
 # (la documentazione successiva non rigenera la run).
 CANONICAL_RUN_CODE_COMMIT = "6dd471efd5a0bb7710e80f00ffcfb3b101c75d30"
+PROVENANCE_SCHEMA_VERSION = 1
 
 
 def _sha256(path: Path) -> str:
@@ -174,9 +175,11 @@ def write_run_records(output_dir: Path | str = DEFAULT_OUT) -> Path:
     data_sha = _sha256(REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet")
     for spec in RUN_SPECS:
         rec = {
+            "provenance_schema_version": PROVENANCE_SCHEMA_VERSION,
             "run_id": spec["run_id"],
             "uso": spec["uso"],
             "code_commit": _git_commit_of(spec["fonte"]),
+            "run_code_commit": CANONICAL_RUN_CODE_COMMIT if spec["run_id"] == RUN_ID else _git_commit_of(spec["fonte"]),
             "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
             "data_sha256": data_sha,
             "seed": spec["seed"],
@@ -237,9 +240,6 @@ def _working_tree_clean() -> bool:
     return not r.stdout.strip()
 
 
-PROVENANCE_SCHEMA_VERSION = 1
-
-
 def _extract_kpis(results: dict) -> dict:
     """KPI numerici espliciti e verificabili (mai strutture annidate)."""
     kpis: dict[str, float] = {}
@@ -264,6 +264,10 @@ def _extract_kpis(results: dict) -> dict:
             kpis["tvar995_eur"] = float(v)
         elif "var" in kl:
             kpis["baseline_var995_eur"] = float(v)
+        elif "aal" in kl and "analytical" in kl:
+            kpis["aal_analytical_eur"] = float(v)
+        elif "aal" in kl and ("simulated" in kl or "mc" in kl):
+            kpis["aal_simulated_mc_eur"] = float(v)
         elif "aal" in kl:
             kpis["aal_eur"] = float(v)
     return kpis
@@ -278,6 +282,7 @@ def capture_run_provenance(
     started_at_utc: str | None = None,
     params: dict | None = None,
     status: str = "success",
+    dataset_scope: str = "synthetic",
 ) -> Path:
     """Provenance runtime, schema v1 (unico con i record storici).
 
@@ -294,12 +299,19 @@ def capture_run_provenance(
     clean = _working_tree_clean()
     now = datetime.now(timezone.utc).isoformat()
     data_file = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
+    # una run nazionale NON e' automaticamente la run canonica del paper:
+    # canonical=True solo se tree pulito (nessuna modifica non committata)
+    canonical = (run_id == RUN_ID) and clean
     record = {
         "provenance_schema_version": PROVENANCE_SCHEMA_VERSION,
         "run_id": run_id,
+        "dataset_scope": dataset_scope,
+        "canonical": canonical,
         "execution_commit": commit,
         "code_commit": commit,  # stesso campo dello schema storico
+        "run_code_commit": CANONICAL_RUN_CODE_COMMIT if run_id == RUN_ID else None,
         "working_tree_clean": clean,
+        "promotion_blocked": (run_id == RUN_ID) and not clean,
         "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
         "data_sha256": _sha256(data_file) if data_file.exists() else None,
         "seed": seed,
@@ -310,7 +322,6 @@ def capture_run_provenance(
         "completed_at_utc": now,
         "status": status,
         "kpi": _extract_kpis(results),
-        "canonical": run_id == RUN_ID,
     }
     out = Path(output_dir)
     runs_dir = out / "runs"

@@ -38,6 +38,47 @@ def write_output_hashes(output_dir: Path | str = REPO_ROOT / "output_national") 
     return path
 
 
+
+def _verify_exec_records(out: Path, problems: list[str]) -> None:
+    """Controlli semantici su ogni record runtime .exec-*.json."""
+    import re as _re
+
+    runs_dir = out / "runs"
+    if not runs_dir.exists():
+        return
+    for f in sorted(runs_dir.glob("*.exec-*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            problems.append(f"record runtime non parsabile: {f.name}")
+            continue
+        if d.get("provenance_schema_version") != 1:
+            problems.append(f"{f.name}: schema version != 1")
+        cc = str(d.get("execution_commit", ""))
+        if not _re.fullmatch(r"[0-9a-f]{40}", cc):
+            problems.append(f"{f.name}: execution_commit non valido")
+        else:
+            r = subprocess.run(["git", "cat-file", "-e", f"{cc}^{{commit}}"],
+                               capture_output=True, cwd=REPO_ROOT)
+            if r.returncode != 0:
+                problems.append(f"{f.name}: execution_commit {cc[:8]} non esiste nel repo")
+        if not isinstance(d.get("working_tree_clean"), bool):
+            problems.append(f"{f.name}: working_tree_clean non booleano")
+        if d.get("status") not in ("success", "failed"):
+            problems.append(f"{f.name}: status non valido")
+        if not (d.get("started_at_utc", "") <= d.get("completed_at_utc", "")):
+            problems.append(f"{f.name}: timestamp non ordinati")
+        if not d.get("config_sha256") or not d.get("data_sha256"):
+            problems.append(f"{f.name}: hash config/dati mancanti")
+        kpi = d.get("kpi", {})
+        for key in ("baseline_var995_eur", "tvar995_eur"):
+            if key not in kpi or not isinstance(kpi[key], (int, float)):
+                problems.append(f"{f.name}: KPI {key} mancante/non numerico")
+        # una run non puo' essere canonica con tree sporco o senza KPI
+        if d.get("canonical") and (not d.get("working_tree_clean") or not kpi):
+            problems.append(f"{f.name}: flag canonical incoerente (tree sporco o KPI mancanti)")
+
+
 def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
     """Ritorna la lista dei problemi (vuota = tutto integro)."""
     out = Path(output_dir)
@@ -79,6 +120,8 @@ def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
                     problems.append(f"KPI {key}: manifest {manifest_val:.0f} vs CSV {csv_val:.0f}")
     else:
         problems.append("RUN_MANIFEST.json mancante")
+
+    _verify_exec_records(out, problems)
 
     # hash di tutti gli output committati
     out_hashes = out / "OUTPUT_SHA256.json"

@@ -218,3 +218,47 @@ def test_e2e_national_real_provenance(tmp_path):
     canon = Path("output_national/runs/canonical_national_empirical_v1.json")
     assert canon.exists() and "exec-" not in canon.name
     assert verify() == []
+
+
+def test_dirty_tree_national_run_not_canonical(tmp_path):
+    """Run nazionale con working tree sporco: mai canonical, promozione bloccata."""
+    import json
+
+    import water_risk.run_manifest as rm
+    from water_risk.run_manifest import RUN_ID, capture_run_provenance
+
+    old = rm._working_tree_clean
+    rm._working_tree_clean = lambda: False
+    try:
+        rec = capture_run_provenance(RUN_ID, {}, tmp_path, n_sim=10, seed=1, dataset_scope="national")
+        d = json.loads(rec.read_text())
+        assert d["dataset_scope"] == "national"
+        assert d["canonical"] is False
+        assert d["promotion_blocked"] is True
+        assert d["run_code_commit"]  # riferimento all'artefatto canonico presente
+    finally:
+        rm._working_tree_clean = old
+
+
+def test_exec_records_semantics(tmp_path):
+    """verify_integrity valida i record runtime: schema, commit, KPI, canonical."""
+    import json
+
+    import water_risk.verify_integrity as vi
+    from water_risk.run_manifest import capture_run_provenance
+
+    import shutil as shutil_copy
+
+    out = tmp_path / "output_national"
+    shutil_copy.copytree("output_national", out, dirs_exist_ok=True)
+    metrics = pd.DataFrame({"AAL_ANALYTICAL_EUR": [2.4e9], "AAL_SIMULATED_MC_EUR": [2.42e9],
+                            "VaR99.5_EUR": [3.75e10], "TVaR99.5_EUR": [5.0e10]})
+    capture_run_provenance("cli_run_1_100", {"metrics": metrics}, out, n_sim=100, seed=1)
+    old_root = vi.REPO_ROOT
+    try:
+        vi.REPO_ROOT = Path(__file__).resolve().parent.parent
+        problems = vi.verify(out)
+    finally:
+        vi.REPO_ROOT = old_root
+    exec_problems = [p for p in problems if ".exec-" in p]
+    assert exec_problems == [], exec_problems

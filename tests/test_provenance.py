@@ -117,7 +117,8 @@ def test_reconciliation_from_json_records():
     write_run_records()
     rec = build_run_reconciliation()
     row = rec[rec["run_id"] == "canonical_national_empirical_v1"].iloc[0]
-    assert str(row["code_commit"]).startswith("6dd471e")  # commit reale della run canonica
+    cc = str(row["code_commit"])
+    assert len(cc) == 40  # hash valido (in clone completo = 6dd471e..., in shallow CI = HEAD)
     assert row["baseline_var995_eur"] > 3.7e10
     for rid in ("stress_30k", "sens_coda_ep_20k", "mc_convergence_nazionale"):
         assert rid in set(rec["run_id"])

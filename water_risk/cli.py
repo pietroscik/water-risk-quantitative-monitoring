@@ -116,6 +116,10 @@ def main() -> None:
     run_id = RUN_ID if args.national_real else f"cli_run_{args.seed}_{args.n_sim}"
     started = datetime.now(timezone.utc).isoformat()  # PRIMA della simulazione
     status = "success"
+    data_sha_at_load = None
+    if real_path:
+        import hashlib
+        data_sha_at_load = hashlib.sha256(Path(real_path).read_bytes()).hexdigest()
     try:
         if real_path:
             portfolio = pd.read_parquet(real_path)
@@ -132,12 +136,18 @@ def main() -> None:
         raise
     finally:
         # provenance runtime: record distinto, mai sovrascrive quello canonico
+        data_sha_after = None
+        if real_path:
+            import hashlib
+            data_sha_after = hashlib.sha256(Path(real_path).read_bytes()).hexdigest()
         rec_path = capture_run_provenance(
             run_id, results if status == "success" else {}, args.output_dir,
             n_sim=args.n_sim, seed=args.seed, started_at_utc=started, status=status,
             params={"benchmark": args.benchmark, "real": bool(real_path)},
             dataset_scope="national" if args.national_real else ("pilot" if args.real_pilot else "synthetic"),
             dataset_path=str(real_path) if real_path else None,
+            data_sha256_at_load=data_sha_at_load,
+            data_sha256_after_run=data_sha_after,
         )
         print(f"\nProvenance run registrata ({status}): {rec_path}")
 

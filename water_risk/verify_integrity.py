@@ -73,8 +73,17 @@ def _verify_exec_records(out: Path, problems: list[str]) -> None:
             if r.returncode != 0:
                 problems.append(f"{tag}: execution_commit {cc[:8]} non esiste nel repo")
         rcc = str(d.get("run_code_commit") or "")
-        if rcc and not _re.fullmatch(r"[0-9a-f]{40}", rcc):
-            problems.append(f"{tag}: run_code_commit non valido")
+        if rcc:
+            if not _re.fullmatch(r"[0-9a-f]{40}", rcc):
+                problems.append(f"{tag}: run_code_commit non valido")
+            else:
+                r = subprocess.run(["git", "cat-file", "-e", f"{rcc}^{{commit}}"],
+                                   capture_output=True, cwd=REPO_ROOT)
+                if r.returncode != 0:
+                    problems.append(f"{tag}: run_code_commit {rcc[:8]} non esiste nel repo")
+        if d.get("data_sha256_after_run") and d.get("data_sha256") \
+                and d["data_sha256_after_run"] != d["data_sha256"]:
+            problems.append(f"{tag}: dataset cambiato durante la run (hash pre != post)")
         if not isinstance(d.get("working_tree_clean"), bool):
             problems.append(f"{tag}: working_tree_clean non booleano")
         if d.get("status") not in ("success", "failed"):
@@ -138,7 +147,11 @@ def _verify_historical_records(out: Path, problems: list[str]) -> None:
     for f in sorted(runs_dir.glob("*.json")):
         if ".exec-" in f.name:
             continue
-        d = json.loads(f.read_text(encoding="utf-8"))
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            problems.append(f"{f.name}: record storico non parsabile")
+            continue
         tag = f.name
         if d.get("provenance_schema_version") != 1:
             problems.append(f"{tag}: schema version != 1")
@@ -156,8 +169,13 @@ def _verify_historical_records(out: Path, problems: list[str]) -> None:
         # kpi vuoto ammesso solo per run a griglia (fonte CSV presente)
         if not d.get("kpi") and not d.get("fonte"):
             problems.append(f"{tag}: kpi mancanti")
-        if not d.get("data_sha256") or not _re.fullmatch(r"[0-9a-f]{64}", str(d["data_sha256"])):
+        dsha = str(d.get("data_sha256") or "")
+        if not _re.fullmatch(r"[0-9a-f]{64}", dsha):
             problems.append(f"{tag}: data_sha256 non valido")
+        else:
+            parquet = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
+            if parquet.exists() and dsha != _sha256(parquet):
+                problems.append(f"{tag}: data_sha256 != hash reale del dataset nazionale")
 
 
 def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:

@@ -286,6 +286,8 @@ def capture_run_provenance(
     status: str = "success",
     dataset_scope: str = "synthetic",
     dataset_path: str | None = None,
+    data_sha256_at_load: str | None = None,
+    data_sha256_after_run: str | None = None,
 ) -> Path:
     """Provenance runtime, schema v1 (unico con i record storici).
 
@@ -309,7 +311,7 @@ def capture_run_provenance(
         data_file = Path(dataset_path)
         if not data_file.is_absolute():
             data_file = REPO_ROOT / data_file
-        data_sha = _sha256(data_file) if data_file.exists() else None
+        data_sha = data_sha256_at_load or (_sha256(data_file) if data_file.exists() else None)
         data_ref = str(Path(dataset_path))
     else:
         data_file = None
@@ -339,7 +341,9 @@ def capture_run_provenance(
         "promotion_blocked": (run_id == RUN_ID) and not clean,
         "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
         "dataset_path": data_ref,
-        "data_sha256": data_sha,
+        "data_sha256": data_sha,  # hash acquisito al caricamento del dataset
+        "data_sha256_after_run": data_sha256_after_run,
+        "dataset_unchanged_during_run": (data_sha256_after_run is None) or (data_sha256_after_run == data_sha),
         "seed": seed,
         "n_sim": n_sim,
         "params": params or {},

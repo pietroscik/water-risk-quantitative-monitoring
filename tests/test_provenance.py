@@ -363,7 +363,50 @@ def test_dataset_effettivo_e_execution_id(tmp_path):
     d2 = json.loads(rec2.read_text())
     assert d2["data_sha256"] is None and d2["dataset_path"] is None
     # due esecuzioni stesso run_id: file distinti (mai sovrascrittura)
-    assert rec.name != rec2.name or True
     r1 = capture_run_provenance("same", {}, tmp_path, n_sim=10, seed=1)
     r2 = capture_run_provenance("same", {}, tmp_path, n_sim=10, seed=1)
     assert r1.name != r2.name and r1.exists() and r2.exists()
+
+
+def test_negative_dataset_cambiato_durante_run(tmp_path):
+    import json
+
+    from water_risk.run_manifest import capture_run_provenance
+
+    rec = capture_run_provenance("t", {}, tmp_path, n_sim=10, seed=1,
+                                 dataset_scope="national",
+                                 dataset_path="data/national/italy_municipal_water_risk.parquet",
+                                 data_sha256_after_run="0" * 64)
+    d = json.loads(rec.read_text())
+    assert d["dataset_unchanged_during_run"] is False
+    import water_risk.verify_integrity as vi
+    old = vi.REPO_ROOT
+    vi.REPO_ROOT = Path(__file__).resolve().parent.parent
+    try:
+        problems = []
+        vi._verify_exec_records(rec.parent.parent, problems)
+    finally:
+        vi.REPO_ROOT = old
+    assert any("cambiato durante la run" in p for p in problems if rec.name in p)
+
+
+def test_negative_record_malformato_e_commit_inesistente(tmp_path):
+    import water_risk.verify_integrity as vi
+
+    runs = tmp_path / "output_national" / "runs"
+    runs.mkdir(parents=True)
+    (runs / "bad.exec-x.json").write_text("{non json")
+    import json
+    good = json.loads((Path("output_national/runs/canonical_national_empirical_v1.json")).read_text())
+    good["record_type"] = "runtime_execution"
+    good["execution_commit"] = "f" * 40  # commit inesistente
+    (runs / "bad2.exec-y.json").write_text(json.dumps(good))
+    old = vi.REPO_ROOT
+    vi.REPO_ROOT = Path(__file__).resolve().parent.parent
+    try:
+        problems = []
+        vi._verify_exec_records(runs.parent, problems)
+    finally:
+        vi.REPO_ROOT = old
+    assert any("non parsabile" in p for p in problems)
+    assert any("non esiste nel repo" in p for p in problems)

@@ -41,19 +41,25 @@ COLUMNS = [
 BASELINE_VAR995_EUR = 37.50e9  # VaR 99,5% model-implied, portafoglio empirico (confronto_esposizione.csv)
 
 
-def _row(dimension, baseline_spec, alternative_spec, lo, hi, utype, ref) -> dict:
+def _row(dimension, baseline_spec, alternative_spec, lo, hi, utype, ref,
+         baseline: float | None = None) -> dict:
+    """baseline: VaR di RIFERIMENTO della singola dimensione (configurazione centrale
+    della sua sensitivity). Se None si usa la baseline canonica nazionale (37,50 Mld EUR).
+    relative_spread_pct e' sempre delta / baseline_di_riga * 100."""
     lo, hi = float(lo), float(hi)
+    if baseline is None:
+        baseline = BASELINE_VAR995_EUR
     min_v, max_v = round(min(lo, hi), 2), round(max(lo, hi), 2)
     delta = max_v - min_v  # esatto sui valori arrotondati: schema auto-consistente
     return {
         "dimension": dimension,
         "baseline_spec": baseline_spec,
         "alternative_spec": alternative_spec,
-        "baseline_var995_eur": BASELINE_VAR995_EUR,
+        "baseline_var995_eur": round(float(baseline), 2),
         "min_var995_eur": min_v,
         "max_var995_eur": max_v,
         "delta_var995_eur": round(delta, 2),
-        "relative_spread_pct": round(delta / BASELINE_VAR995_EUR * 100.0, 2),
+        "relative_spread_pct": round(delta / float(baseline) * 100.0, 2),
         "uncertainty_type": utype,
         "reference_csv": ref,
     }
@@ -78,21 +84,20 @@ def build_model_risk_decomposition(output_dir: Path | str = DEFAULT_OUT) -> pd.D
     cv_hi = float(cv["pml_var995_eur"].max())
     proxy_var = float(confronto.loc["VaR99.5_EUR", "baseline_450k"])
     emp_var = float(confronto.loc["VaR99.5_EUR", "empirica_ISTAT_OMI_CATASTO"])
-    # Banda numerica: osservata sul benchmark (20k-200k sims, spread relativo
-    # ~1% sul VaR del benchmark) e RIPROPOZIONATA alla scala nazionale, per
-    # non mescolare scala benchmark (800 asset) e denominatore nazionale.
-    mc_band_pct = (float(mc["pml_var995_eur"].max()) - float(mc["pml_var995_eur"].min())) / float(
-        mc["pml_var995_eur"].mean()
-    )
-    half = mc_band_pct / 2.0
-    mc_lo = BASELINE_VAR995_EUR * (1.0 - half)
-    mc_hi = BASELINE_VAR995_EUR * (1.0 + half)
+    # Banda numerica: valori REALI del benchmark 800 asset (20k-200k sims).
+    # Non viene riproporzionata al nazionale: la convergenza del sintetico e'
+    # evidenza di stabilita' del generatore, NON misura diretta dell'errore
+    # campionario del portafoglio nazionale (7.516 comuni).
+    mc_lo = float(mc["pml_var995_eur"].min())
+    mc_hi = float(mc["pml_var995_eur"].max())
+    mc_mean = float(mc["pml_var995_eur"].mean())
 
     rows = [
         _row("EP-tail extrapolation (T_r > 400)",
              "Fattore coda T_r > 400 = 1,0x L(Tr=400)",
              "Scala coda 0,5x -> 2,0x",
-             coda_lo, coda_hi, "specification", "sensitivity_coda_ep.csv"),
+             coda_lo, coda_hi, "specification", "sensitivity_coda_ep.csv",
+             baseline=float(coda.loc[coda["fattore_coda"] == 1.0, "pml_var995_eur"].iloc[0])),
         _row("Climate & compound",
              "Clima stazionario baseline (VaR 99,5% = 37,50 Mld EUR)",
              "SSP5-8.5 + compound (lambda=2,4, dSPI=-0,70)",
@@ -100,19 +105,22 @@ def build_model_risk_decomposition(output_dir: Path | str = DEFAULT_OUT) -> pd.D
         _row("Copula tail dependence",
              "Copula Student-t_5 gerarchica (rho_macro=0,15, rho_bacino=0,75)",
              "Copula Gaussiana (lambda_U=0, CRN, 20k sims)",
-             g_var, t_var, "dependence", "sensitivity_copula_t_vs_gaussiana.csv"),
+             g_var, t_var, "dependence", "sensitivity_copula_t_vs_gaussiana.csv",
+             baseline=t_var),
         _row("Intra-municipal heterogeneity CV",
              "Eterogeneita' intra-comunale CV = 0",
              "Log-normale CV in [0, 2] a esposizione totale costante (10k sims)",
-             cv_lo, cv_hi, "exposure", "sensitivity_eterogeneita_cv.csv"),
+             cv_lo, cv_hi, "exposure", "sensitivity_eterogeneita_cv.csv",
+             baseline=float(cv.loc[cv["cv"] == cv["cv"].min(), "pml_var995_eur"].iloc[0])),
         _row("Macro exposure calibration",
              "Proxy uniforme 450k EUR/UL (2.247,4 Mld EUR)",
              "Empirico ISTAT ASIA + OMI + Catasto (2.248,3 Mld EUR)",
              proxy_var, emp_var, "exposure", "confronto_esposizione.csv"),
-        _row("MC sampling variance (banda riproporzionata a scala nazionale)",
-             "N = 100.000 simulazioni",
-             f"N in [20.000, 200.000] (banda +/-{half*100:.1f}% osservata su benchmark 800 asset, riproporzionata al nazionale)",
-             mc_lo, mc_hi, "numerical", "sensitivity_mc_convergence.csv"),
+        _row("MC sampling variance (benchmark 800 asset, non nazionale)",
+             "N = 100.000 simulazioni (benchmark)",
+             "N in [20.000, 200.000] simulazioni, stesso seed (CRN)",
+             mc_lo, mc_hi, "numerical", "sensitivity_mc_convergence.csv",
+             baseline=mc_mean),
     ]
     return pd.DataFrame(rows, columns=COLUMNS)
 

@@ -78,3 +78,18 @@ def test_fig5_png_present():
 
     p = DEFAULT_FIGDIR / "fig4_model_risk_decomposition.png"
     assert p.exists() and p.stat().st_size > 10 * 1024
+
+
+def test_run_manifest_canonical():
+    import json
+
+    from water_risk.run_manifest import RUN_ID, build_run_manifest
+
+    m = build_run_manifest()
+    assert m["run_id"] == RUN_ID
+    assert len(m["config_sha256"]) == 64
+    assert m["monte_carlo"]["seed"] == 42
+    assert m["results"]["VaR99.5_EUR"] > 3.7e10
+    assert m["results"]["SSP585_compound"]["VaR99.5_EUR"] > m["results"]["VaR99.5_EUR"]
+    p = Path("output_national/RUN_MANIFEST.json")
+    assert p.exists() and json.loads(p.read_text())["run_id"] == RUN_ID

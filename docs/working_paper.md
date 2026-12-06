@@ -1,4 +1,4 @@
-# Beyond Static Flood Maps: Non-Stationary Compound Water Risk, Bayesian Satellite Updating, and Solvency II Capital Allocation in Italian Corporate Portfolios
+# Beyond Static Flood Maps: Non-Stationary Compound Water Risk, and Model-Implied Capital Allocation in Italian Corporate Portfolios
 
 **Autore:** Pietro Maietta — Dottore in Scienze Statistiche ed Attuariali (LM-83)  
 **Data:** Dicembre 2026  
@@ -10,7 +10,7 @@
 
 ## Abstract
 
-L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, $2.247,4\text{ Mld €}$ di valore esposto stimato) con una copula $t$ di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo *compound* (siccità antecedente $\to$ riduzione della capacità di infiltrazione $\to$ piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a $2,40\text{ Mld €}$, mentre il VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) raggiunge $37,52\text{ Mld €}$ ($\text{TVaR}_{99,5\%} = 51,26\text{ Mld €}$), con un beneficio di diversificazione spaziale del $63,3\%$. L'analisi evidenzia che $2.342$ comuni ($31,2\%$ del tessuto produttivo censito) ricadono integralmente "Fuori fascia" secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto *compound* (SSP5-8.5), il fabbisogno di capitale al 99,5% cresce del $+45,9\%$ fino a $54,99\text{ Mld €}$.
+L'introduzione dell'obbligo assicurativo contro gli eventi catastrofali per le imprese italiane (Legge di Bilancio 2024 e successivo decreto attuativo) impone un ripensamento strutturale dei modelli di quantificazione del rischio alluvionale. Le metodologie tradizionali, ancorate alle mappe statiche di pericolosità idraulica (mosaicatura ISPRA P1/P2/P3), presentano tre limiti critici: l'incapacità di catturare i deflussi pluviali rapidi al di fuori delle fasce fluviali perimetrate, l'ipotesi di stazionarietà climatica e l'assenza di aggiornamento dinamico post-evento. Questo working paper propone un'architettura quantitativa aperta che integra dataset pubblici nazionali (7.516 comuni italiani, 44 bacini idrografici HydroBASINS, $2.247,4\text{ Mld €}$ di valore esposto stimato) con una copula $t$ di Student spaziale a 100.000 simulazioni Monte Carlo, un modulo di aggiornamento bayesiano da osservazioni satellitari SAR e uno stress test non stazionario di tipo *compound* (siccità antecedente $\to$ riduzione della capacità di infiltrazione $\to$ piena). Su scala nazionale, la perdita attesa annua (AAL) si attesta a $2,43\text{ Mld €}$, mentre il VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) raggiunge $37,50\text{ Mld €}$ ($\text{TVaR}_{99,5\%} = 50,86\text{ Mld €}$), con un beneficio di diversificazione spaziale del $63,3\%$. Tutti i KPI canonici si ricavano dalla run `canonical_national_empirical_v1` (`output_national/RUN_MANIFEST.json`). L'analisi evidenzia che $2.342$ comuni ($31,2\%$ del tessuto produttivo censito) ricadono integralmente "Fuori fascia" secondo le mappe statiche ufficiali e che, in uno scenario climatico severo con effetto *compound* (SSP5-8.5), il fabbisogno di capitale al 99,5% cresce del $+48,1\%$ (run di stress `stress_test_compound.csv`) fino a $52,92\text{ Mld €}$.
 
 ---
 
@@ -81,7 +81,7 @@ La perdita aggregata annua del portafoglio nazionale $L = \sum_{i=1}^{7516} L_i$
 
 Il confronto tra l'AAL analitica (esatta) e la media campionaria delle 100.000 simulazioni Monte Carlo fornisce una verifica diretta dell'accuratezza numerica del generatore stocastico prima di valutare i quantili di coda:
 
-| Metrica di Portafoglio (Baseline Nazionale) | Valore Empirico | Significato Tecnico ed Economico |
+| Metrica di Portafoglio (run illustrativa $N=100.000$, seed 42) | Valore | Significato Tecnico ed Economico |
 |---|---:|---|
 | **AAL Analitica (Integrale deterministico)** | **2,396 Mld €** | Valore atteso esatto da integrazione sulle curve EP comunali |
 | **AAL Simulata Monte Carlo ($N = 100.000$)** | **2,416 Mld €** | Stima campionaria con scarto relativo vs. analitica dello **0,84%** |
@@ -91,7 +91,7 @@ Il confronto tra l'AAL analitica (esatta) e la media campionaria delle 100.000 s
 | **Somma $\text{VaR}_{99,5\%}$ Standalone** | **102,16 Mld €** | Fabbisogno teorico in ipotesi di perfetta correlazione positiva |
 | **Beneficio di Diversificazione Spaziale** | **63,3%** | Riduzione di capitale indotta dalla decorrelazione tra i 44 bacini |
 
-La discrepanza contenuta entro lo **0,84%** tra AAL analitica ($2,396\text{ Mld €}$) e AAL simulata ($2,416\text{ Mld €}$) attesta la stabilità del campionamento Monte Carlo anche su un portafoglio reale ad alta dimensionalità e forte asimmetria.
+La discrepanza contenuta entro lo **0,84%** tra AAL analitica ($2,396\text{ Mld €}$) e AAL simulata ($2,416\text{ Mld €}$) attesta la stabilità del campionamento Monte Carlo anche su un portafoglio reale ad alta dimensionalità e forte asimmetria. *Nota run:* questa tabella è la run illustrativa a 100.000 simulazioni; i **KPI canonici** del paper sono quelli della run `canonical_national_empirical_v1` (`RUN_MANIFEST.json`, `confronto_esposizione.csv`): AAL $2,429$ Mld €, VaR 99,5% $37,50$ Mld €, TVaR 99,5% $50,86$ Mld €.
 
 ### 3.2 Curva di Eccedenza delle Perdite (EP Curve Aggregata)
 
@@ -105,7 +105,7 @@ La curva di eccedenza aggregata sintetizza il profilo di severità dell'intero s
 | 50 | 2,00% | 98,00% | 19,99 | 32,71 |
 | 100 | 1,00% | 99,00% | 28,26 | 41,83 |
 | 150 | 0,67% | 99,33% | 33,83 | 47,32 |
-| **200 (Solvency II)** | **0,50%** | **99,50%** | **37,52** | **51,26** |
+| **200 (Solvency II)** | **0,50%** | **99,50%** | **37,50** | **50,86** |
 | 250 | 0,40% | 99,60% | 40,72 | 54,28 |
 | 500 | 0,20% | 99,80% | 50,63 | 63,66 |
 
@@ -142,7 +142,7 @@ Un valore $\text{TCI}_b > 1$ segnala che il bacino contribuisce alle catastrofi 
 
 Dalla scomposizione emergono tre evidenze strutturali:
 
-* **Iper-concentrazione di coda:** i primi **10 bacini** (su 44) assorbono il **73,54%** del $\text{TVaR}_{99,5\%}$ nazionale ($37,69\text{ Mld €}$ su $51,26\text{ Mld €}$), e i soli primi tre bacini (`215008`, `214091`, `215009`) concentrano il **37,08%** ($19,01\text{ Mld €}$).
+* **Iper-concentrazione di coda:** i primi **10 bacini** (su 44) assorbono il **73,54%** del $\text{TVaR}_{99,5\%}$ nazionale ($37,69\text{ Mld €}$ su $50,86\text{ Mld €}$), e i soli primi tre bacini (`215008`, `214091`, `215009`) concentrano il **37,08%** ($19,01\text{ Mld €}$).
 * **Penalità di concentrazione ($\text{TCI} = 1,32$):** nei bacini dell'Arno (`215008`) e dell'Alto Po (`214061`), la co-occorrenza spaziale degli asset ad alto valore amplifica la coda del $+32\%$ rispetto alla perdita attesa. A livello comunale, i primi cinque centri per contributo al $\text{TVaR}_{99,5\%}$ risultano **Firenze** ($1,89\text{ Mld €}$), **Genova** ($1,41\text{ Mld €}$), **Roma** ($1,08\text{ Mld €}$), **Rimini** ($1,04\text{ Mld €}$) e **Venezia** ($0,97\text{ Mld €}$).
 * **Effetto di dispersione spaziale ($\text{TCI} = 0,77$):** il macro-bacino padano `215001` (785 comuni, $221,8\text{ Mld €}$ di esposizione) presenta la quarta AAL nazionale, ma scende al settimo posto per capitale di coda perché la vasta estensione territoriale attenua la sincronia delle piene simultanee.
 
@@ -170,9 +170,9 @@ Tutti i parametri climatici sono classificati per natura epistemica (cfr. `docs/
 | **1. Baseline Stazionario** | 2,43 | — | 37,69 | — | 52,33 | — |
 | **2. SSP2-4.5 Solo Non-Stazionario** | 3,88 | +59,4% | 45,66 | +21,2% | 60,19 | +15,0% |
 | **3. SSP2-4.5 Non-Stazionario + Compound** | 3,94 | +62,0% | 46,72 | +24,0% | 61,37 | +17,3% |
-| **4. SSP5-8.5 Non-Stazionario + Compound** | **5,97** | **+145,5%** | **54,99** | **+45,9%** | **69,62** | **+33,0%** |
+| **4. SSP5-8.5 Non-Stazionario + Compound** | **5,90** | **+150,2%** | **52,92** | **+48,1%** | **67,26** | **+35,8%** |
 
-L'interazione *compound* tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario **SSP5-8.5 + Compound**, la perdita attesa annua aumenta di quasi due volte e mezza ($+145,5\%$, da $2,43\text{ Mld €}$ a $5,97\text{ Mld €}$) e il VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) sale di **$17,30\text{ Mld €}$** ($+45,9\%$).
+L'interazione *compound* tra siccità antecedente e precipitazione intensa produce una non-linearità marcata: sotto lo scenario **SSP5-8.5 + Compound**, la perdita attesa annua aumenta di quasi due volte e mezza ($+150,2\%$, da $2,36\text{ Mld €}$ a $5,90\text{ Mld €}$) e il VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) sale di **$17,19\text{ Mld €}$** ($+48,1\%$ nella run di stress a 30.000 simulazioni, `stress_test_compound.csv`).
 
 ![Figura 3 — Tornado sensitività del VaR 99,5%](figures/fig3_tornado_sensitivity.png)
 
@@ -189,11 +189,11 @@ Per valutare la sostenibilità finanziaria dello schema CatNat nazionale, la dis
 | **1. Ritenzione Imprese** | $0,00 \text{ – } 2,00$ | 0,865 | 35,81% | 2,00 | 5,33% |
 | **2. Mercato Privato (Cat XL)** | $2,00 \text{ – } 17,00$ | 1,228 | 50,81% | 15,00 | 39,97% |
 | **3. Backstop Pubblico (Stato)** | $> 17,00$ | 0,323 | 13,38% | **20,52** | **54,70%** |
-| **Totale Sistema Nazionale** | **Intera distribuzione** | **2,416** | **100,00%** | **37,52** | **100,00%** |
+| **Totale Sistema Nazionale** | **Intera distribuzione** | **2,429** | **100,00%** | **37,50** | **100,00%** |
 
 I numeri evidenziano una netta asimmetria funzionale tra frequenza e coda:
 
-* Il **settore privato** (imprese tramite ritenzione e assicuratori/riassicuratori tramite layer Cat XL) assorbe l'**86,62%** della perdita attesa annua ($2,093\text{ Mld €}$ su $2,416\text{ Mld €}$), gestendo in modo efficiente la sinistralità ordinaria e medio-grave.
+* Il **settore privato** (imprese tramite ritenzione e assicuratori/riassicuratori tramite layer Cat XL) assorbe l'**86,62%** della perdita attesa annua ($2,093\text{ Mld €}$ su $2,429\text{ Mld €}$), gestendo in modo efficiente la sinistralità ordinaria e medio-grave.
 * Il **backstop pubblico** interviene solo per il **13,38%** della perdita attesa ($323,2\text{ Mln €}$), ma assorbe il **54,70%** ($20,52\text{ Mld €}$) dello shock estremo al 99,5° percentile. Senza una garanzia pubblica di ultima istanza sulle code estreme, l'immobilizzo di capitale privato necessario per coprire l'intero SCR nazionale risulterebbe economicamente proibitivo.
 
 ---
@@ -230,20 +230,20 @@ In linea con la distinzione epistemica della Sezione 1, ogni parametro del model
 
 #### 7.3.1 Decomposizione unificata del model risk sul VaR 99,5%
 
-`water_risk/model_risk_decomposition.py` (`python -m water_risk.model_risk_decomposition`) compone le sei dimensioni di incertezza in `output_national/model_risk_decomposition.csv`. Ogni riga riporta l'intervallo $[\min(\text{VaR}_{99,5\%}), \max(\text{VaR}_{99,5\%})]$, il file sorgente e lo **spread relativo rispetto al baseline** (`relative_spread_pct = \Delta\text{VaR}_{99,5\%} / \text{VaR}_{99,5\%}^{baseline} \times 100`), inteso esclusivamente come ampiezza relativa dello spread — non come "quota spiegata" di model risk, data la non ortogonalità delle dimensioni:
+`water_risk/model_risk_decomposition.py` (`python -m water_risk.model_risk_decomposition`) compone le sei dimensioni di incertezza in `output_national/model_risk_decomposition.csv`. Ogni riga riporta l'intervallo $[\min(\text{VaR}_{99,5\%}), \max(\text{VaR}_{99,5\%})]$, il file sorgente e lo **spread relativo rispetto al baseline di riga** (`relative_spread_pct = \Delta / \text{baseline di riga} \times 100`; baseline canonica nazionale = 37,50 Mld € della run `canonical_national_empirical_v1`), inteso esclusivamente come ampiezza relativa dello spread — non come "quota spiegata" di model risk, data la non ortogonalità delle dimensioni:
 
 | Dimensione | Tipo | Intervallo VaR 99,5% (Mld €) | Δ (Mld €) | relative_spread_pct | Fonte |
 | --- | --- | --- | ---:| ---:| --- |
-| EP-tail extrapolation ($T_r > 400$, fattore 0,5×–2,0×) | specification | 31,81 – 51,03 | 19,22 | **51,25%** | `sensitivity_coda_ep.csv` |
+| EP-tail extrapolation ($T_r > 400$, fattore 0,5×–2,0×; rif. fattore 1,0 = 36,96) | specification | 31,81 – 51,03 | 19,22 | **51,99%** | `sensitivity_coda_ep.csv` |
 | Climate & compound (baseline vs SSP5-8.5 + compound) | scenario | 37,50 – 52,92 | 15,42 | **41,12%** | `stress_test_compound.csv` |
-| Copula tail dependence ($t_5$ vs Gaussiana, CRN) | dependence | 20,27 – 36,96 | 16,70 | **44,52%** | `sensitivity_copula_t_vs_gaussiana.csv` |
-| Eterogeneità intra-comunale CV 0–2 | exposure | 37,33 – 39,94 | 2,62 | **6,98%** | `sensitivity_eterogeneita_cv.csv` |
+| Copula tail dependence ($t_5$ vs Gaussiana, CRN; rif. $t_5$ = 36,96) | dependence | 20,27 – 36,96 | 16,70 | **45,17%** | `sensitivity_copula_t_vs_gaussiana.csv` |
+| Eterogeneità intra-comunale CV 0–2 (rif. CV=0 = 37,33) | exposure | 37,33 – 39,94 | 2,62 | **7,01%** | `sensitivity_eterogeneita_cv.csv` |
 | Calibrazione macro esposizione (proxy 2.247,4 vs empirica 2.248,3 Mld €) | exposure | 36,60 – 37,50 | 0,90 | **2,40%** | `confronto_esposizione.csv` |
-| Varianza di campionamento MC (banda ±0,9% da 20k–200k sims su benchmark, riproporzionata al nazionale) | numerical | 37,17 – 37,83 | 0,66 | **1,77%** | `sensitivity_mc_convergence.csv` |
+| Varianza di campionamento MC (benchmark 800 asset, 20k–200k sims; NON scala nazionale) | numerical | 1,333 – 1,357 (benchmark) | 0,02 | **1,77%** | `sensitivity_mc_convergence.csv` |
 
 ![Figura 4 — Model risk decomposition del VaR 99,5%](figures/fig4_model_risk_decomposition.png)
 
-**Figura 4.** Range-interval plot delle sei dimensioni: segmento $[\min, \max]$ del VaR 99,5% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello `relative_spread_pct` e colorazione per `uncertainty_type`. La banda numerica (1,77% a scala nazionale, riproporzionando la stabilità ±0,9% osservata sul benchmark 800 asset da 20k a 200k simulazioni) resta oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di **specifica** (coda EP), **dipendenza** (copula) e **scenario** (clima), non di campionamento.
+**Figura 4.** Range-interval plot delle sei dimensioni: segmento $[\min, \max]$ del VaR 99,5% model-implied in Mld €, linea verticale sul baseline nazionale (37,50 Mld €), badge dello `relative_spread_pct` e colorazione per `uncertainty_type`. La banda numerica (1,77% sul **benchmark sintetico** 800 asset, 20k–200k sims) è evidenza di stabilità del generatore stocastico, **non** una misura diretta dell'errore campionario del portafoglio nazionale (7.516 comuni), che richiederebbe una run di convergenza nazionale dedicata. Resta comunque oltre 20 volte inferiore agli spread strutturali: l'incertezza dominante è di **specifica** (coda EP), **dipendenza** (copula) e **scenario** (clima).
 
 Due dichiarazioni metodologiche conseguono direttamente dalla tabella:
 

@@ -132,7 +132,7 @@ Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke te
 
 ## 8. Documentazione scientifica
 
-- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (*Beyond Static Flood Maps...*) con i **risultati empirici nazionali reali** (7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ esposti; AAL 2,40 B€, VaR 99.5% 37,52 B€, TVaR 51,26 B€, +45,9% VaR in SSP5-8.5+compound, PPP con backstop al 54,7% della coda) e architettura a 3 livelli (baseline ufficiale / proiezioni CMIP6 esterne / layer dinamico proprietario)
+- [`docs/working_paper.md`](docs/working_paper.md) — working paper completo (*Beyond Static Flood Maps...*) con i **risultati empirici nazionali reali** (7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ esposti; KPI canonici run `canonical_national_empirical_v1` (`output_national/RUN_MANIFEST.json`): AAL 2,429 B€, VaR 99,5% 37,50 B€, TVaR 50,86 B€, +48,1% VaR in SSP5-8.5+compound, PPP con backstop al 54,7% della coda) e architettura a 3 livelli (baseline ufficiale / proiezioni CMIP6 esterne / layer dinamico proprietario)
 - [`docs/executive-summary.md`](docs/executive-summary.md) — executive summary di 2 pagine per C-level, Risk Manager e Attuari
 - [`docs/guida-water-risk.md`](docs/guida-water-risk.md) — nota di reference della guida sorgente
 - [`docs/model-risk-provenance.md`](docs/model-risk-provenance.md) — **Model Risk & Parameter Provenance Matrix**: ogni parametro collegato a fonte → natura epistemica (osservato/stimato/calibrato/assunto/scenario imposto) → metodo → sensitivity → impatto; CSV in `output_national/parameter_provenance_matrix.csv`

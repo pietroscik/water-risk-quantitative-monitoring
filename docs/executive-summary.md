@@ -7,15 +7,15 @@
 
 ## Il problema
 
-I modelli CatNat attuali trattano le mappe ISPRA come stazionarie e ignorano l'effetto compound siccita'→alluvione. Risultato: **sottostima sistematica del VaR 99,5% model-implied (livello di confidenza di riferimento Solvency II) e dei premi CatNat**, proprio nella coda catastrofale. Su scala nazionale il punto cieco è misurabile: **2.342 comuni (31,2%) sono "Fuori fascia"** nelle mappe ufficiali e generano AAL = 0 € nei modelli tradizionali.
+Un modello basato esclusivamente sulla perimetrazione statica ISPRA non rappresenta necessariamente il rischio pluviale locale, le condizioni antecedenti di umidità del suolo e l'evoluzione climatica: può quindi produrre una **sottostima delle perdite modellate** nei territori non adeguatamente rappresentati (senza confronto con sinistri osservati, non si può affermare una sottostima sistematica). Su scala nazionale il punto cieco è misurabile: **2.342 comuni (31,2%) sono "Fuori fascia"** nelle mappe ufficiali e generano AAL = 0 € nei modelli tradizionali.
 
 ## I numeri (Italia reale: 7.516 comuni, 44 bacini HydroBASINS, 2.247,4 B€ di valore esposto)
 
 | | Baseline | SSP5-8.5 + compound |
 | --- | --- | --- |
 | AAL | 2,40 B€ (MC vs analitica: 0,84%) | 5,97 B€ (+145,5%) |
-| PML VaR 99,5% model-implied (rif. Solvency II) | 37,52 B€ | 54,99 B€ (+45,9%) |
-| TVaR 99.5% | 51,26 B€ | 69,62 B€ (+33,0%) |
+| PML VaR 99,5% model-implied (rif. Solvency II) | 37,50 B€ | 52,92 B€ (+48,1%) |
+| TVaR 99.5% | 50,86 B€ | 67,26 B€ (+35,8%) |
 
 Beneficio di diversificazione spaziale: **63,3%** (vs 102,16 B€ di somma VaR standalone).
 
@@ -36,4 +36,4 @@ Il privato assorbe l'86,6% dell'AAL; lo Stato solo il 13,4% dell'AAL ma il **54,
 ## Riproducibilita'
 
 - Dati reali: 3 file statici ufficiali (ISPRA IdroGEO, ISTAT, WRI Aqueduct 4.0) → `national_etl.py` → `water-risk --national-real ...` (SHA-256 in `DATA_PROVENANCE.json`)
-- CI/Colab: benchmark sintetico 800 asset, 100k MC, 48 test automatici, badge **Open in Colab**
+- CI/Colab: benchmark sintetico 800 asset, 100k MC, 80 test automatici, badge **Open in Colab**

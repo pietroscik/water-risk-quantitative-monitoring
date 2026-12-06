@@ -91,7 +91,7 @@ def _verify_exec_records(out: Path, problems: list[str]) -> None:
                     problems.append(f"{tag}: {hfield} non SHA-256 valido")
         if d.get("data_sha256_after_run") and d.get("data_sha256") \
                 and d["data_sha256_after_run"] != d["data_sha256"]:
-            problems.append(f"{tag}: dataset cambiado durante la run (hash pre != post)")
+            problems.append(f"{tag}: dataset cambiato durante la run (hash pre != post)")
         # coerenza del booleano con gli hash registrati
         if "dataset_unchanged_during_run" in d:
             expected = (d.get("data_sha256_after_run") is None) or \

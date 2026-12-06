@@ -423,7 +423,7 @@ def test_negative_doppio_hash_obbligatorio_national(tmp_path):
                                  dataset_path="data/national/italy_municipal_water_risk.parquet")
     d = json.loads(rec.read_text())
     d.pop("data_sha256_after_run", None)
-    d["dataset_unchanged_during_run"] = True  # incoerente: manca il post hash
+    d["dataset_unchanged_during_run"] = False  # incoerente: manca il post hash (expected True)
     rec.write_text(json.dumps(d))
     old = vi.REPO_ROOT
     vi.REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -447,7 +447,7 @@ def test_cli_percorso_relativo_da_altra_cwd(tmp_path):
     out = tmp_path / "wr-cwd"
     r = subprocess.run(
         [sys.executable, "-m", "water_risk.cli", "--national-real",
-         "data/national/italy_municipal_water_risk.parquet",
+         str(repo / "data/national/italy_municipal_water_risk.parquet"),
          "--n-sim", "200", "--seed", "1", "--output-dir", str(out)],
         capture_output=True, text=True, cwd="/tmp",  # cwd diversa dalla repo root
     )

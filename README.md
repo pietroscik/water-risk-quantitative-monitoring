@@ -1,7 +1,7 @@
 # water-risk-quantitative-monitoring
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pietroscik/water-risk-quantitative-monitoring/blob/main/notebooks/00_reproduce_paper.ipynb)
-[![pytest](https://img.shields.io/badge/pytest-77%20passed-brightgreen)](#6-ci)
+[![pytest](https://img.shields.io/badge/pytest-97%20passed-brightgreen)](#6-ci)
 [![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.12-blue)](pyproject.toml)
 [![Municipalities](https://img.shields.io/badge/dati%20reali-7.516%20comuni%20italiani-blueviolet)](data/national/italy_municipal_water_risk.parquet)
 [![VaR 99.5%](https://img.shields.io/badge/VaR%2099.5%25%20model--implied%20(rif.%20Solvency%20II)-orange)](#kpi-nazionali-dati-reali)
@@ -115,7 +115,7 @@ Curve JRC → perdita GUL per scenario → **AAL** come area sotto la curva EP (
 pip install -e .          # core (numpy, pandas, scipy, statsmodels)
 pip install -e .[geo]     # layer geospaziale opzionale (duckdb, geopandas, rasterio, pysheds)
 pip install -e .[figures] # tavole grafiche (matplotlib) — python -m water_risk.figures
-python -m pytest          # 77 test (4 test geo saltati senza extra [geo])
+python -m pytest          # 97 test (4 test geo saltati senza extra [geo]; 101 nel job CI geo)
 water-risk --output-dir output --n-assets 60 --n-sim 100000
 ```
 

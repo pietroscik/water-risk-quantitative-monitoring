@@ -92,11 +92,14 @@ def _verify_exec_records(out: Path, problems: list[str]) -> None:
         if d.get("data_sha256_after_run") and d.get("data_sha256") \
                 and d["data_sha256_after_run"] != d["data_sha256"]:
             problems.append(f"{tag}: dataset cambiato durante la run (hash pre != post)")
-        # coerenza del booleano con gli hash registrati
-        if "dataset_unchanged_during_run" in d:
+        # booleano OBBLIGATORIO e di tipo bool (una stringa "false" non vale)
+        ub = d.get("dataset_unchanged_during_run")
+        if not isinstance(ub, bool):
+            problems.append(f"{tag}: dataset_unchanged_during_run mancante o non booleano")
+        else:
             expected = (d.get("data_sha256_after_run") is None) or \
                        (d.get("data_sha256_after_run") == d.get("data_sha256"))
-            if bool(d["dataset_unchanged_during_run"]) != expected:
+            if ub != expected:
                 problems.append(f"{tag}: dataset_unchanged_during_run incoerente con gli hash")
         if not isinstance(d.get("working_tree_clean"), bool):
             problems.append(f"{tag}: working_tree_clean non booleano")

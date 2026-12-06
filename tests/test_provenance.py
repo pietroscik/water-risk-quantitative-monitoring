@@ -459,3 +459,48 @@ def test_cli_percorso_relativo_da_altra_cwd(tmp_path):
     import hashlib
     real = hashlib.sha256((repo / "data/national/italy_municipal_water_risk.parquet").read_bytes()).hexdigest()
     assert d["data_sha256"] == real and d["data_sha256_after_run"] == real
+
+
+def test_negative_booleano_non_bool_o_incoerente(tmp_path):
+    import json
+
+    import water_risk.verify_integrity as vi
+    from water_risk.run_manifest import capture_run_provenance
+
+    rec = capture_run_provenance("t", {}, tmp_path, n_sim=10, seed=1, dataset_scope="national",
+                                 dataset_path="data/national/italy_municipal_water_risk.parquet")
+    d = json.loads(rec.read_text())
+    d["dataset_unchanged_during_run"] = "false"  # stringa: deve essere rifiutata
+    rec.write_text(json.dumps(d))
+    old = vi.REPO_ROOT
+    vi.REPO_ROOT = Path(__file__).resolve().parent.parent
+    try:
+        problems = []
+        vi._verify_exec_records(rec.parent.parent, problems)
+    finally:
+        vi.REPO_ROOT = old
+    assert any("non booleano" in p for p in problems if rec.name in p)
+
+
+def test_cli_percorso_relativo_reale_da_cwd_esterna(tmp_path):
+    """File in tmp passato con percorso RELATIVO da cwd esterna: la CLI deve
+    risolverlo rispetto alla cwd e registrare hash del file reale."""
+    import hashlib
+    import json
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parent.parent
+    ds = tmp_path / "mini.parquet"
+    pd.read_parquet(repo / "data/national/italy_municipal_water_risk.parquet").head(50).to_parquet(ds)
+    out = tmp_path / "wr-rel"
+    r = subprocess.run(
+        [sys.executable, "-m", "water_risk.cli", "--national-real", "mini.parquet",
+         "--n-sim", "200", "--seed", "1", "--output-dir", str(out)],
+        capture_output=True, text=True, cwd=tmp_path,  # percorso relativo rispetto a tmp_path
+    )
+    assert r.returncode == 0, r.stderr[-1500:]
+    recs = list((out / "runs").glob("*.exec-*.json"))
+    d = json.loads(recs[0].read_text())
+    assert Path(d["dataset_path"]).is_absolute() and d["dataset_path"].endswith("mini.parquet")
+    assert d["data_sha256"] == hashlib.sha256(ds.read_bytes()).hexdigest()

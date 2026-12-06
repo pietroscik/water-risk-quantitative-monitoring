@@ -120,6 +120,18 @@ def main() -> None:
             output_dir=args.output_dir, n_assets=args.n_assets, n_sim=args.n_sim, seed=args.seed,
             benchmark=args.benchmark,
         )
+    # provenance runtime: registrata al momento dell'esecuzione
+    from water_risk.run_manifest import RUN_ID, capture_run_provenance
+    from datetime import datetime, timezone
+    started = datetime.now(timezone.utc).isoformat()
+    run_id = RUN_ID if args.national_real else f"cli_run_{args.seed}_{args.n_sim}"
+    rec_path = capture_run_provenance(
+        run_id, results, args.output_dir, n_sim=args.n_sim, seed=args.seed,
+        started_at_utc=started,
+        params={"benchmark": args.benchmark, "real": bool(real_path)},
+    )
+    print(f"\nProvenance run registrata: {rec_path}")
+
     pd.set_option("display.width", 160)
     print("=== Score composito (top 5) ===")
     print(results["scored"][["asset_id", "classe_ispra", "c_wri", "water_risk_score"]].head())

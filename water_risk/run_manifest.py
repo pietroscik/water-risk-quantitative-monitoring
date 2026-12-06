@@ -230,3 +230,61 @@ def main(argv: list[str] | None = None) -> Path:
 
 if __name__ == "__main__":
     main()
+
+
+def _working_tree_clean() -> bool:
+    r = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, cwd=REPO_ROOT)
+    return not r.stdout.strip()
+
+
+def capture_run_provenance(
+    run_id: str,
+    results: dict,
+    output_dir: Path | str,
+    n_sim: int,
+    seed: int,
+    started_at_utc: str | None = None,
+    params: dict | None = None,
+    refuse_canonical_if_dirty: bool = True,
+) -> Path:
+    """Registra la provenance AL MOMENTO DELL'ESECUZIONE (non a posteriori).
+
+    Campi obbligatori: run_id, git_commit, working_tree_clean, config_sha256,
+    data_sha256, seed, n_sim, dependency_versions, started/completed_at_utc, results.
+    Se run_id e' quello canonico e il working tree e' sporco, solleva errore:
+    una run canonica non puo' essere etichettata con codice non committato.
+    """
+    from datetime import datetime, timezone
+
+    commit = _git_commit()
+    clean = _working_tree_clean()
+    if run_id == RUN_ID and refuse_canonical_if_dirty and not clean:
+        raise RuntimeError(
+            "working tree non pulito: la run non puo' essere etichettata "
+            f"'{RUN_ID}'. Committa prima le modifiche.")
+    now = datetime.now(timezone.utc).isoformat()
+    data_file = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
+    metrics = results.get("metrics")
+    kpis = {}
+    if metrics is not None and hasattr(metrics, "to_dict"):
+        kpis = {k: float(v) for k, v in metrics.to_dict().items() if isinstance(v, (int, float))}
+    record = {
+        "run_id": run_id,
+        "git_commit": commit,
+        "working_tree_clean": clean,
+        "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
+        "data_sha256": _sha256(data_file) if data_file.exists() else None,
+        "seed": seed,
+        "n_sim": n_sim,
+        "params": params or {},
+        "dependency_versions": _dep_versions(),
+        "started_at_utc": started_at_utc or now,
+        "completed_at_utc": now,
+        "results": kpis,
+    }
+    out = Path(output_dir)
+    runs_dir = out / "runs"
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    path = runs_dir / f"{run_id}.json"
+    path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+    return path

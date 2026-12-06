@@ -26,7 +26,7 @@ Risultati su **7.516 comuni italiani** (44 bacini HydroBASINS, dati ISPRA/ISTAT/
 
 | KPI | Valore | Note |
 | --- | ---:| --- |
-| Esposizione empirica (ISTAT+OMI+Catasto) | **2.248,3 Mld €** | vs 2.247,4 Mld € proxy 450k €/UL |
+| Esposizione stimata su base empirica (ISTAT+OMI+Catasto) | **2.248,3 Mld €** | vs 2.247,4 Mld € proxy 450k €/UL |
 | AAL nazionale (analitica / MC) | **2,429 Mld €** | MC 100k sims |
 | VaR 99,5% model-implied (rif. Solvency II, $T_r$=200) | **37,50 Mld €** | TVaR 99,5% = 50,86 Mld €; non è lo SCR regolamentare |
 | Copula Gaussiana (CRN) — model risk | **−45% sul VaR 99,5%** | 20,27 Mld € a 20k sims |

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -109,13 +110,39 @@ def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
             problems.append("VaR record run canonica != manifest")
         if rec.get("data_sha256") != _sha256(REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"):
             problems.append("data_sha256 record run canonica != parquet")
-        if len(str(rec.get("code_commit", ""))) != 40:
-            problems.append("code_commit record run canonica non valido")
+        # campi completi: code_commit esadecimale 40 che ESISTE nel repo
+        cc = str(rec.get("code_commit", ""))
+        import re as _re
+        if not _re.fullmatch(r"[0-9a-f]{40}", cc):
+            problems.append("code_commit record run canonica non esadecimale 40")
+        else:
+            r = subprocess.run(["git", "cat-file", "-e", f"{cc}^{{commit}}"],
+                               capture_output=True, cwd=REPO_ROOT)
+            if r.returncode != 0:
+                problems.append(f"code_commit {cc[:8]} non esiste nel repository")
+        if rec.get("config_sha256") != m.get("config_sha256"):
+            problems.append("config_sha256 record run canonica != manifest")
+        if rec.get("n_sim") != m["monte_carlo"]["n_sim"]:
+            problems.append("n_sim record run canonica != manifest")
+        if abs(rec["kpi"].get("aal_eur", 0) - m["results"]["AAL_EUR"]) > 1.0:
+            problems.append("AAL record run canonica != manifest")
+        if abs(rec["kpi"].get("tvar995_eur", 0) - m["results"]["TVaR99.5_EUR"]) > 1.0:
+            problems.append("TVaR record run canonica != manifest")
     rec = out / "run_reconciliation.csv"
     if rec.exists() and manifest_path.exists():
         df = pd.read_csv(rec)
-        if "canonical_national_empirical_v1" not in set(df["run_id"]):
+        row = df[df["run_id"] == "canonical_national_empirical_v1"]
+        if row.empty:
             problems.append("run_reconciliation.csv senza la run canonica")
+        else:
+            r0 = row.iloc[0]
+            m = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if abs(float(r0["baseline_var995_eur"]) - m["results"]["VaR99.5_EUR"]) > 1.0:
+                problems.append("run_reconciliation VaR canonica != manifest")
+            if int(r0["n_sim"]) != m["monte_carlo"]["n_sim"]:
+                problems.append("run_reconciliation n_sim canonica != manifest")
+            if int(r0["seed"]) != m["monte_carlo"]["seed"]:
+                problems.append("run_reconciliation seed canonica != manifest")
     return problems
 
 

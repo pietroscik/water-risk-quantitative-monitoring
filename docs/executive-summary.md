@@ -9,7 +9,7 @@
 
 Un modello basato esclusivamente sulla perimetrazione statica ISPRA non rappresenta necessariamente il rischio pluviale locale, le condizioni antecedenti di umidità del suolo e l'evoluzione climatica: può quindi produrre una **sottostima delle perdite modellate** nei territori non adeguatamente rappresentati (senza confronto con sinistri osservati, non si può affermare una sottostima sistematica). Su scala nazionale il punto cieco è misurabile: **2.342 comuni (31,2%) sono "Fuori fascia"** nelle mappe ufficiali e generano AAL = 0 € nei modelli tradizionali.
 
-## I numeri (Italia reale: 7.516 comuni, 44 bacini HydroBASINS, 2.248,3 B€ di valore esposto empirico)
+## I numeri (Italia reale: 7.516 comuni, 44 bacini HydroBASINS, 2.248,3 B€ di valore esposto stimato su base empirica)
 
 | | Baseline | SSP5-8.5 + compound |
 | --- | --- | --- |

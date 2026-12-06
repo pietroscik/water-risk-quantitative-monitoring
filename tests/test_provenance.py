@@ -150,3 +150,30 @@ def test_verify_integrity_detects_tampering(tmp_path):
     finally:
         vi.REPO_ROOT = old_root
     assert problems, "la verifica deve fallire su file manomesso"
+
+
+def test_capture_run_provenance_runtime(tmp_path):
+    from water_risk.run_manifest import RUN_ID, capture_run_provenance
+
+    rec = capture_run_provenance("test_run", {"metrics": pd.DataFrame({"VaR99.5_EUR": [1.0]})},
+                                 tmp_path, n_sim=1000, seed=1)
+    import json
+    d = json.loads(rec.read_text())
+    assert d["run_id"] == "test_run"
+    assert len(d["git_commit"]) == 40 and isinstance(d["working_tree_clean"], bool)
+    assert d["config_sha256"] and d["data_sha256"] and d["seed"] == 1 and d["n_sim"] == 1000
+    assert d["started_at_utc"] and d["completed_at_utc"]
+    assert "numpy" in d["dependency_versions"]
+
+
+def test_capture_refuses_canonical_if_dirty(tmp_path):
+    import water_risk.run_manifest as rm
+    from water_risk.run_manifest import RUN_ID, capture_run_provenance
+
+    old = rm._working_tree_clean
+    rm._working_tree_clean = lambda: False  # simula tree sporco
+    try:
+        with pytest.raises(RuntimeError):
+            capture_run_provenance(RUN_ID, {}, tmp_path, n_sim=10, seed=1)
+    finally:
+        rm._working_tree_clean = old

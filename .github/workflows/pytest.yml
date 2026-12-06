@@ -29,3 +29,20 @@ jobs:
         run: python -m pytest -q
       - name: Smoke-test CLI pipeline
         run: python -m water_risk.cli --output-dir /tmp/wr-output --n-assets 20 --n-sim 10000
+      - name: Verifica integrita' dati e KPI vs manifest
+        run: python -m water_risk.verify_integrity
+
+  test-geo:
+    # job dedicato con dipendenze geospaziali complete: i test geo non devono restare saltati
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package with geo dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[test,geo]
+      - name: Run tests (inclusi test geospaziali)
+        run: python -m pytest -q

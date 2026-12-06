@@ -96,3 +96,14 @@ def test_run_manifest_canonical():
     assert m["results"]["SSP585_compound"]["VaR99.5_EUR"] > m["results"]["VaR99.5_EUR"]
     p = Path("output_national/RUN_MANIFEST.json")
     assert p.exists() and json.loads(p.read_text())["run_id"] == RUN_ID
+
+
+def test_run_reconciliation_and_integrity():
+    from water_risk.run_manifest import build_run_reconciliation
+    from water_risk.verify_integrity import verify
+
+    rec = build_run_reconciliation()
+    assert "canonical_national_empirical_v1" in set(rec["run_id"])
+    assert len(rec) >= 6
+    problems = verify()
+    assert problems == [], problems

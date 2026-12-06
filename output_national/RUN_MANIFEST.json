@@ -1,6 +1,6 @@
 {
   "run_id": "canonical_national_empirical_v1",
-  "run_code_commit": "e12d6b296d164321d41f02a52516bc73a509a603",
+  "run_code_commit": "bdf27a216735ec22731d818e7eea6e57acdd6f65",
   "manifest_note": "run_code_commit = commit del codice usato per generare i risultati; la release documentale e' taggata separatamente (es. v1.0.0).",
   "config_sha256": "c25dd4916232f8945222d089186345453e1db347bf418e11897f47eab58451c9",
   "data_provenance_sha256": {

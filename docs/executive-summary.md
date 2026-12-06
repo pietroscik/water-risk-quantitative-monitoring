@@ -13,7 +13,7 @@ Un modello basato esclusivamente sulla perimetrazione statica ISPRA non rapprese
 
 | | Baseline | SSP5-8.5 + compound |
 | --- | --- | --- |
-| AAL | 2,40 B€ (MC vs analitica: 0,84%) | 5,97 B€ (+145,5%) |
+| AAL | 2,429 B€ (run canonica) | 5,90 B€ (+150,2% vs baseline run di stress 30k) |
 | PML VaR 99,5% model-implied (rif. Solvency II) | 37,50 B€ | 52,92 B€ (+41,12% vs canonico; +48,1% vs baseline run di stress 30k) |
 | TVaR 99.5% | 50,86 B€ | 67,26 B€ (+35,8%) |
 
@@ -36,4 +36,4 @@ Il privato assorbe l'86,6% dell'AAL; lo Stato solo il 13,4% dell'AAL ma il **54,
 ## Riproducibilita'
 
 - Dati reali: 3 file statici ufficiali (ISPRA IdroGEO, ISTAT, WRI Aqueduct 4.0) → `national_etl.py` → `water-risk --national-real ...` (SHA-256 in `DATA_PROVENANCE.json`)
-- CI/Colab: benchmark sintetico 800 asset, 100k MC, 80 test automatici, badge **Open in Colab**
+- CI/Colab: benchmark sintetico 800 asset, 100k MC, 77 test superati + 4 saltati (componente geo opzionale), badge **Open in Colab**

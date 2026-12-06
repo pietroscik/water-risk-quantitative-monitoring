@@ -119,6 +119,8 @@ python -m pytest          # 77 test (4 test geo saltati senza extra [geo])
 water-risk --output-dir output --n-assets 60 --n-sim 100000
 ```
 
+**Verifica della provenance (chiusa nei percorsi coperti dai test):** il sistema registra identità del codice, configurazione, dataset, hash acquisiti prima e dopo l'elaborazione e risultati per singola esecuzione (`output_national/runs/`). La suite comprende test positivi e negativi ed è eseguita in CI. Questa evidenza attesta la correttezza dei controlli implementati nei percorsi verificati, **ma non è certificazione universale del processo né validazione statistica del modello** (livelli distinti: software verificato / numerica verificata / modello calibrato / modello validato).
+
 ## 6. CI
 
 Workflow `.github/workflows/pytest.yml`: pytest su Python 3.10–3.12 + smoke test CLI su ogni push/PR verso `main`.

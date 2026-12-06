@@ -113,6 +113,9 @@ def main() -> None:
     from water_risk.run_manifest import RUN_ID, capture_run_provenance
 
     real_path = args.real_pilot or args.national_real
+    if real_path:
+        # risolvi in assoluto: lettura, hashing e registrazione devono usare lo stesso percorso
+        real_path = str(Path(real_path).resolve())
     run_id = RUN_ID if args.national_real else f"cli_run_{args.seed}_{args.n_sim}"
     started = datetime.now(timezone.utc).isoformat()  # PRIMA della simulazione
     status = "success"

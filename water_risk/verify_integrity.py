@@ -81,9 +81,23 @@ def _verify_exec_records(out: Path, problems: list[str]) -> None:
                                    capture_output=True, cwd=REPO_ROOT)
                 if r.returncode != 0:
                     problems.append(f"{tag}: run_code_commit {rcc[:8]} non esiste nel repo")
+        # doppio hash obbligatorio per scope national/pilot, entrambi SHA-256 validi
+        if d.get("dataset_scope") in ("national", "pilot"):
+            for hfield in ("data_sha256", "data_sha256_after_run"):
+                h = str(d.get(hfield) or "")
+                if not h:
+                    problems.append(f"{tag}: {hfield} mancante per scope {d.get('dataset_scope')}")
+                elif not _re.fullmatch(r"[0-9a-f]{64}", h):
+                    problems.append(f"{tag}: {hfield} non SHA-256 valido")
         if d.get("data_sha256_after_run") and d.get("data_sha256") \
                 and d["data_sha256_after_run"] != d["data_sha256"]:
-            problems.append(f"{tag}: dataset cambiato durante la run (hash pre != post)")
+            problems.append(f"{tag}: dataset cambiado durante la run (hash pre != post)")
+        # coerenza del booleano con gli hash registrati
+        if "dataset_unchanged_during_run" in d:
+            expected = (d.get("data_sha256_after_run") is None) or \
+                       (d.get("data_sha256_after_run") == d.get("data_sha256"))
+            if bool(d["dataset_unchanged_during_run"]) != expected:
+                problems.append(f"{tag}: dataset_unchanged_during_run incoerente con gli hash")
         if not isinstance(d.get("working_tree_clean"), bool):
             problems.append(f"{tag}: working_tree_clean non booleano")
         if d.get("status") not in ("success", "failed"):

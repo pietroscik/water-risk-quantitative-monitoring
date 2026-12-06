@@ -410,3 +410,52 @@ def test_negative_record_malformato_e_commit_inesistente(tmp_path):
         vi.REPO_ROOT = old
     assert any("non parsabile" in p for p in problems)
     assert any("non esiste nel repo" in p for p in problems)
+
+
+def test_negative_doppio_hash_obbligatorio_national(tmp_path):
+    import json
+
+    import water_risk.verify_integrity as vi
+    from water_risk.run_manifest import capture_run_provenance
+
+    # national senza hash post-run -> errore
+    rec = capture_run_provenance("t", {}, tmp_path, n_sim=10, seed=1, dataset_scope="national",
+                                 dataset_path="data/national/italy_municipal_water_risk.parquet")
+    d = json.loads(rec.read_text())
+    d.pop("data_sha256_after_run", None)
+    d["dataset_unchanged_during_run"] = True  # incoerente: manca il post hash
+    rec.write_text(json.dumps(d))
+    old = vi.REPO_ROOT
+    vi.REPO_ROOT = Path(__file__).resolve().parent.parent
+    try:
+        problems = []
+        vi._verify_exec_records(rec.parent.parent, problems)
+    finally:
+        vi.REPO_ROOT = old
+    mine = [p for p in problems if rec.name in p]
+    assert any("data_sha256_after_run mancante" in p for p in mine)
+    assert any("incoerente" in p for p in mine)
+
+
+def test_cli_percorso_relativo_da_altra_cwd(tmp_path):
+    """La CLI risolve il dataset in percorso assoluto: stessa hash da qualsiasi cwd."""
+    import json
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parent.parent
+    out = tmp_path / "wr-cwd"
+    r = subprocess.run(
+        [sys.executable, "-m", "water_risk.cli", "--national-real",
+         "data/national/italy_municipal_water_risk.parquet",
+         "--n-sim", "200", "--seed", "1", "--output-dir", str(out)],
+        capture_output=True, text=True, cwd="/tmp",  # cwd diversa dalla repo root
+    )
+    assert r.returncode == 0, r.stderr[-1500:]
+    recs = list((out / "runs").glob("*.exec-*.json"))
+    assert recs
+    d = json.loads(recs[0].read_text())
+    assert Path(d["dataset_path"]).is_absolute()
+    import hashlib
+    real = hashlib.sha256((repo / "data/national/italy_municipal_water_risk.parquet").read_bytes()).hexdigest()
+    assert d["data_sha256"] == real and d["data_sha256_after_run"] == real

@@ -137,6 +137,7 @@ def main() -> None:
             n_sim=args.n_sim, seed=args.seed, started_at_utc=started, status=status,
             params={"benchmark": args.benchmark, "real": bool(real_path)},
             dataset_scope="national" if args.national_real else ("pilot" if args.real_pilot else "synthetic"),
+            dataset_path=str(real_path) if real_path else None,
         )
         print(f"\nProvenance run registrata ({status}): {rec_path}")
 

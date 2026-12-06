@@ -93,11 +93,25 @@ def _verify_exec_records(out: Path, problems: list[str]) -> None:
             problems.append(f"{tag}: config_sha256 non valido")
         elif csha != actual_config:
             problems.append(f"{tag}: config_sha256 != hash reale di config.yaml")
-        if actual_data is not None:
-            if not _re.fullmatch(r"[0-9a-f]{64}", dsha):
+        # data_sha256 deve corrispondere al DATASET EFFETTIVO (dataset_path), non sempre al parquet nazionale
+        dpath = d.get("dataset_path")
+        if dpath:
+            df_path = Path(dpath)
+            if not df_path.is_absolute():
+                df_path = REPO_ROOT / df_path
+            if not df_path.exists():
+                problems.append(f"{tag}: dataset_path inesistente: {dpath}")
+            elif not _re.fullmatch(r"[0-9a-f]{64}", dsha):
                 problems.append(f"{tag}: data_sha256 non valido")
-            elif dsha != actual_data:
-                problems.append(f"{tag}: data_sha256 != hash reale del parquet")
+            elif dsha != _sha256(df_path):
+                problems.append(f"{tag}: data_sha256 != hash reale di {dpath}")
+        elif d.get("dataset_scope") in ("national", "pilot"):
+            problems.append(f"{tag}: dataset_path mancante per scope {d.get('dataset_scope')}")
+        # synthetic: nessun data_sha256 attribuito al parquet nazionale
+        if d.get("dataset_scope") == "synthetic" and dsha and actual_data and dsha == actual_data:
+            problems.append(f"{tag}: run synthetic non deve portare l'hash del parquet nazionale")
+        if not d.get("execution_id") or d.get("execution_id") not in f.name:
+            problems.append(f"{tag}: execution_id mancante o non coerente col nome file")
         # KPI: presenti, numerici, finiti
         kpi = d.get("kpi", {})
         for key in ("baseline_var995_eur", "tvar995_eur"):
@@ -111,6 +125,39 @@ def _verify_exec_records(out: Path, problems: list[str]) -> None:
                 problems.append(f"{tag}: canonical=True incoerente (scope/clean/status/KPI)")
         if d.get("promotion_blocked") and d.get("canonical"):
             problems.append(f"{tag}: promotion_blocked e canonical insieme incoerenti")
+
+
+
+def _verify_historical_records(out: Path, problems: list[str]) -> None:
+    """Validazione simmetrica dei record historical_artifact (schema v1)."""
+    import re as _re
+
+    runs_dir = out / "runs"
+    if not runs_dir.exists():
+        return
+    for f in sorted(runs_dir.glob("*.json")):
+        if ".exec-" in f.name:
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        tag = f.name
+        if d.get("provenance_schema_version") != 1:
+            problems.append(f"{tag}: schema version != 1")
+        if d.get("record_type") != "historical_artifact":
+            problems.append(f"{tag}: record_type != historical_artifact")
+        for field in ("code_commit", "run_code_commit"):
+            cc = str(d.get(field) or "")
+            if not _re.fullmatch(r"[0-9a-f]{40}", cc):
+                problems.append(f"{tag}: {field} non esadecimale 40")
+            else:
+                r = subprocess.run(["git", "cat-file", "-e", f"{cc}^{{commit}}"],
+                                   capture_output=True, cwd=REPO_ROOT)
+                if r.returncode != 0:
+                    problems.append(f"{tag}: {field} {cc[:8]} non esiste nel repo")
+        # kpi vuoto ammesso solo per run a griglia (fonte CSV presente)
+        if not d.get("kpi") and not d.get("fonte"):
+            problems.append(f"{tag}: kpi mancanti")
+        if not d.get("data_sha256") or not _re.fullmatch(r"[0-9a-f]{64}", str(d["data_sha256"])):
+            problems.append(f"{tag}: data_sha256 non valido")
 
 
 def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
@@ -156,6 +203,7 @@ def verify(output_dir: Path | str = REPO_ROOT / "output_national") -> list[str]:
         problems.append("RUN_MANIFEST.json mancante")
 
     _verify_exec_records(out, problems)
+    _verify_historical_records(out, problems)
 
     # hash di tutti gli output committati
     out_hashes = out / "OUTPUT_SHA256.json"

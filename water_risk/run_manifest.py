@@ -285,6 +285,7 @@ def capture_run_provenance(
     params: dict | None = None,
     status: str = "success",
     dataset_scope: str = "synthetic",
+    dataset_path: str | None = None,
 ) -> Path:
     """Provenance runtime, schema v1 (unico con i record storici).
 
@@ -303,7 +304,19 @@ def capture_run_provenance(
     commit = _git_commit()
     clean = _working_tree_clean()
     now = datetime.now(timezone.utc).isoformat()
-    data_file = REPO_ROOT / "data" / "national" / "italy_municipal_water_risk.parquet"
+    # dataset EFFETTIVO: percorso passato dal chiamante; per il sintetico nessun file
+    if dataset_path:
+        data_file = Path(dataset_path)
+        if not data_file.is_absolute():
+            data_file = REPO_ROOT / data_file
+        data_sha = _sha256(data_file) if data_file.exists() else None
+        data_ref = str(Path(dataset_path))
+    else:
+        data_file = None
+        data_sha = None
+        data_ref = None  # portafoglio sintetico: provenance = generatore + config + seed
+    import uuid
+    execution_id = f"{now.replace(':', '').replace('-', '')[:14]}-{uuid.uuid4().hex[:8]}"
     # una run nazionale NON e' automaticamente la run canonica del paper:
     # canonical solo se: run_id canonico + scope national + tree pulito +
     # status success + KPI richiesti presenti e finiti
@@ -316,6 +329,7 @@ def capture_run_provenance(
         "provenance_schema_version": PROVENANCE_SCHEMA_VERSION,
         "record_type": "runtime_execution",
         "run_id": run_id,
+        "execution_id": execution_id,
         "dataset_scope": dataset_scope,
         "canonical": canonical,
         "execution_commit": commit,
@@ -324,7 +338,8 @@ def capture_run_provenance(
         "working_tree_clean": clean,
         "promotion_blocked": (run_id == RUN_ID) and not clean,
         "config_sha256": _sha256(REPO_ROOT / "config.yaml"),
-        "data_sha256": _sha256(data_file) if data_file.exists() else None,
+        "dataset_path": data_ref,
+        "data_sha256": data_sha,
         "seed": seed,
         "n_sim": n_sim,
         "params": params or {},
@@ -337,6 +352,7 @@ def capture_run_provenance(
     out = Path(output_dir)
     runs_dir = out / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
-    path = runs_dir / f"{run_id}.exec-{commit[:8]}.json"
+    # execution_id univoco: mai sovrascrivere esecuzioni precedenti
+    path = runs_dir / f"{run_id}.exec-{execution_id}.json"
     path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
     return path

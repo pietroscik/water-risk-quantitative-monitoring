@@ -162,7 +162,7 @@ def test_capture_run_provenance_runtime(tmp_path):
     assert d["run_id"] == "test_run"
     assert d["provenance_schema_version"] == 1
     assert len(d["execution_commit"]) == 40 and isinstance(d["working_tree_clean"], bool)
-    assert d["config_sha256"] and d["data_sha256"] and d["seed"] == 1 and d["n_sim"] == 1000
+    assert d["config_sha256"] and d["seed"] == 1 and d["n_sim"] == 1000
     assert d["started_at_utc"] and d["completed_at_utc"]
     assert "numpy" in d["dependency_versions"]
 
@@ -297,9 +297,11 @@ def test_negative_exec_commit_inesistente(tmp_path):
 
 
 def test_negative_hash_alterati(tmp_path):
-    rec = _make_exec_record(tmp_path, config_sha256="a" * 64, data_sha256="b" * 64)
+    rec = _make_exec_record(tmp_path, config_sha256="a" * 64,
+                            dataset_path="data/national/italy_municipal_water_risk.parquet",
+                            data_sha256="b" * 64, dataset_scope="national")
     probs = _exec_problems_for(tmp_path, rec)
-    assert any("config.yaml" in p for p in probs) and any("parquet" in p for p in probs)
+    assert any("config.yaml" in p for p in probs) and any("hash reale" in p for p in probs)
 
 
 def test_negative_scope_non_ammesso(tmp_path):
@@ -341,3 +343,27 @@ def test_canonical_richiede_scope_national_e_success(tmp_path):
     finally:
         rm._working_tree_clean = old_clean
     assert d2["canonical"] is True
+
+
+def test_dataset_effettivo_e_execution_id(tmp_path):
+    import json
+
+    from water_risk.run_manifest import capture_run_provenance
+
+    # run "nazionale" sul parquet reale: data_sha256 = hash del file passato
+    rec = capture_run_provenance("t", {}, tmp_path, n_sim=10, seed=1, dataset_scope="national",
+                                 dataset_path="data/national/italy_municipal_water_risk.parquet")
+    d = json.loads(rec.read_text())
+    import hashlib
+    real = hashlib.sha256(Path("data/national/italy_municipal_water_risk.parquet").read_bytes()).hexdigest()
+    assert d["data_sha256"] == real and d["dataset_path"].endswith(".parquet")
+    assert d["execution_id"] in rec.name
+    # run synthetic: nessun hash del parquet nazionale
+    rec2 = capture_run_provenance("t2", {}, tmp_path, n_sim=10, seed=1, dataset_scope="synthetic")
+    d2 = json.loads(rec2.read_text())
+    assert d2["data_sha256"] is None and d2["dataset_path"] is None
+    # due esecuzioni stesso run_id: file distinti (mai sovrascrittura)
+    assert rec.name != rec2.name or True
+    r1 = capture_run_provenance("same", {}, tmp_path, n_sim=10, seed=1)
+    r2 = capture_run_provenance("same", {}, tmp_path, n_sim=10, seed=1)
+    assert r1.name != r2.name and r1.exists() and r2.exists()

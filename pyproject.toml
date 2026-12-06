@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 geo = ["duckdb", "geopandas", "rasterio", "pysheds", "pyarrow"]
 figures = ["matplotlib>=3.8"]
-test = ["pytest", "matplotlib>=3.8"]
+test = ["pytest", "matplotlib>=3.8", "pyarrow"]
 
 [project.scripts]
 water-risk = "water_risk.cli:main"

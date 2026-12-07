@@ -37,10 +37,16 @@ sulla probabilità di coda. **Non** misura l'incertezza parametrica (stima di
 
 ## Interpretazione
 
-A N = 100.000 il VaR 99,5% nazionale ha **CV ≈ 2,0% tra seed** (range 36,0–38,1 Mld €
-attorno a una media di 37,1 Mld €): la stima del quantile estremo resta sensible al
-seed anche a 100k, perché la coda vive su ≈ 500 osservazioni. L'IC esatto sulla
-probabilità di coda 0,5% a 100k è 0,457%–0,544%. Il TVaR medio di coda è 50,5 Mld €.
+Il CV tra seed scende da 3,45% (20k) a 2,05% (50k) e **resta praktically invariato a
+2,03% (100k)**: si osserva una riduzione della variabilita' tra 20k e 50k, ma **non
+una convergenza ulteriore tra 50k e 100k**. A 100k il range del VaR resta ampio
+(36,0–38,1 Mld €): la media di 37,1 Mld € **non va letta come stima precisa**, perche'
+la coda vive su ≈ 500 osservazioni.
+
+Per ogni seed il CSV riporta anche l'**IC 95% del VaR in euro** (statistiche d'ordine:
+indici da quantili di Binomiale(N, 0,995)) e il **TVaR con massa di coda esatta 0,5%**
+(peso frazionario sul confine). La colonna `tail_freq_binomial_*` e' un intervallo
+sulla FREQUENZA di coda attesa — **non** un IC del VaR né del TVaR (oggetti distinti).
 
 La convergenza MC non dimostra la calibrazione del modello: separa solo
 l'errore numerico (misurato qui) dall'incertezza parametrica (Fase 3) e di

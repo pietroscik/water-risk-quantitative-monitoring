@@ -28,11 +28,34 @@ DEFAULT_OUT = REPO_ROOT / "output_national" / "validation_mc_stability.csv"
 DEFAULT_SEEDS = [42, 137, 2024, 7, 99, 11, 23, 31, 555, 777]
 
 
-def quantile_ci_exceedance(n: int, p: float = 0.995, alpha: float = 0.05) -> tuple[float, float]:
-    """CI esatto (Clopper-Pearson) per la probabilita' di coda 1-p = 0,5% con n simulazioni."""
+def tail_freq_binomial_interval(n: int, p: float = 0.995, alpha: float = 0.05) -> tuple[float, float]:
+    """Intervallo centrale binomiale sulla FREQUENZA di coda (1-p), NON un IC del VaR:
+    estremi dei conteggi attesi di superamenti sotto Binomiale(n, p), in frequenze."""
     lo_p = binom.ppf(alpha / 2, n, p) / n
     hi_p = binom.ppf(1 - alpha / 2, n, p) / n
-    return float(1 - hi_p), float(1 - lo_p)  # CI su 1-p (probabilita' di coda)
+    return float(1 - hi_p), float(1 - lo_p)
+
+
+def var995_order_statistic_ci(losses: np.ndarray, p: float = 0.995, alpha: float = 0.05) -> tuple[float, float]:
+    """IC 95% del VaR in EURO via statistiche d'ordine: se B~Binomiale(N,p),
+    gli indici estremi sono i quantili binomiali di B (convenzione 1-based)."""
+    x = np.sort(np.asarray(losses, dtype=np.float64))
+    n = x.shape[0]
+    j = max(int(binom.ppf(alpha / 2, n, p)), 1)      # estremo inferiore (1-based)
+    k = min(int(binom.ppf(1 - alpha / 2, n, p)), n)  # estremo superiore
+    return float(x[j - 1]), float(x[k - 1])
+
+
+def es_tail(losses: np.ndarray, p: float = 0.995) -> tuple[float, int]:
+    """TVaR/ES empirico al livello p con massa di coda ESATTAMENTE 1-p:
+    peso frazionario sull'osservazione di confine. Ritorna (ES, n_oss_coda_eff)."""
+    x = np.sort(np.asarray(losses, dtype=np.float64))
+    n = x.shape[0]
+    k = int(np.floor(p * n))               # numero di oss. oltre il quantile (parte intera)
+    frac = p * n - k                       # peso frazionario sul confine
+    tail_sum = float(x[k:].sum()) + frac * float(x[k - 1]) if k < n else float(x[k:].sum())
+    es = tail_sum / ((1 - p) * n)
+    return float(es), int(round((1 - p) * n))
 
 
 def run_mc_stability(
@@ -53,21 +76,27 @@ def run_mc_stability(
     bc, uniq = factorize_basins(gdf)
     rows = []
     for n in n_sims_list:
-        lo_exc, hi_exc = quantile_ci_exceedance(n)
+        lo_exc, hi_exc = tail_freq_binomial_interval(n)
         for seed in seeds:
             losses = run_portfolio_mc(ep, bc, len(uniq), n_sim=n, batch_size=batch_size, seed=seed)
             var = float(np.percentile(losses, 99.5))
-            tvar = float(np.mean(losses[losses >= var]))
+            ci_lo, ci_hi = var995_order_statistic_ci(losses)
+            tvar, n_tail_eff = es_tail(losses)
+            n_tail_actual = int((losses >= var).sum())
             rows.append({
                 "n_sim": n, "seed": seed,
                 "aal_mc_eur": round(float(np.mean(losses)), 2),
                 "pml_var995_eur": round(var, 2),
+                "var995_ci95_lo_eur": round(ci_lo, 2),
+                "var995_ci95_hi_eur": round(ci_hi, 2),
                 "tvar995_eur": round(tvar, 2),
-                "n_oss_in_coda": int(0.005 * n),
-                "ci95_exceedance_prob_lo": round(lo_exc, 6),
-                "ci95_exceedance_prob_hi": round(hi_exc, 6),
+                "tail_count_actual": n_tail_actual,
+                "tail_probability_actual": round(n_tail_actual / n, 6),
+                "n_oss_in_coda_attese": int(0.005 * n),
+                "tail_freq_binomial_lo": round(lo_exc, 6),   # intervallo su FREQUENZA di coda,
+                "tail_freq_binomial_hi": round(hi_exc, 6),   # NON un IC del VaR
             })
-            print(f"n={n} seed={seed} VaR={var/1e9:.2f} Mld TVaR={tvar/1e9:.2f} Mld", flush=True)
+            print(f"n={n} seed={seed} VaR={var/1e9:.2f} [{ci_lo/1e9:.2f}-{ci_hi/1e9:.2f}] TVaR={tvar/1e9:.2f} Mld", flush=True)
     return pd.DataFrame(rows)
 
 

@@ -21,11 +21,11 @@ sulla probabilità di coda. **Non** misura l'incertezza parametrica (stima di
 
 *(tabella riempita dopo l'esecuzione — vedi CSV di output)*
 
-| N | seed | VaR 99,5% medio (Mld €) | CV% tra seed | TVaR 99,5% medio (Mld €) | IC 95% coda 0,5% |
-| --- | ---: | ---: | ---: | ---: | --- |
-| 20.000 | 10 | — | — | — | — |
-| 50.000 | 10 | — | — | — | — |
-| 100.000 | 10 | — | — | — | — |
+| N | seed | VaR 99,5% medio (Mld €) | std (Mld €) | range (Mld €) | CV% tra seed | TVaR 99,5% medio (Mld €) | IC 95% coda 0,5% |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
+| 20.000 | 10 | 36,70 | 1,27 | 35,30–39,31 | 3,45% | 51,20 | 0,405%–0,600% |
+| 50.000 | 10 | 37,01 | 0,76 | 35,61–37,97 | 2,05% | 50,65 | 0,440%–0,562% |
+| 100.000 | 10 | 37,10 | 0,75 | 36,02–38,08 | 2,03% | 50,53 | 0,457%–0,544% |
 
 ## Criteri di accettazione (misurati, non arbitrari)
 
@@ -37,5 +37,12 @@ sulla probabilità di coda. **Non** misura l'incertezza parametrica (stima di
 
 ## Interpretazione
 
+A N = 100.000 il VaR 99,5% nazionale ha **CV ≈ 2,0% tra seed** (range 36,0–38,1 Mld €
+attorno a una media di 37,1 Mld €): la stima del quantile estremo resta sensible al
+seed anche a 100k, perché la coda vive su ≈ 500 osservazioni. L'IC esatto sulla
+probabilità di coda 0,5% a 100k è 0,457%–0,544%. Il TVaR medio di coda è 50,5 Mld €.
+
 La convergenza MC non dimostra la calibrazione del modello: separa solo
-l'errore numerico dall'incertezza parametrica e di specificazione.
+l'errore numerico (misurato qui) dall'incertezza parametrica (Fase 3) e di
+specificazione (Fase 5). Per il TVaR resta da quantificare l'incertezza propria
+della media di coda (Fase 2).

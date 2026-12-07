@@ -21,11 +21,11 @@ sulla probabilità di coda. **Non** misura l'incertezza parametrica (stima di
 
 *(tabella riempita dopo l'esecuzione — vedi CSV di output)*
 
-| N | seed | VaR 99,5% medio (Mld €) | std (Mld €) | range (Mld €) | CV% tra seed | TVaR 99,5% medio (Mld €) | IC 95% coda 0,5% |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
-| 20.000 | 10 | 36,70 | 1,27 | 35,30–39,31 | 3,45% | 51,20 | 0,405%–0,600% |
-| 50.000 | 10 | 37,01 | 0,76 | 35,61–37,97 | 2,05% | 50,65 | 0,440%–0,562% |
-| 100.000 | 10 | 37,10 | 0,75 | 36,02–38,08 | 2,03% | 50,53 | 0,457%–0,544% |
+| N | seed | VaR 99,5% medio (Mld €) | std tra seed | range tra seed | CV% | IC 95% VaR medio per seed (Mld €) | TVaR medio (Mld €) | freq. coda media |
+| --- | ---: | ---: | ---: | --- | ---: | --- | ---: | ---: |
+| 20.000 | 10 | 36,70 | 1,27 | 35,30–39,31 | 3,45% | 34,40–39,82 | 51,20 | 0,500% |
+| 50.000 | 10 | 37,01 | 0,76 | 35,61–37,97 | 2,05% | 35,44–38,68 | 50,65 | 0,500% |
+| 100.000 | 10 | 37,10 | 0,75 | 36,02–38,08 | 2,03% | 35,96–38,27 | 50,53 | 0,500% |
 
 ## Criteri di accettazione (misurati, non arbitrari)
 
@@ -37,7 +37,7 @@ sulla probabilità di coda. **Non** misura l'incertezza parametrica (stima di
 
 ## Interpretazione
 
-Il CV tra seed scende da 3,45% (20k) a 2,05% (50k) e **resta praktically invariato a
+Il CV tra seed scende da 3,45% (20k) a 2,05% (50k) e **resta praticamente invariato a
 2,03% (100k)**: si osserva una riduzione della variabilita' tra 20k e 50k, ma **non
 una convergenza ulteriore tra 50k e 100k**. A 100k il range del VaR resta ampio
 (36,0–38,1 Mld €): la media di 37,1 Mld € **non va letta come stima precisa**, perche'
